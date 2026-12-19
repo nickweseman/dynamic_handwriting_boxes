@@ -7,13 +7,24 @@
  * the dot positions below are this project's own data.
  *
  * All glyph numbers are Andika Bold font units per 1000 em, y up from the baseline, measured in
- * the browser (canvas measureText on the bundled Andika-Bold.woff2, 2026-12-19).
+ * the browser on the bundled Andika-Bold.woff2 (2026-12-19). t and y are the straight-stem /
+ * straight-tail alternates (cv56, cv67; enabled for all sheet SVG text in src/index.css).
  *
- * START DOTS: one dot per stroke start, US manuscript order (pull-down stems start at the top;
- * "magic c" letters a c d g o q start just right of top; e starts at the left of its bar; t and
- * k/x/H/K/X get a dot for their second stroke). Each target was snapped to the centre of the real
- * Andika Bold stroke by scanning the rendered glyph. **These need Nick's check against what his
- * school teaches (hidden /?startdots chart) before start dots are turned on for real sheets.**
+ * START DOTS: one dot per stroke start, in stroke order, US manuscript (checked against the
+ * Starting Dots teacher-font specimen, 2026-12-19):
+ *   - Pull-down stems start at the top. Bars/crossbars get their own dot at their left end
+ *     (A F E H I f t), except a bar that starts exactly where an earlier stroke starts (top bar
+ *     of E/F starts at the stem top, so it shares that dot). T: top bar first, then the stem.
+ *   - i/j: stem, then a dot on the tittle. Q: circle, then tail. R: stem+bowl, then the leg.
+ *     G: curve, then the bar. Y: left arm, then right arm. K/X/k/x/H: one dot per stroke.
+ *   - "Magic c" letters c a d g q start on the curve just right of top; o/O/Q/0 start at about
+ *     2 o'clock on the curve.
+ *   - d (decision): one dot at the top of the magic-c bowl, not at the stem top. The bowl is drawn
+ *     first and the stem is the same pen-down stroke continuing up and back down, so no second dot.
+ *   - Single-stroke letters keep one dot: v, w, z, lowercase y (drawn here as one stroke like
+ *     the specimen's single dot), and the curve/loop letters b c e h m n p r s u.
+ * Each target was snapped to the centre of the real Andika Bold stroke by scanning the rendered
+ * glyph. Nick approved the chart (2026-12-19); later fixes go in this table.
  */
 
 /** [advanceWidth, inkLeft, inkRight, inkTop, inkBottom(-descent)] in Andika Bold 1/1000 em. */
@@ -26,9 +37,9 @@ const INK: Record<string, GlyphInk> = {
   j: [327, -94, 266, 766, -234], k: [556, 47, 563, 781, 0], l: [313, 78, 234, 781, 0],
   m: [859, 47, 797, 516, 0], n: [608, 47, 547, 516, 0], o: [566, 31, 531, 516, -16],
   p: [603, 47, 563, 516, -250], q: [591, 47, 547, 516, -250], r: [486, 47, 484, 516, 0],
-  s: [505, 47, 469, 516, -16], t: [432, 16, 406, 656, -16], u: [608, 63, 578, 500, -16],
+  s: [505, 47, 469, 516, -16], t: [432, 18, 381, 671, 0], u: [608, 63, 578, 500, -16],
   v: [539, 0, 547, 500, 0], w: [767, 16, 750, 500, 0], x: [579, 16, 563, 500, 0],
-  y: [537, -16, 531, 500, -234], z: [518, 47, 484, 500, 0],
+  y: [537, 10, 526, 498, -238], z: [518, 47, 484, 500, 0],
   A: [725, 16, 688, 719, 0], B: [676, 63, 609, 719, -16], C: [676, 31, 625, 734, -16],
   D: [725, 63, 672, 719, -16], E: [592, 63, 547, 719, 0], F: [586, 63, 531, 719, 0],
   G: [719, 31, 656, 734, -16], H: [740, 63, 656, 719, 0], I: [510, 63, 438, 719, 0],
@@ -47,18 +58,20 @@ const INK: Record<string, GlyphInk> = {
 /** Stroke-start dots, [x, y] in Andika Bold 1/1000 em from the glyph origin, in stroke order. */
 export const START_DOTS: Record<string, ReadonlyArray<readonly [number, number]>> = {
   a: [[430, 467]], b: [[117, 739]], c: [[422, 442]], d: [[379, 460]], e: [[82, 270]],
-  f: [[382, 737]], g: [[419, 464]], h: [[117, 739]], i: [[156, 465]], j: [[200, 465]],
+  f: [[382, 737], [47, 466]], g: [[419, 464]], h: [[117, 739]], i: [[156, 465], [156, 705]], j: [[200, 465], [200, 705]],
   k: [[117, 739], [485, 476]], l: [[156, 746]], m: [[110, 465]], n: [[110, 465]],
-  o: [[378, 455]], p: [[110, 465]], q: [[379, 466]], r: [[110, 465]], s: [[397, 447]],
-  t: [[150, 618], [46, 449]], u: [[120, 465]], v: [[61, 465]], w: [[70, 465]],
-  x: [[79, 470], [493, 469]], y: [[63, 466]], z: [[95, 464]],
-  A: [[352, 683]], B: [[120, 684]], C: [[557, 602]], D: [[120, 684]], E: [[120, 683]],
-  F: [[120, 683]], G: [[580, 601]], H: [[120, 683], [600, 683]], I: [[250, 683]],
+  o: [[446, 397]], p: [[110, 465]], q: [[379, 466]], r: [[110, 465]], s: [[397, 447]],
+  t: [[159, 635], [43, 450]], u: [[120, 465]], v: [[61, 465]], w: [[70, 465]],
+  x: [[79, 470], [493, 469]], y: [[66, 464]], z: [[95, 464]],
+  A: [[352, 683], [200, 220]], B: [[120, 684]], C: [[557, 602]], D: [[120, 684]], E: [[120, 683], [150, 380], [150, 32]],
+  F: [[120, 683], [150, 380]], G: [[580, 601], [420, 330]], H: [[120, 683], [600, 683], [200, 370]],
+  I: [[250, 683], [96, 684], [96, 30]],
   J: [[350, 683]], K: [[120, 683], [589, 696]], L: [[120, 683]], M: [[133, 682]],
-  N: [[120, 683]], O: [[360, 693]], P: [[120, 683]], Q: [[380, 693]], R: [[120, 683]],
-  S: [[495, 625]], T: [[305, 683]], U: [[120, 683]], V: [[52, 685]], W: [[53, 684]],
-  X: [[71, 694], [587, 695]], Y: [[56, 689]], Z: [[81, 683]],
-  0: [[300, 693]], 1: [[320, 683]], 2: [[120, 620]], 3: [[120, 643]],
+  N: [[120, 683]], O: [[576, 587]], P: [[120, 683]], Q: [[589, 583], [470, 90]],
+  R: [[120, 683], [340, 300]],
+  S: [[495, 625]], T: [[54, 682], [305, 683]], U: [[120, 683]], V: [[52, 685]], W: [[53, 684]],
+  X: [[71, 694], [587, 695]], Y: [[56, 689], [597, 687]], Z: [[81, 683]],
+  0: [[477, 608]], 1: [[320, 683]], 2: [[120, 620]], 3: [[120, 643]],
   4: [[313, 631], [450, 683]], 5: [[127, 682]], 6: [[477, 674]], 7: [[74, 682]],
   8: [[468, 640]], 9: [[442, 642]],
 };

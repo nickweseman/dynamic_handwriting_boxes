@@ -149,3 +149,13 @@ label {
     padding: 0;
   }
 }
+
+/*
+ * Straight-stem t (cv56) and straight-tail y (cv67): Andika's built-in school-style alternates
+ * (Nick, 2026-12-19: kids are not taught the curved t/y bottoms). Applies to every sheet SVG
+ * (trace outlines, model words, calibration) on screen and in print; Dot Trail ignores them.
+ * Start-dot positions and ink boxes for t/y in src/lib/traceGlyphs.ts are measured on these forms.
+ */
+svg text {
+  font-feature-settings: 'cv56' 1, 'cv67' 1;
+}

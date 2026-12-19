@@ -70,3 +70,40 @@ describe('trace style settings', () => {
     expect(ok.startDotsOn).toBe(true);
   });
 });
+
+describe('start dots match the Starting Dots specimen review (2026-12-19)', () => {
+  it('has one dot per stroke for the multi-stroke letters', () => {
+    const counts: Record<string, number> = {
+      A: 2, F: 2, T: 2, E: 3, G: 2, H: 3, I: 3, Q: 2, R: 2, Y: 2, K: 2, X: 2,
+      f: 2, i: 2, j: 2, t: 2, k: 2, x: 2, '4': 2,
+      d: 1, o: 1, O: 1, '0': 1, v: 1, y: 1, a: 1, c: 1,
+    };
+    for (const [ch, n] of Object.entries(counts)) expect(START_DOTS[ch].length, ch).toBe(n);
+  });
+
+  it('T starts with the top bar (left end) before the stem', () => {
+    const [bar, stem] = START_DOTS.T;
+    expect(bar[0]).toBeLessThan(stem[0] - 150);
+    expect(Math.abs(bar[1] - stem[1])).toBeLessThan(20);
+  });
+
+  it('o, O, Q and 0 start at about 2 o\'clock (upper right of the glyph centre)', () => {
+    for (const ch of ['o', 'O', 'Q', '0']) {
+      const [, left, right, top, bottom] = glyphInk(ch)!;
+      const cx = (left + right) / 2;
+      const cy = (top + Math.max(bottom, 0)) / 2;
+      const [x, y] = START_DOTS[ch][0];
+      const angle = (Math.atan2(y - cy, x - cx) * 180) / Math.PI; // 0 = 3 o'clock, 90 = 12
+      expect(angle, ch).toBeGreaterThan(15);
+      expect(angle, ch).toBeLessThan(60);
+    }
+  });
+
+  it('i and j put their second dot on the tittle, above the stem dot', () => {
+    for (const ch of ['i', 'j']) {
+      const [stem, tittle] = START_DOTS[ch];
+      expect(tittle[1]).toBeGreaterThan(600);
+      expect(tittle[1]).toBeGreaterThan(stem[1]);
+    }
+  });
+});

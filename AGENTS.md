@@ -171,6 +171,18 @@ did not happen.
     `startDotsOn` so browsers that saved the old "off" default pick up the new one.
     **Start-dot chart APPROVED by Nick (2026-12-19): "i agree with your start dot chart".** Still
     needs one paper print of the bold outline + dots.
+  - **Specimen review fixes (Nick, 2026-12-19, vs the official Starting Dots specimen):** added
+    later-stroke dots A (crossbar), F (middle bar), T (top-bar left end first, then stem), E
+    (middle + bottom bars), G (bar), H (crossbar), I (top + bottom bars), Q (tail), R (leg),
+    Y (right arm), f (crossbar), i/j (tittle); o/O/Q/0 dot moved to ~2 o'clock; d keeps the
+    magic-c bowl dot (decision documented in `traceGlyphs.ts`; also documents which letters stay
+    single-dot: v w z y and the curve letters). 4 new tests (61 total).
+  - **Straight t and y (Nick, 2026-12-19: "you don't teach kids to curve the bottom"):** Andika's
+    own alternates `cv56` (straight-stem t) and `cv67` (straight-tail y), verified present in the
+    bundled v7 Andika-Bold by rasterizing each cv01–cv99 variant; enabled for all sheet SVG text
+    (`svg text { font-feature-settings }` in `src/index.css`), so trace outlines, model words and
+    calibration all use them. t/y ink boxes and dots re-measured on those forms (SVG raster with
+    the embedded font, since canvas ignores font features). j keeps its hook.
   - **No boxes on Trace rows (Nick, 2026-12-19: "ditch the boxes for the trace"):** `SheetSvg` and
     `CalibrationSvg` skip the box rectangles when `row.mode === 'trace'`; letters keep their box
     positions, so each trace letter sits over its Copy-row box. Copy rows and "Boxes only" unchanged.
@@ -363,7 +375,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    traceGlyphs — 57 tests).
+    traceGlyphs — 61 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)
