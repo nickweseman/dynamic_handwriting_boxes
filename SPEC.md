@@ -417,9 +417,13 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   (`https://dynamic-handwriting-boxes.pages.dev/`, custom domain `https://boxes.nickweseman.com`),
   auto-deploying from GitHub `master` (build command `npm run build`, output directory `dist`).
   No always-on PC server or tunnel. **Site is public — no Cloudflare Access, now or later** (no
-  personal data, avoids Access trial-and-error friction). Everything else in this spec is still a
-  draft for Nick's review; further decisions he approves get recorded here with dates, and until
-  then the defaults above are proposals, not requirements he has signed.
+  personal data, avoids Access trial-and-error friction).
+- **Phase 2 sign-off: PASS (Nick, Dec 19, 2026):** Verified end-to-end in Edge on Windows 11 at
+  `https://boxes.nickweseman.com` (live on Cloudflare Pages, public, no Access): footer build
+  marker accurate, son spoke a sentence, exact words appeared, boxes generated, read-back worked,
+  and print was clean. Phase 2 is closed; Phase 3 (iPad enablement) is next. Everything else in
+  this spec is still a draft for Nick's review; further decisions he approves get recorded here
+  with dates, and until then the defaults above are proposals, not requirements he has signed.
 
 ## Open questions
 

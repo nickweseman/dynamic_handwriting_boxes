@@ -19,8 +19,12 @@ did not happen.
   at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start dots
   solid black after dark-mode inversion fix (`e6c216a`), Medium (`0.40 in`) default confirmed good
   on paper.
-- **Phase 2 code complete & deployed to Cloudflare Pages (2026-12-19); awaiting `boxes.nickweseman.com`
-  Active status + Nick's son's speech test & sign-off before Phase 3.**
+- **Phase 2: CLOSED / PASS (Nick, 2026-12-19).** Verified end-to-end on Nick's Windows 11 PC in
+  Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
+  Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
+  appeared, boxes generated immediately, read-back worked, and print was clean.
+- **Next up: Phase 3 (iPad enablement)** — starts fresh after this commit; no Phase 3 work has
+  begun.
 - Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public** (no personal data in
   repo, keeps OFL font bundling clean). Branch **`master`** is the only and default branch.
 
@@ -80,9 +84,8 @@ did not happen.
   - **Git connection:** `nickweseman/dynamic_handwriting_boxes`, production branch `master`,
     auto-deploy on push.
   - **Build command:** `npm run build` · **Build output directory:** `dist`.
-  - **Live URLs:** `https://dynamic-handwriting-boxes.pages.dev/` is **live and working**; custom
-    domain **`https://boxes.nickweseman.com`** is attached and initializing (DNS/certificate
-    provisioning, automatic HTTPS).
+  - **Live URLs:** **`https://boxes.nickweseman.com`** is **live and Active** (automatic HTTPS,
+    public, no Access); `https://dynamic-handwriting-boxes.pages.dev/` is also live.
   - **Trigger & verify deploys:** Every `git push origin master` triggers an automatic Cloudflare
     Pages build; verify the live deploy by checking the non-printing footer at the bottom of the
     page shows `Build <7-char-sha>` matching `HEAD`.
@@ -100,31 +103,37 @@ did not happen.
     scroll at **iPad Portrait (`768×1024`)** and **iPad Landscape (`1024×768`)**.
   - Headless Chrome `--print-to-pdf` against `http://127.0.0.1:4174/`: confirmed byte-for-byte
     clean print output (`16096` bytes) with zero Phase 2 speech/read-back chrome leaking into print.
-- **NOT yet verified (Phase 2 exit criteria — Nick to test after connecting Cloudflare Pages):**
-  - Real-device speech recognition + Edge auto-restart + `speechSynthesis` read-back + tap-a-word
-    at **`https://boxes.nickweseman.com`** in Microsoft Edge on Nick's Windows 11 PC (HTTPS
-    required for mic; feature detection & unit tests are not real-device proof).
-  - End-to-end exit check: his son speaks a sentence at `https://boxes.nickweseman.com`, sees his
-    exact words, boxes generate, and prints with at most one adult assist; typing/paste/print still
-    work with speech unavailable.
+  - **Real-device end-to-end PASS (Nick, 2026-12-19, Windows 11 PC, Microsoft Edge at
+    `https://boxes.nickweseman.com`):** custom domain live & Active over HTTPS (public, no Access),
+    footer `Build <sha>` marker accurate, Nick's son spoke a sentence, his exact words appeared,
+    boxes generated immediately, read-back worked cleanly, and physical print was clean.
 - **Known gaps (intentional for Phase 3):**
-  - Real iPad Safari / installed-PWA mic behavior, AirPrint calibration, and offline service worker
-    caching are Phase 3.
+  - Real iPad Safari / installed-PWA mic behavior, iOS permission prompt persistence, AirPrint
+    physical ruler calibration, and offline service worker caching have **not** been verified on a
+    real iPad yet (all belong to Phase 3).
+  - Tap-a-word pills (`min-h-10`, `40 px` tall) are slightly under `48 px` — check real touch
+    ergonomics on iPad in Phase 3 and bump to `min-h-12` if needed.
 
-### Where Phase 3 picks up (for a fresh session)
+### Where Phase 3 picks up (for a fresh session with zero carried context)
 
-After Nick connects Cloudflare Pages (`https://boxes.nickweseman.com`) and signs off on Phase 2:
-1. Verify on Nick's real iPad at `https://boxes.nickweseman.com`:
-   - Safari tab mic behavior and installed-PWA ("Add to Home Screen") mic behavior & permission
-     prompts.
+Phase 0, Phase 1, and Phase 2 are all **CLOSED / PASS**. Do not redo or refactor completed work
+except where real-iPad verification requires a targeted fix:
+1. Verify on Nick's real iPad at **`https://boxes.nickweseman.com`**:
+   - Safari tab mic behavior (`src/lib/speech.ts`) and installed-PWA ("Add to Home Screen") mic
+     behavior & recurring permission prompts.
    - iOS OS-dictation keyboard path into the textarea (must remain first-class if in-app mic is
-     unreliable in iPad PWA).
-   - Touch layout in both portrait and landscape orientations (check safe-area insets and tap-a-word
-     pill ergonomics on real touch).
-   - **AirPrint** physical print + re-measure calibration square (`1.00 × 1.00 in`) with a ruler.
+     unreliable in an installed iPad PWA; `src/lib/speech.ts` already sits behind a small internal
+     interface so iPad adaptations stay isolated).
+   - Touch layout in both portrait and landscape orientations (safe-area insets, tap-a-word pill
+     ergonomics, settings drawer scrolling, and sticky Print header).
+   - **AirPrint** physical print + re-measure the `1.00 × 1.00 in` calibration square with a
+     physical ruler.
 2. Fix only what real-iPad verification finds; no new features (per `SPEC.md`).
-3. Consider adding a lightweight offline service worker (or confirm whether Cloudflare Pages online
-   caching + PWA manifest is sufficient) only if needed for iPad Home Screen use.
+3. Keep all Phase 1 & Phase 2 protections intact (`color-scheme: light only`, `darkreader-lock`,
+   `forced-color-adjust: none`, theme-ready `:root` CSS variables, `Build <sha>` footer,
+   `public/_headers`, verbatim transcript).
+4. Evaluate whether a lightweight offline service worker is needed for iPad Home Screen use (only
+   add if helpful and cache-safe with Cloudflare Pages deploys).
 
 ### Phase 1 & Phase 0 reference summary (CLOSED)
 
