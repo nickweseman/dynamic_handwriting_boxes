@@ -98,6 +98,12 @@ did not happen.
   `flushSync(() => setPrintTarget(target))` then `window.print()` synchronously inside the tap.
   PC/Edge keeps the double-rAF path unchanged. Not yet verified on the iPad. (The hidden
   `/?printprobe` page still uses rAF and will prompt; it is temporary.)
+- **Batch 6 re-test (Nick, build `ef0dbf0`):** first Print (sheet or calibration) after a page
+  load opens the print sheet with **no prompt** and prints fine. A second print right after
+  another (e.g. Print Calibration then Print) still shows Safari's "blocked from automatically
+  printing" alert — WebKit limiting back-to-back prints, not the gesture bug. **Decision (Nick,
+  2026-12-19): accepted as-is; back-to-back calibration + sheet printing is not a normal use case,
+  do not work around it.**
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
