@@ -24,7 +24,7 @@ did not happen.
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
 - **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batch 5: 9.0 in tall pages, page-break guard reverted) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  (batch 7: pages exactly 7.5 × 9.0 in) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
   "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -104,6 +104,18 @@ did not happen.
   printing" alert — WebKit limiting back-to-back prints, not the gesture bug. **Decision (Nick,
   2026-12-19): accepted as-is; back-to-back calibration + sheet printing is not a normal use case,
   do not work around it.**
+- **Batch 6 calibration (Nick, build `ef0dbf0`):** calibration 1 sheet, sheet Print 1 sheet (and
+  more only when content needs it) — page count fixed — but **calibration square `17/16 in`
+  (1.0625)**. Crop was 7.1 in wide; 7.5 / 7.1 = 1.056. **Model (fits every measurement): iOS
+  scales printed content to fill a 7.5 in printable width, up or down** (8.5 in → 0.88, 7.5 in →
+  1.00, 7.1 in → 1.056). **Fix (batch 7):** every iPad printed page is an SVG **exactly 7.5 in
+  wide**, centered (crop x 0.5 in), **9.0 in** tall; iPad side-margin floor lowered to `0.55 in`
+  (content 7.4 in inside the 7.5 in window; top/bottom floor stays `1.05 in`); calibration crop
+  `x 0.5, y 0.6, 7.5 × 9.0 in`. `sheetPrintCrop(page, marginYIn)`; `printsTrueSizeOnIos()`; tests
+  check every preset size × margin keeps all words/start markers inside the crop. iPad-UA DOM
+  dump: print SVG `7.5in × 9in`; PC `8.5in × 11in`. The 7.5 in width is this iPad + Epson; a
+  different AirPrint printer needs one calibration print (SPEC: calibration is per printer).
+  Not yet re-printed.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations

@@ -3,28 +3,32 @@ import type { LayoutOptions, SheetSettings } from '../engine/index.ts';
 /**
  * iOS/iPadOS AirPrint print geometry (Phase 3, measured on Nick's iPad + Epson ET-2800, 2026-12-19).
  *
- * iOS WebKit ignores `@page size`/margins and lays pages into its own printable area:
- * - width: an SVG page 8.5 in wide was uniformly shrunk to ~0.88 (calibration square 7/8 in);
- *   7.5 in wide printed at exactly 1.00 (hidden /?printprobe page, probes C and D).
- * - height never shrinks; overflow spills onto another sheet. The limit sits near 9.3 in and is
- *   not stable: 9.5 in → blank 2nd sheet; 9.3 in → 1 sheet once, then 2 sheets (calibration and
- *   sheet) on later prints. So printed pages target 9.0 in tall for real headroom.
- * On iPad each printed page is cropped to its content box (iOS supplies the paper margins) and
- * layout uses wider margins so the content box fits. Box sizes never change; only how many
+ * iOS WebKit ignores `@page size`/margins and **scales the printed content to fill a fixed
+ * printable width of 7.5 in, up or down**: printed scale = 7.5 in / content width.
+ *   - 8.5 in wide page → 0.88 (calibration square 7/8 in, 6 in ruler 5 5/16 in)
+ *   - 7.5 in wide page → 1.00 (hidden /?printprobe page, probes C and D: square 1 in, ruler 5 in)
+ *   - 7.1 in wide calibration crop → 1.056 (square measured 17/16 in)
+ * Height is never scaled; overflow spills onto another sheet. ~9.3 in tall flipped between 1 and
+ * 2 sheets; 9.0 in tall prints on 1 sheet.
+ *
+ * So on iPad every printed page is an SVG exactly IOS_PRINT_WIDTH_IN wide (centered on the
+ * page, so content keeps true inch size) and at most IOS_PRINT_MAX_HEIGHT_IN tall, and layout
+ * uses margins that keep the content inside that window. Box sizes never change; only how many
  * words fit per line/page, and the preview paginates identically.
+ *
+ * The 7.5 in width is this printer + iOS combination; calibration is per printer (SPEC), so a
+ * different AirPrint printer needs one calibration print.
  */
-export const IOS_MEASURED_PRINT_AREA_IN = { width: 7.5, height: 9.3 } as const;
-
-/** Target area for printed pages on iPad (width measured true-size; height with headroom). */
-export const IOS_SAFE_PRINT_AREA_IN = { width: 7.5, height: 9.0 } as const;
+export const IOS_PRINT_WIDTH_IN = 7.5;
+export const IOS_PRINT_MAX_HEIGHT_IN = 9.0;
 
 /** Crop padding around the content box so box strokes on the edge are never clipped. */
 export const IOS_CROP_PAD_IN = 0.05;
 
-/** Minimum left/right layout margin on iPad: content 6.9 in wide, printed crop 7.0 in. */
-export const IOS_PRINT_MARGIN_IN = 0.8;
+/** Minimum left/right layout margin on iPad (portrait): content 7.4 in wide inside the 7.5 in window. */
+export const IOS_PRINT_MARGIN_IN = 0.55;
 
-/** Minimum top/bottom layout margin on iPad (portrait): content 8.9 in tall, printed crop 9.0 in. */
+/** Minimum top/bottom layout margin on iPad (portrait): content 8.9 in tall, printed 9.0 in. */
 export const IOS_PRINT_MARGIN_Y_IN = 1.05;
 
 export interface CropRectIn {
@@ -45,29 +49,36 @@ export function iosLayoutOptions(settings: SheetSettings): Required<LayoutOption
   return { marginYIn: Math.max(settings.marginIn, IOS_PRINT_MARGIN_Y_IN) };
 }
 
-/** Printed region of one sheet page on iPad: its content box plus a small stroke pad. */
+/**
+ * Printed region of one sheet page on iPad: exactly IOS_PRINT_WIDTH_IN wide, centered on the
+ * page; vertically the content box plus a small stroke pad.
+ */
 export function sheetPrintCrop(
   page: { widthIn: number; heightIn: number },
-  marginXIn: number,
-  marginYIn: number = marginXIn,
+  marginYIn: number,
 ): CropRectIn {
-  const x = Math.max(0, marginXIn - IOS_CROP_PAD_IN);
   const y = Math.max(0, marginYIn - IOS_CROP_PAD_IN);
   return {
-    x,
+    x: round2((page.widthIn - IOS_PRINT_WIDTH_IN) / 2),
     y,
-    width: round2(page.widthIn - 2 * x),
+    width: IOS_PRINT_WIDTH_IN,
     height: round2(page.heightIn - 2 * y),
   };
 }
 
 /** Calibration page content spans x 0.75–7.75 in, y ~0.7–9 in. */
-export const CALIBRATION_PRINT_CROP_IN: CropRectIn = { x: 0.7, y: 0.6, width: 7.1, height: 9.0 };
+export const CALIBRATION_PRINT_CROP_IN: CropRectIn = {
+  x: 0.5,
+  y: 0.6,
+  width: IOS_PRINT_WIDTH_IN,
+  height: IOS_PRINT_MAX_HEIGHT_IN,
+};
 
-export function fitsIosPrintArea(crop: CropRectIn): boolean {
+/** True when iOS will print this crop at 1:1 on one sheet. */
+export function printsTrueSizeOnIos(crop: CropRectIn): boolean {
   return (
-    crop.width <= IOS_SAFE_PRINT_AREA_IN.width + 1e-9 &&
-    crop.height <= IOS_SAFE_PRINT_AREA_IN.height + 1e-9
+    Math.abs(crop.width - IOS_PRINT_WIDTH_IN) < 1e-9 &&
+    crop.height <= IOS_PRINT_MAX_HEIGHT_IN + 1e-9
   );
 }
 

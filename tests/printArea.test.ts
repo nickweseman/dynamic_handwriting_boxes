@@ -4,48 +4,59 @@ import {
   CALIBRATION_PRINT_CROP_IN,
   IOS_PRINT_MARGIN_IN,
   IOS_PRINT_MARGIN_Y_IN,
-  fitsIosPrintArea,
+  IOS_PRINT_WIDTH_IN,
   iosLayoutOptions,
   iosLayoutSettings,
+  printsTrueSizeOnIos,
   sheetPrintCrop,
 } from '../src/lib/printArea.ts';
 
-describe('iPad AirPrint print area', () => {
+describe('iPad AirPrint print area (iOS fits content width to 7.5 in)', () => {
   it('raises margins to the iPad floor without touching box size', () => {
     const s = iosLayoutSettings({ ...DEFAULT_SETTINGS, marginIn: 0.5 });
     expect(s.marginIn).toBe(IOS_PRINT_MARGIN_IN);
     expect(s.xHeightIn).toBe(DEFAULT_SETTINGS.xHeightIn);
-    const wide = { ...DEFAULT_SETTINGS, marginIn: 0.9 };
+    const wide = { ...DEFAULT_SETTINGS, marginIn: 0.7 };
     expect(iosLayoutSettings(wide)).toBe(wide);
+    expect(iosLayoutOptions(DEFAULT_SETTINGS).marginYIn).toBe(IOS_PRINT_MARGIN_Y_IN);
   });
 
-  it('crops a portrait page to a region iOS prints at true size', () => {
-    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_IN, IOS_PRINT_MARGIN_Y_IN);
-    expect(crop).toEqual({ x: 0.75, y: 1, width: 7, height: 9 });
-    expect(fitsIosPrintArea(crop)).toBe(true);
+  it('crops a portrait page to exactly 7.5 in wide, centered, 9.0 in tall', () => {
+    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_Y_IN);
+    expect(crop).toEqual({ x: 0.5, y: 1, width: 7.5, height: 9 });
+    expect(printsTrueSizeOnIos(crop)).toBe(true);
   });
 
-  it('calibration crop fits the measured area', () => {
-    expect(fitsIosPrintArea(CALIBRATION_PRINT_CROP_IN)).toBe(true);
+  it('calibration crop is exactly 7.5 in wide and fits one sheet', () => {
+    expect(CALIBRATION_PRINT_CROP_IN.width).toBe(IOS_PRINT_WIDTH_IN);
+    expect(printsTrueSizeOnIos(CALIBRATION_PRINT_CROP_IN)).toBe(true);
+    // Calibration content spans x 0.75–7.75 in.
+    expect(CALIBRATION_PRINT_CROP_IN.x).toBeLessThanOrEqual(0.75);
+    expect(CALIBRATION_PRINT_CROP_IN.x + CALIBRATION_PRINT_CROP_IN.width).toBeGreaterThanOrEqual(7.75);
   });
 
-  it('every laid-out box stays inside the printed crop', () => {
-    const settings = iosLayoutSettings({ ...DEFAULT_SETTINGS, xHeightIn: 0.6 });
-    const text = 'Many people help me write. My dog, Spot, has 3 balls! I don\'t like it. '.repeat(6);
-    const options = iosLayoutOptions(settings);
-    const doc = layoutDocument(text, settings, options);
-    expect(doc.pages.length).toBeGreaterThan(1);
-    for (const page of doc.pages) {
-      const crop = sheetPrintCrop(page, settings.marginIn, options.marginYIn);
-      for (const block of page.blocks) {
-        for (const row of block.rows) {
-          for (const word of row.words) {
-            expect(word.xIn).toBeGreaterThanOrEqual(crop.x);
-            expect(word.xIn + word.widthIn).toBeLessThanOrEqual(crop.x + crop.width + 1e-9);
+  it('every laid-out box stays inside the printed crop, at every preset size and margin', () => {
+    const text = "Many people help me write. My dog, Spot, has 3 balls! I don't like it. ".repeat(6);
+    for (const xHeightIn of [0.32, 0.4, 0.5, 0.6, 0.7]) {
+      for (const marginIn of [0.4, 0.5, 0.75]) {
+        const settings = iosLayoutSettings({ ...DEFAULT_SETTINGS, xHeightIn, marginIn });
+        const options = iosLayoutOptions(settings);
+        const doc = layoutDocument(text, settings, options);
+        for (const page of doc.pages) {
+          const crop = sheetPrintCrop(page, options.marginYIn);
+          expect(printsTrueSizeOnIos(crop)).toBe(true);
+          for (const block of page.blocks) {
+            for (const row of block.rows) {
+              if (row.startMarkerXIn !== null) expect(row.startMarkerXIn).toBeGreaterThan(crop.x);
+              for (const word of row.words) {
+                expect(word.xIn).toBeGreaterThanOrEqual(crop.x);
+                expect(word.xIn + word.widthIn).toBeLessThanOrEqual(crop.x + crop.width + 1e-9);
+              }
+            }
+            expect(block.topYIn).toBeGreaterThanOrEqual(crop.y);
+            expect(block.bottomYIn).toBeLessThanOrEqual(crop.y + crop.height + 1e-9);
           }
         }
-        expect(block.topYIn).toBeGreaterThanOrEqual(crop.y);
-        expect(block.bottomYIn).toBeLessThanOrEqual(crop.y + crop.height + 1e-9);
       }
     }
   });

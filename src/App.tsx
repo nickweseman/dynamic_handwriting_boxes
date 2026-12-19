@@ -822,7 +822,7 @@ export function App() {
                 className="print-svg"
                 cropIn={
                   isIpad
-                    ? sheetPrintCrop(page, layoutSettings.marginIn, layoutOptions.marginYIn)
+                    ? sheetPrintCrop(page, layoutOptions.marginYIn ?? layoutSettings.marginIn)
                     : undefined
                 }
               />
