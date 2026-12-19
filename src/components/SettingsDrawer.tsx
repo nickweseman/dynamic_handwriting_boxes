@@ -1,3 +1,4 @@
+import { IOS_PRINT_MARGIN_Y_IN } from '../lib/printArea.ts';
 import {
   DEFAULT_SETTINGS,
   REPEAT_PRESETS,
@@ -254,10 +255,10 @@ export function SettingsDrawer({
                 onChange={(e) => update({ marginIn: Number(e.target.value) })}
                 className="mt-2 w-full"
               />
-              {minMarginIn !== undefined && settings.marginIn < minMarginIn && (
+              {minMarginIn !== undefined && (
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  On iPad, sheets use {minMarginIn.toFixed(2)} in margins so AirPrint prints boxes at
-                  true size.
+                  On iPad, sheets use wider margins (at least {minMarginIn.toFixed(2)} in sides,{' '}
+                  {IOS_PRINT_MARGIN_Y_IN.toFixed(2)} in top and bottom) so AirPrint prints boxes at true size.
                 </p>
               )}
             </div>

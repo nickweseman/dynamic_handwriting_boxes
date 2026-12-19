@@ -24,7 +24,7 @@ did not happen.
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
 - **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batches 3–4: 9.3 in pages, iPad page-break guard) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  (batch 5: 9.0 in tall pages, page-break guard reverted) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
   "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -82,6 +82,16 @@ did not happen.
   `break-after` and breaks with `break-before` only between pages (`.print-page--ios +
   .print-page--ios`), and clips overflow on the page div and print SVG. PC print CSS untouched.
   Not yet re-printed; also needs a 2-page sheet test on iPad to confirm breaks still work.
+- **Batch 4 re-test (Nick, build `5be1ee6`):** Print Calibration **2 sheets** and sheet Print
+  **2 sheets** — worse (calibration was 1 sheet at `e978d9c`). Conclusion: ~9.3 in is right at the
+  iOS height limit and flips either way; the page-break guard did not help. **Fix (batch 5):**
+  page-break guard reverted (`src/index.css` identical to `e978d9c`; no `.print-page--ios`).
+  Printed pages on iPad now target **9.0 in tall**: new engine option
+  `layoutDocument(text, settings, { marginYIn })` (`LayoutOptions`, top/bottom margin separate from
+  `settings.marginIn`; default unchanged, new test in `tests/layout.test.ts`); iPad uses side margin
+  ≥ `0.80 in` and top/bottom ≥ `1.05 in` → printed sheet crop **7.0 × 9.0 in**; calibration crop
+  `x 0.7, y 0.6, 7.1 × 9.0 in`. Settings drawer states both iPad margins. Headless iPad-UA DOM
+  dump: print SVG `7in × 9in`; PC `8.5in × 11in`. Tests 50/50. Not yet re-printed.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
@@ -275,7 +285,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    49 tests).
+    50 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

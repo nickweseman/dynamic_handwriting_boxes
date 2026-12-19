@@ -210,3 +210,19 @@ describe('pagination and case transform', () => {
     expect(original).toBe('Hello World. i like Dogs!');
   });
 });
+
+describe('layoutDocument marginYIn option (iPad print path)', () => {
+  it('uses a separate top/bottom margin without changing line width', async () => {
+    const { layoutDocument: layout, DEFAULT_SETTINGS: defaults } = await import('../src/engine/index.ts');
+    const text = 'Many people help me write. '.repeat(30);
+    const base = layout(text, defaults);
+    const tall = layout(text, defaults, { marginYIn: 1.05 });
+    const firstRowWords = (d: typeof base) => d.pages[0].blocks[0].rows[0].words.length;
+    expect(firstRowWords(tall)).toBe(firstRowWords(base));
+    expect(tall.pages[0].blocks[0].topYIn).toBeCloseTo(1.05, 6);
+    for (const page of tall.pages) {
+      for (const block of page.blocks) expect(block.bottomYIn).toBeLessThanOrEqual(11 - 1.05 + 1e-9);
+    }
+    expect(tall.pages.length).toBeGreaterThanOrEqual(base.pages.length);
+  });
+});

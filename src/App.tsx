@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   layoutDocument,
+  type LayoutOptions,
   SIZE_PRESETS,
   type RowMode,
   type Sheet,
@@ -26,6 +27,7 @@ import { detectDictationPlatform, osDictationPhrase } from './lib/platform.ts';
 import {
   CALIBRATION_PRINT_CROP_IN,
   IOS_PRINT_MARGIN_IN,
+  iosLayoutOptions,
   iosLayoutSettings,
   sheetPrintCrop,
 } from './lib/printArea.ts';
@@ -143,9 +145,14 @@ export function App() {
     [isIpad, sheet.settings],
   );
 
+  const layoutOptions = useMemo<LayoutOptions>(
+    () => (isIpad ? iosLayoutOptions(sheet.settings) : {}),
+    [isIpad, sheet.settings],
+  );
+
   const layout = useMemo(
-    () => layoutDocument(sheet.text, layoutSettings),
-    [sheet.text, layoutSettings],
+    () => layoutDocument(sheet.text, layoutSettings, layoutOptions),
+    [sheet.text, layoutSettings, layoutOptions],
   );
 
   const wordTokens = useMemo(() => tokenizeForReadBack(sheet.text), [sheet.text]);
@@ -790,7 +797,7 @@ export function App() {
       {/* Exact inch-unit Print Output (hidden on screen, sole content when printing) */}
       <div className="print-only" aria-hidden="true">
         {printTarget === 'calibration' ? (
-          <div className={isIpad ? 'print-page print-page--ios' : 'print-page'}>
+          <div className="print-page">
             <CalibrationSvg
               settings={sheet.settings}
               className="print-svg"
@@ -799,15 +806,16 @@ export function App() {
           </div>
         ) : (
           layout.pages.map((page) => (
-            <div
-              key={page.pageIndex}
-              className={isIpad ? 'print-page print-page--ios' : 'print-page'}
-            >
+            <div key={page.pageIndex} className="print-page">
               <SheetSvg
                 page={page}
                 settings={layoutSettings}
                 className="print-svg"
-                cropIn={isIpad ? sheetPrintCrop(page, layoutSettings.marginIn) : undefined}
+                cropIn={
+                  isIpad
+                    ? sheetPrintCrop(page, layoutSettings.marginIn, layoutOptions.marginYIn)
+                    : undefined
+                }
               />
             </div>
           ))

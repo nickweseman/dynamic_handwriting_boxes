@@ -284,9 +284,23 @@ function countSentences(paragraphs: string[][]): number {
   return count;
 }
 
-export function layoutDocument(rawText: string, settings: SheetSettings): DocumentLayout {
+export interface LayoutOptions {
+  /**
+   * Top/bottom margin in inches, when it must differ from `settings.marginIn` (left/right).
+   * Used only by the iPad AirPrint path (src/lib/printArea.ts), where iOS prints true size only
+   * inside a shorter area. Defaults to `settings.marginIn`.
+   */
+  marginYIn?: number;
+}
+
+export function layoutDocument(
+  rawText: string,
+  settings: SheetSettings,
+  options: LayoutOptions = {},
+): DocumentLayout {
   const { widthIn: pageWidthIn, heightIn: pageHeightIn } = PAGE_SIZES_IN[settings.orientation];
   const marginIn = settings.marginIn;
+  const marginYIn = options.marginYIn ?? marginIn;
   const H = settings.xHeightIn;
   const ascenderIn = ASCENDER_MULT * H;
   const descenderIn = DESCENDER_MULT * H;
@@ -313,8 +327,8 @@ export function layoutDocument(rawText: string, settings: SheetSettings): Docume
   const hasHeader = settings.showHeader || settings.headerTitle.trim().length > 0;
   const headerLayout: HeaderLayout | null = hasHeader
     ? {
-        topYIn: marginIn,
-        bottomYIn: marginIn + HEADER_HEIGHT_IN,
+        topYIn: marginYIn,
+        bottomYIn: marginYIn + HEADER_HEIGHT_IN,
         showNameDate: settings.showHeader,
         title: settings.headerTitle.trim(),
       }
@@ -412,11 +426,11 @@ export function layoutDocument(rawText: string, settings: SheetSettings): Docume
   const blockHeight = computeBlockHeight(settings);
   const lineGap = settings.lineGapMult * H;
   const paraExtraGap = PARAGRAPH_EXTRA_GAP_MULT * H;
-  const pageBottomLimit = pageHeightIn - marginIn;
+  const pageBottomLimit = pageHeightIn - marginYIn;
 
   const pages: PageLayout[] = [];
   let currentBlocks: RowBlock[] = [];
-  let currentY = headerLayout ? headerLayout.bottomYIn + 0.15 : marginIn;
+  let currentY = headerLayout ? headerLayout.bottomYIn + 0.15 : marginYIn;
 
   const pushCurrentPage = () => {
     pages.push({
@@ -428,7 +442,7 @@ export function layoutDocument(rawText: string, settings: SheetSettings): Docume
       blocks: currentBlocks,
     });
     currentBlocks = [];
-    currentY = marginIn;
+    currentY = marginYIn;
   };
 
   for (let i = 0; i < wrappedLines.length; i++) {
@@ -453,7 +467,7 @@ export function layoutDocument(rawText: string, settings: SheetSettings): Docume
       const gapIfKept = lineGap + (prevBlock && prevBlock.paragraphIndex !== line.paragraphIndex ? paraExtraGap : 0);
       const twoLineEndOnCurrent = currentY + gapIfKept + blockHeight + lineGap + blockHeight;
       const twoLineHeightFresh = blockHeight + lineGap + blockHeight;
-      const freshCapacity = pageHeightIn - 2 * marginIn;
+      const freshCapacity = pageHeightIn - 2 * marginYIn;
       if (twoLineEndOnCurrent > pageBottomLimit + 1e-9 && twoLineHeightFresh <= freshCapacity + 1e-9) {
         pushCurrentPage();
       }

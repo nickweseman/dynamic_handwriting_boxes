@@ -3,7 +3,9 @@ import { DEFAULT_SETTINGS, layoutDocument } from '../src/engine/index.ts';
 import {
   CALIBRATION_PRINT_CROP_IN,
   IOS_PRINT_MARGIN_IN,
+  IOS_PRINT_MARGIN_Y_IN,
   fitsIosPrintArea,
+  iosLayoutOptions,
   iosLayoutSettings,
   sheetPrintCrop,
 } from '../src/lib/printArea.ts';
@@ -18,8 +20,8 @@ describe('iPad AirPrint print area', () => {
   });
 
   it('crops a portrait page to a region iOS prints at true size', () => {
-    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_IN);
-    expect(crop).toEqual({ x: 0.85, y: 0.85, width: 6.8, height: 9.3 });
+    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_IN, IOS_PRINT_MARGIN_Y_IN);
+    expect(crop).toEqual({ x: 0.75, y: 1, width: 7, height: 9 });
     expect(fitsIosPrintArea(crop)).toBe(true);
   });
 
@@ -30,18 +32,20 @@ describe('iPad AirPrint print area', () => {
   it('every laid-out box stays inside the printed crop', () => {
     const settings = iosLayoutSettings({ ...DEFAULT_SETTINGS, xHeightIn: 0.6 });
     const text = 'Many people help me write. My dog, Spot, has 3 balls! I don\'t like it. '.repeat(6);
-    const doc = layoutDocument(text, settings);
+    const options = iosLayoutOptions(settings);
+    const doc = layoutDocument(text, settings, options);
+    expect(doc.pages.length).toBeGreaterThan(1);
     for (const page of doc.pages) {
-      const crop = sheetPrintCrop(page, settings.marginIn);
+      const crop = sheetPrintCrop(page, settings.marginIn, options.marginYIn);
       for (const block of page.blocks) {
         for (const row of block.rows) {
           for (const word of row.words) {
             expect(word.xIn).toBeGreaterThanOrEqual(crop.x);
             expect(word.xIn + word.widthIn).toBeLessThanOrEqual(crop.x + crop.width + 1e-9);
           }
-          expect(row.baselineYIn).toBeLessThanOrEqual(crop.y + crop.height);
         }
         expect(block.topYIn).toBeGreaterThanOrEqual(crop.y);
+        expect(block.bottomYIn).toBeLessThanOrEqual(crop.y + crop.height + 1e-9);
       }
     }
   });

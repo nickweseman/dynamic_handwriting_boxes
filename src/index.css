@@ -148,22 +148,4 @@ label {
     margin: 0;
     padding: 0;
   }
-
-  /* iPad (iOS WebKit AirPrint): a 1-page sheet printed a blank 2nd sheet on Nick's iPad. Break
-     only *between* pages (never after the last) and clip any SVG overflow so nothing can spill.
-     PC/Edge print rules above are untouched. */
-  .print-page--ios {
-    break-after: auto !important;
-    page-break-after: auto !important;
-    overflow: hidden;
-  }
-
-  .print-page--ios + .print-page--ios {
-    break-before: page;
-    page-break-before: always;
-  }
-
-  .print-page--ios .print-svg {
-    overflow: hidden;
-  }
 }
