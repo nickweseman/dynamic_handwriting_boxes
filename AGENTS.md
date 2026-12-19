@@ -23,12 +23,18 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Phase 3 (iPad enablement): IN PROGRESS — AirPrint calibration PASS (Nick, 2026-12-19, batch 8,
-  build `1266cac`+: square exactly 1.00 × 1.00 in, 6 in ruler 6 in, 1 sheet); iPad print geometry
-  locked in (SPEC Approved decisions).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
-  round 1". Remaining before sign-off: a normal sheet print on the iPad (1-page and 2-page: right
-  sheet count, nothing cut off) incl. one from the Home Screen app, then the exit run by Nick's son
-  with ≤1 adult assist.
+- **Phase 3 (iPad enablement): APPROVED FOR NOW (Nick, 2026-12-19: "ok lets approve things for
+  now").** Final code commit before approval: `49334e0`. Verified by Nick on the real iPad: Safari
+  tab speech/read-back/touch/Hold to Peek, Home Screen app + offline launch, AirPrint calibration
+  exactly `1.00 × 1.00 in` with 6 in ruler `6 in` on one sheet (Epson ET-2800, build `1266cac`+).
+  Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
+  from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
+  "Phase 3 — iPad test round 1" below.
+- **OPEN — start-dot letters NOT accepted (Nick, 2026-12-19: "i'm still not happy with the
+  starting dot font, i will have to work with you again on that at a later time").** The current
+  outline + start-dot trace letters (`src/lib/traceGlyphs.ts`, `src/components/TraceGlyph.tsx`) are
+  live as the default, but they are a stopgap, not signed off. Nick will come back to redesign them
+  together. See "Where work picks up next".
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -320,26 +326,55 @@ did not happen.
   - Tap-a-word pills (`min-h-10`, `40 px` tall) are slightly under `48 px` — check real touch
     ergonomics on iPad in Phase 3 and bump to `min-h-12` if needed.
 
-### Where Phase 3 picks up (for a fresh session with zero carried context)
+### Where work picks up next (for a fresh session with zero carried context)
 
-Phase 0, Phase 1, and Phase 2 are all **CLOSED / PASS**. Do not redo or refactor completed work
-except where real-iPad verification requires a targeted fix:
-1. Verify on Nick's real iPad at **`https://boxes.nickweseman.com`**:
-   - Safari tab mic behavior (`src/lib/speech.ts`) and installed-PWA ("Add to Home Screen") mic
-     behavior & recurring permission prompts.
-   - iOS OS-dictation keyboard path into the textarea (must remain first-class if in-app mic is
-     unreliable in an installed iPad PWA; `src/lib/speech.ts` already sits behind a small internal
-     interface so iPad adaptations stay isolated).
-   - Touch layout in both portrait and landscape orientations (safe-area insets, tap-a-word pill
-     ergonomics, settings drawer scrolling, and sticky Print header).
-   - **AirPrint** physical print + re-measure the `1.00 × 1.00 in` calibration square with a
-     physical ruler.
-2. Fix only what real-iPad verification finds; no new features (per `SPEC.md`).
-3. Keep all Phase 1 & Phase 2 protections intact (`color-scheme: light only`, `darkreader-lock`,
-   `forced-color-adjust: none`, theme-ready `:root` CSS variables, `Build <sha>` footer,
-   `public/_headers`, verbatim transcript).
-4. Evaluate whether a lightweight offline service worker is needed for iPad Home Screen use (only
-   add if helpful and cache-safe with Cloudflare Pages deploys).
+Phases 0–3 are approved (Phase 3 "for now", 2026-12-19). Phase 4/5 items stay unbuilt unless Nick
+asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
+
+**1. Start-dot letters — Nick is NOT happy with them; redesign together when he returns.**
+- What exists now (all live, default on): Trace rows show **no boxes**, only hollow **Andika Bold
+  outline** letters (white fill, black outline 0.06 × H drawn outside the glyph via
+  `paint-order: stroke` at 2× width) with **solid black start dots** (r 0.1 × H), one per stroke
+  start, from the hand-made table `START_DOTS` in `src/lib/traceGlyphs.ts` (Andika Bold 1/1000 em
+  coordinates, y up from baseline; stroke-order rules and the d / single-stroke decisions are in
+  that file's header comment). Straight-stem t and straight-tail y come from Andika's own `cv56` /
+  `cv67` alternates, turned on for all sheet SVG text in `src/index.css`.
+- Renderer: `src/components/TraceGlyph.tsx` (shared by `SheetSvg.tsx` and `CalibrationSvg.tsx`).
+  Geometry: `outlineGlyphGeometry()` (centres the ink in the box, horizontal squeeze ≤ 1 only).
+  Settings: `traceStyle` (`'outline'` | `'dotted'` = the Phase 1 Dot Trail letters) and
+  `startDotsOn` (default true), both in the Settings drawer. Review page: hidden **`/?startdots`**
+  chart (`src/components/StartDotChart.tsx`), printable.
+- History of Nick's feedback, in order: wanted the createprintables "Starting Dot Outline" look →
+  chose building our own over loading his personal-use font → outline "needs to be much bolder" and
+  dots not visible → "ditch the boxes for the trace" → specimen review (dots per stroke, T bar first,
+  o at 2 o'clock, d documented) → straight t/y → still not happy. Ask him what specifically is wrong
+  (letter shapes vs the specimen, outline weight, dot size/position, spacing) before changing code;
+  compare side by side against the KindergartenWorks Starting Dots specimen he referenced.
+- Hard constraint: the real Starting Dots / KG teacher fonts are **personal-use only** and must
+  never be committed or served from the public site. Nick previously declined the alternative of a
+  parent setting that loads his own downloaded font file locally in the browser (never uploaded);
+  it is still a legitimate option to re-offer if he wants the exact specimen look.
+- Measuring gotcha: canvas `measureText`/`fillText` ignore OpenType features, so glyphs that use
+  `cv56`/`cv67` (t, y) must be measured by rasterizing an SVG image with the font embedded as a
+  data URL (that is how t/y ink boxes and dots were measured). Any new start points should be
+  snapped to the stroke centre the same way and covered by `tests/traceGlyphs.test.ts`.
+
+**2. iPad checks Nick has not reported yet** (print geometry itself is locked in and verified):
+normal sheet print 1-page and 2-page (right sheet count, nothing cut off), one print from the Home
+Screen app, one print with Model words Below, one print of the bold outline + start dots, and the
+Phase 3 exit run by his son (speak/dictate → exact words → boxes → AirPrint, ≤1 adult assist).
+
+**3. Known gaps / notes:** iPad landscape printing is unmeasured (use portrait). Back-to-back prints
+on iPad trigger Safari's "blocked from automatically printing" alert (accepted by Nick). Safari's
+own print footer (URL/page number) cannot be removed by the app (Nick: leave it). Cloudflare custom
+domain serves `/sw.js` with `max-age=14400` (optional zone setting fix, see gotcha above).
+Settings export/import UI is Phase 4 (only the JSON shape is tested). `.claude/` (local preview
+`launch.json`) is untracked on purpose; do not commit it.
+
+**4. Keep intact:** `color-scheme: light only`, `darkreader-lock`, `forced-color-adjust: none`,
+theme-ready `:root` variables, `Build <sha>` footer, `public/_headers`, offline SW, verbatim
+transcript, PC print at 8.5 × 11 in, iPad print geometry in `src/lib/printArea.ts` (changing it
+needs a new paper measurement by Nick).
 
 ### Phase 1 & Phase 0 reference summary (CLOSED)
 

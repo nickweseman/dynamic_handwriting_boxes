@@ -424,6 +424,12 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   and print was clean. Phase 2 is closed; Phase 3 (iPad enablement) is next. Everything else in
   this spec is still a draft for Nick's review; further decisions he approves get recorded here
   with dates, and until then the defaults above are proposals, not requirements he has signed.
+- **Phase 3 approved for now (Nick, Dec 19, 2026):** iPad enablement is accepted as it stands.
+  The real iPad verified the Safari tab, the Home Screen app and offline launch, and the AirPrint
+  calibration. A normal iPad sheet print and the formal exit run were not separately reported.
+  Exception: the outline start-dot trace letters are **not** accepted. They stay in the app as
+  the current default, but Nick will redesign them together with the agent later (details in
+  `AGENTS.md`).
 - **iPad AirPrint print geometry (Nick, Dec 19, 2026, Phase 3; verified on paper):** iOS Safari
   ignores `@page` size and rescales the printed page, so on iPad only each printed page is an SVG
   about 7.06 × 9.0 in showing a 7.5 × 9.5625 in region of the page drawn at 16/17. iOS enlarges it
