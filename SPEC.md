@@ -180,16 +180,30 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
 
 ## Speech input
 
-- Browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), `en-US`, interim
-  results shown live in the transcript as he speaks, final results committed on stop. Tap mic to
+- Browser Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`), `en-US`. Tap mic to
   start, tap again to stop; auto-stop on a long silence is acceptable if the transcript is kept.
   A clear recording state (pulsing mic + "Listening…") and an obvious way to cancel without
   losing existing text. Dictation appends at the cursor or replaces all, chosen by two labeled
-  buttons, never guessed.
-- **Watchdog:** some browsers expose the interface and then silently never return results (Edge
-  has a documented history of this). If no interim result, final result, or error arrives within
-  4 seconds of starting, stop and show a plain message with the typing/paste path highlighted.
-  Feature-detecting the constructor is not proof speech works; Phase 0 verifies on real devices.
+  buttons, never guessed. **Interim results are a bonus, not an assumption:** where the browser
+  sends them, show them live; where it does not (Edge, verified below), the transcript appears
+  when recognition ends, and the listening state must make that feel intentional, not broken.
+- **Edge findings (Phase 0 spike, Nick's PC, Edge 159, Dec 19, 2026):** recognition works (final
+  results, confidence 1.00, no errors — the silent no-op failure mode did not occur), but it sent
+  **zero interim results** in both tests, endpointed aggressively (speech ended ~0.5–1 s after
+  `speechstart`, committing only the first word of a sentence), and `continuous=true` did not
+  change that behavior. Whether the truncation is Edge endpointing or mic level is being isolated
+  (Windows voice typing comparison). Phase 2 must handle short-burst dictation gracefully:
+  append-mode dictation as the easy path, one sentence (or sentence fragment) per tap, never
+  losing a committed chunk when the next tap starts. Read-back is healthy: 50 English
+  `speechSynthesis` voices on Nick's PC (3 local, 47 cloud).
+- **Watchdog:** some browsers expose the interface and then silently never return results. The
+  watchdog must **not** be timed from the mic tap — a child hesitating before speaking would
+  false-fire it (this exact false-fire happened in the Phase 0 spike: speech started at +3.46 s,
+  a 4 s from-click watchdog fired at +4.02 s, the final result arrived at +4.11 s). Arm it from
+  `speechend` (no result/error within ~4 s after speech ends = failure) and from a generous
+  no-speech-at-all timeout (~15 s of silence after `audiostart` = gentle "I didn't hear
+  anything" prompt, not an error). On a real failure, stop and show a plain message with the
+  typing/paste path highlighted. Feature-detecting the constructor is not proof speech works.
 - **Read-back:** `speechSynthesis` reads the transcript aloud on demand, and tapping a word in the
   transcript speaks that word. This is how he checks the app heard him correctly without having to
   decode the text himself.
@@ -362,8 +376,9 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   skeletons were AI-drafted) and light-gray Andika as the trace fallback; hosting
   `boxes.nickweseman.com` via Cloudflare Tunnel + Access from the PC, no public static host; repo
   stays public; default mode Trace → Copy; name/date header off by default; teacher/OT sharing
-  possible later via Cloudflare Access. Still outstanding from Phase 0: Nick's Edge speech-spike
-  results and font letterform verdict. Everything else in this spec is still a draft for Nick's
+  possible later via Cloudflare Access. Edge speech spike run Dec 19, 2026 (findings in Speech
+  input above); still outstanding from Phase 0: the truncation isolation test (Edge endpointing
+  vs mic) and Nick's font letterform verdict. Everything else in this spec is still a draft for Nick's
   review;
   further decisions he approves get recorded here with dates, and until then the defaults above
   are proposals, not requirements he has signed.
