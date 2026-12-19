@@ -171,8 +171,9 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
 - **Boxes only:** empty shaped boxes, no model. On screen only, a press-and-hold "peek" reveals
   the model word for that line; peek never prints.
 - **Repeat rows:** setting 1–3 rows per sentence block, each row independently assignable a mode,
-  with presets "Trace → Copy", "Copy → Boxes", "Trace → Copy → Boxes". Default is a single row in
-  Copy mode (closest to the reference cards) until Nick chooses.
+  with presets "Trace → Copy", "Copy → Boxes", "Trace → Copy → Boxes". Default is **Trace → Copy**
+  (Nick, Dec 19, 2026): trace it, then immediately write it. Copy-only and Boxes-only are the
+  progression after that.
 - **Case handling:** text is used as spoken/typed by default. Optional parent setting to force
   lowercase or sentence-case the sheet (for letter-formation practice) — applied to the sheet
   only, shown in preview, and the original text is never overwritten.
@@ -235,12 +236,10 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
   PWA (installable, works offline after first load except speech recognition). No backend process,
   no database. The box/layout engine is a pure TypeScript module with its own tests, independent
   of React.
-- **Hosting:** HTTPS is required for mic access. Default plan mirrors Body Tracker: static build
-  served from Nick's always-on Windows PC behind his Cloudflare Tunnel on a `nickweseman.com`
-  subdomain (name TBD by Nick, e.g. `boxes.nickweseman.com`), behind Cloudflare Access. A public
-  static host (Cloudflare Pages / GitHub Pages) is an acceptable alternative Nick may choose in
-  Phase 0 — the app has no secrets and no user data server-side, so either is safe; the decision
-  is about convenience and who else might use the link.
+- **Hosting (Nick, Dec 19, 2026):** HTTPS is required for mic access. Static build served from
+  Nick's always-on Windows PC behind his Cloudflare Tunnel at **`boxes.nickweseman.com`**, behind
+  Cloudflare Access, mirroring Body Tracker. No public static host. If a teacher/OT ever needs
+  access, their email is added to Cloudflare Access.
 - **Devices:** v1 target is Edge on Nick's Windows PC (it is his browser; warn before any
   browser-task download, per his standing rules). iPad Safari is the planned second device
   (Phase 3); iPhone is not a target. See the iPad-ready constraints below — they bind v1 code even
@@ -355,7 +354,17 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   Start PC-only; an iPad version is wanted later and no design decision may kill it (see
   iPad-ready constraints).
 - **Branch (Nick, Dec 19, 2026):** `master`, not `main`. Spec files pushed to `master` as
-  `a92f628` on Dec 19, 2026. Everything else in this spec is still a draft for Nick's review;
+  `a92f628` on Dec 19, 2026; `main` deleted, `master` is the only and default branch.
+- **Phase 0 answers (Nick, Dec 19, 2026):** printer chosen in the OS print dialog, no
+  printer-specific code; box size default Large (0.50 in x-height) until measured/adjusted after
+  the first real print at Phase 1 exit; print letter style (not cursive), single-story `a`/`g`
+  target, Andika + Dot Trail proceed as candidates with every Dot Trail glyph inspected (its
+  skeletons were AI-drafted) and light-gray Andika as the trace fallback; hosting
+  `boxes.nickweseman.com` via Cloudflare Tunnel + Access from the PC, no public static host; repo
+  stays public; default mode Trace → Copy; name/date header off by default; teacher/OT sharing
+  possible later via Cloudflare Access. Still outstanding from Phase 0: Nick's Edge speech-spike
+  results and font letterform verdict. Everything else in this spec is still a draft for Nick's
+  review;
   further decisions he approves get recorded here with dates, and until then the defaults above
   are proposals, not requirements he has signed.
 
@@ -367,18 +376,21 @@ Blocking Phase 1 (Nick to answer; defaults in this spec let work start if he pre
 - [x] Primary device: PC first, iPad later and must not be designed out (Nick, Dec 19, 2026).
 - [x] Printer: chosen in the OS print dialog each time (Nick, Dec 19, 2026); no printer-specific
       code or configuration. AirPrint from iPad uses the same dialog model in Phase 3.
-- [ ] What box size are the pre-made sheets that already work? Measure one; match it as the default.
-- [ ] School letter style: print or cursive expected, single-story `a`/`g` confirmed?
-- [ ] Hosting: subdomain on the home PC + Cloudflare Access (like Body Tracker), or public static
-      host? Repo stays public?
+- [x] Box size: Large (0.50 in x-height) default; measure/adjust after first real print (Nick,
+      Dec 19, 2026).
+- [x] School letter style: print, single-story `a`/`g` target (Nick, Dec 19, 2026); swap fonts
+      later if a school worksheet shows a different form.
+- [x] Hosting: `boxes.nickweseman.com`, Cloudflare Tunnel + Access from the PC; repo stays public
+      (Nick, Dec 19, 2026).
 - [x] Default branch: `master` (Nick, Dec 19, 2026). Files are on `master`; GitHub's default-branch
       setting still needs switching from `main` to `master` in repo settings if it has not been.
 
 Non-blocking:
 
-- [ ] Default mode for his current level: Trace, Copy, or Trace → Copy repeat?
-- [ ] Name/date header on printed sheets, or clean?
-- [ ] Does a teacher/OT get the link later (affects hosting/access choice, not v1 scope)?
+- [x] Default mode: Trace → Copy repeat (Nick, Dec 19, 2026).
+- [x] Name/date header: off by default, clean sheet (Nick, Dec 19, 2026).
+- [x] Teacher/OT link: possible later via Cloudflare Access; no v1 scope change (Nick,
+      Dec 19, 2026).
 
 ## Sources
 
