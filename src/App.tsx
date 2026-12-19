@@ -790,7 +790,7 @@ export function App() {
       {/* Exact inch-unit Print Output (hidden on screen, sole content when printing) */}
       <div className="print-only" aria-hidden="true">
         {printTarget === 'calibration' ? (
-          <div className="print-page">
+          <div className={isIpad ? 'print-page print-page--ios' : 'print-page'}>
             <CalibrationSvg
               settings={sheet.settings}
               className="print-svg"
@@ -799,7 +799,10 @@ export function App() {
           </div>
         ) : (
           layout.pages.map((page) => (
-            <div key={page.pageIndex} className="print-page">
+            <div
+              key={page.pageIndex}
+              className={isIpad ? 'print-page print-page--ios' : 'print-page'}
+            >
               <SheetSvg
                 page={page}
                 settings={layoutSettings}

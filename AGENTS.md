@@ -24,7 +24,7 @@ did not happen.
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
 - **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batch 3: 9.3 in tall pages) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  (batches 3–4: 9.3 in pages, iPad page-break guard) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
   "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -74,7 +74,14 @@ did not happen.
   `x 0.7, y 0.6, 7.1 × 9.3 in` (new test: sample row at 0.70 in x-height still fits). Headless
   iPad-UA DOM dump confirms print SVG `6.8in × 9.3in`; PC still `8.5in × 11in`. Tests 49/49.
   Not yet re-printed. Safari prints its own footer (URL/page number) on iOS; CSS cannot remove it
-  — it is outside the sheet, so the boxes are unaffected.
+  — it is outside the sheet, so the boxes are unaffected. Nick decided (2026-12-19): leave Safari's footer as-is.
+- **Batch 3 re-test (Nick, build `e978d9c`):** Print Calibration = **1 page** (fixed). Sheet Print =
+  2 sheets, only 1 non-blank. Not reproducible in Chromium (headless Edge iPad-UA PDF = 1 page),
+  so iOS WebKit-specific; calibration and sheet are the same 9.3 in height, so height is not the
+  cause. **Fix (batch 4, iPad only):** `.print-page--ios` (added by `App.tsx` on iPad) disables
+  `break-after` and breaks with `break-before` only between pages (`.print-page--ios +
+  .print-page--ios`), and clips overflow on the page div and print SVG. PC print CSS untouched.
+  Not yet re-printed; also needs a 2-page sheet test on iPad to confirm breaks still work.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
