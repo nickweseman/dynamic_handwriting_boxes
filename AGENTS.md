@@ -23,11 +23,35 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Phase 3 (iPad enablement): IN PROGRESS — code batch 1 pushed, waiting on Nick's real-iPad
-  test round 1.** Nothing on the iPad is verified yet; see "Phase 3 — batch 1" below for what was
-  built, what was checked locally (emulation/headless only), and what Nick must test.
+- **Phase 3 (iPad enablement): IN PROGRESS — real-iPad round 1 passed except AirPrint (blocked
+  on printer discovery, not the app).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
+  round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
+  Nick's son with ≤1 adult assist.
 
-### Phase 3 — batch 1 (2026-12-19): built, locally checked, NOT yet verified on a real iPad
+### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
+
+- **A. Safari tab — PASS (all steps, as reported by Nick):** build footer, iPad dictation tip,
+  in-app Speak (Replace/Append, multi-sentence), mic permission behavior, OS keyboard-mic
+  dictation, Read Aloud + tap-a-word, portrait/landscape layout and Settings drawer, Hold to Peek.
+  Conclusion: in-app Safari speech works on Nick's iPad, so OS dictation stays a secondary,
+  always-available path (the iPad tip + settings note), not the primary one. No UI change needed.
+- **B. Home Screen app — PASS (Nick's summary "worked fine"):** installed via Add to Home Screen,
+  persistence, and **offline launch with Wi-Fi off: app loaded and worked, no errors.**
+- **C. AirPrint — BLOCKED, not yet tested:** printer is an **Epson ET-2800 (Wi-Fi)**, which Apple
+  lists as AirPrint-compatible, but it does not appear in the iOS print dialog's printer list.
+  This is network discovery (Bonjour/mDNS), not app code: the app's print path is plain
+  `window.print()` + `@page`, and the printer list is iOS's. Likely causes, in order: printer not
+  actually joined to the home Wi-Fi (ET-2800 is 2.4 GHz only), iPad on a different/guest network or
+  VPN, router AP/client isolation, printer AirPrint/Bonjour disabled or old firmware. Do not use
+  Epson Smart Panel for calibration: it is not the browser print path being verified.
+- **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
+  `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
+  `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
+  are network-first and browsers check `sw.js` bypassing the HTTP cache by default. Optional fix
+  for Nick: Cloudflare zone → Caching → Configuration → Browser Cache TTL = "Respect Existing
+  Headers". Not changed by the agent.
+
+### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
 - **Home Screen icons (`public/apple-touch-icon.png` 180², `public/icon-192.png`,
   `public/icon-512.png`):** iOS ignores SVG `apple-touch-icon`, so the Phase 1 SVG-only icon would
