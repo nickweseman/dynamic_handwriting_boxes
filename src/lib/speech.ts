@@ -1,3 +1,5 @@
+import { osDictationPhrase } from './platform.ts';
+
 /**
  * Web Speech API recognition wrapper behind a small internal interface.
  *
@@ -94,7 +96,7 @@ function formatSpeechError(code: string): string {
   switch (code) {
     case 'not-allowed':
     case 'service-not-allowed':
-      return 'Microphone permission was blocked. Allow the mic in your browser address bar, or type / use Win+H voice typing below.';
+      return `Microphone permission was blocked. Allow the mic for this site in your browser settings, or type below / use ${osDictationPhrase()}.`;
     case 'audio-capture':
       return 'No microphone was found. Check your mic or type below.';
     case 'network':
@@ -201,7 +203,7 @@ export function createSpeechController(
       clearAllTimers();
       callbacks.onInterim?.('');
       callbacks.onError?.(
-        'Speech recognition did not return a result. You can type, paste, or use Win+H voice typing below.',
+        `Speech recognition did not return a result. You can type, paste, or use ${osDictationPhrase()} below.`,
       );
       setState('stopping');
       try {

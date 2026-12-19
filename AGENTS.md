@@ -23,8 +23,52 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Next up: Phase 3 (iPad enablement)** — starts fresh after this commit; no Phase 3 work has
-  begun.
+- **Phase 3 (iPad enablement): IN PROGRESS — code batch 1 pushed, waiting on Nick's real-iPad
+  test round 1.** Nothing on the iPad is verified yet; see "Phase 3 — batch 1" below for what was
+  built, what was checked locally (emulation/headless only), and what Nick must test.
+
+### Phase 3 — batch 1 (2026-12-19): built, locally checked, NOT yet verified on a real iPad
+
+- **Home Screen icons (`public/apple-touch-icon.png` 180², `public/icon-192.png`,
+  `public/icon-512.png`):** iOS ignores SVG `apple-touch-icon`, so the Phase 1 SVG-only icon would
+  have shown a page screenshot on the Home Screen. PNGs rendered from `public/icon.svg` with
+  headless Edge (`--screenshot`, `--window-size=N,N`); re-render the same way if the SVG changes.
+  `index.html` now points `apple-touch-icon` at the PNG; `manifest.webmanifest` lists the PNGs
+  (+ SVG), adds `id`/`scope`, and drops `maskable` (the art is full-bleed, not maskable-safe).
+- **Offline shell service worker (`src/pwa/sw-template.js`, `src/pwa/registerSw.ts`,
+  `vite.config.ts` plugin `dhb-offline-shell-sw`):** the build emits `dist/sw.js` with the exact
+  list of built `/assets/*` files + public shell files and a per-build cache name
+  (`dhb-shell-<sha>-<epoch>`), so each Pages deploy installs a fresh SW and deletes old caches.
+  Navigations are network-first (4 s timeout → cached `/`), hashed assets cache-first, other files
+  cached + background refresh. Registered in production only (`import.meta.env.PROD`), never in
+  `npm run dev`. `public/_headers` sets `no-cache` on `/sw.js` and `/manifest.webmanifest`.
+  **Gotcha found and fixed:** `cache.match()` must use `ignoreVary: true` — module scripts carry
+  `crossorigin`, and with `Vary: Origin` the precached entries missed, giving a blank page offline.
+  The build fails if template placeholders are not replaced.
+- **Platform-aware dictation wording (`src/lib/platform.ts`):** iPadOS reports a Mac UA, so iPad =
+  `MacIntel` + `maxTouchPoints > 1` (wording only, never feature gating). Speech error/notice text
+  (`src/lib/speech.ts`), the no-speech-API label in `src/App.tsx`, and the parent privacy note now
+  name the right OS dictation path ("microphone key on the iPad keyboard" vs "Win+H voice
+  typing"). On iPad only, a muted tip under the text box explains keyboard-mic dictation. Settings
+  note also states that Safari tab and Home Screen app keep separate saved text/settings.
+- **Touch fixes:** tap-a-word pills and banner Dismiss bumped to `min-h-12 min-w-12` (48 px);
+  global `touch-action: manipulation` + no tap highlight on controls (no double-tap-zoom delay);
+  Hold to Peek blocks the iOS long-press callout/selection; settings title input is `text-base`
+  (iOS zooms on focus below 16 px); settings drawer uses `overscroll-contain`.
+- **Settings JSON shape:** no new UI (export/import UI is SPEC Phase 4). Added tests proving the
+  versioned `dhb:v1:sheet` payload round-trips text verbatim and every setting through plain JSON
+  and that `sanitizeSettings` safely clamps/rejects bad imported values.
+- **Verified locally (2026-12-19):** `npm test` **44/44** (added `tests/storage.test.ts` 4,
+  `tests/platform.test.ts` 4); `npm run typecheck` 0 errors; `npm run build` passes and emits
+  `sw.js`. On `vite preview` in the built-in Chromium browser: SW activated and precached 11 files;
+  after a rebuild the old cache was deleted; **with the preview server stopped, reload still
+  rendered the app, sheet SVG, all 3 fonts, and the build footer** (offline shell works in
+  Chromium). Emulated widths 744×1133, 768×1024, 1024×768: no horizontal scroll, all 21 header/main
+  buttons ≥ 48×48 px. Headless Edge print-to-PDF still one `612 × 792 pt` (8.5 × 11 in) page.
+  **None of this is iPad/Safari verification.**
+- **Open risk to check with Nick:** AirPrint needs an AirPrint-capable printer. The Canon MF3010
+  used in Phase 1 is (to my knowledge) USB-only with no AirPrint — confirm which printer the iPad
+  will use before the AirPrint test.
 - Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public** (no personal data in
   repo, keeps OFL font bundling clean). Branch **`master`** is the only and default branch.
 
@@ -153,18 +197,21 @@ except where real-iPad verification requires a targeted fix:
 - `SPEC.md`: the spec. `AGENTS.md`: this file — status, rules, environment, change history.
   `CLAUDE.md`: one line, `@AGENTS.md`.
 - Single Vite app at repo root (no monorepo, no backend):
-  - `public/`: `manifest.webmanifest`, `icon.svg`, `_headers` (Cloudflare Pages cache headers).
+  - `public/`: `manifest.webmanifest`, `icon.svg` + PNG icons (`apple-touch-icon.png` 180, `icon-192.png`,
+    `icon-512.png`), `_headers` (Cloudflare Pages cache headers).
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`).
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
-    Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word).
+    Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
+    `platform.ts` (iPad/Windows detection for dictation wording only).
+  - `src/pwa/`: `sw-template.js` (offline shell SW; `vite.config.ts` emits `dist/sw.js` from it) and
+    `registerSw.ts` (production-only registration).
   - `src/fonts/`: bundled `Andika-Regular.woff2`, `Andika-Bold.woff2` + `Andika-OFL.txt`, and
     `DotTrail-Regular.woff2` + `DotTrail-OFL.txt`.
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
-  - `tests/`: unit tests (`classify.test.ts`, `layout.test.ts`, `speech.test.ts`, `tts.test.ts` —
-    36 tests).
+  - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform` — 44 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

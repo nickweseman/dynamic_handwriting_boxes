@@ -64,6 +64,16 @@ body {
   overflow-x: hidden;
 }
 
+/* Touch: no double-tap-zoom delay or grey tap flash on buttons (iPad) */
+button,
+[role='button'],
+input,
+select,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .safe-top {
   padding-top: env(safe-area-inset-top, 0px);
 }

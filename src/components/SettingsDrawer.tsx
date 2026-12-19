@@ -55,7 +55,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDr
       }}
     >
       <div
-        className="flex h-full w-full max-w-md flex-col overflow-y-auto p-5 shadow-2xl safe-top safe-bottom"
+        className="flex h-full w-full max-w-md flex-col overflow-y-auto overscroll-contain p-5 shadow-2xl safe-top safe-bottom"
         style={{
           backgroundColor: 'var(--surface)',
           color: 'var(--text)',
@@ -368,7 +368,7 @@ export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDr
                 value={settings.headerTitle}
                 onChange={(e) => update({ headerTitle: e.target.value })}
                 placeholder="Leave blank for clean sheet"
-                className="min-h-10 rounded-lg px-3 text-sm"
+                className="min-h-11 rounded-lg px-3 text-base"
                 style={{
                   backgroundColor: 'var(--surface-subtle)',
                   border: '1px solid var(--border)',
@@ -423,8 +423,11 @@ export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDr
             text stay in this browser only (no server, account, or tracking). When browser speech
             recognition is used, audio is processed by the browser vendor
             (Microsoft/Google/Apple), not by this app; this app stores no audio and sends nothing
-            anywhere else. On Windows, you can also use <strong>Win + H</strong> voice typing
-            directly in the text box.
+            anywhere else. Typing always works. OS dictation into the text box is also fully
+            supported: on Windows, <strong>Win + H</strong> voice typing; on iPad, tap the text box
+            and use the <strong>microphone key</strong> on the keyboard (Apple processes that
+            audio). On iPad, the Safari tab and the Home Screen app keep separate saved text and
+            settings.
           </section>
 
           {/* Reset */}

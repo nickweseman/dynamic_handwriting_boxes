@@ -22,6 +22,7 @@ import {
   stopSpeaking,
   tokenizeForReadBack,
 } from './lib/tts.ts';
+import { detectDictationPlatform, osDictationPhrase } from './lib/platform.ts';
 
 const QUICK_MODES: ReadonlyArray<{ id: string; label: string; rowModes: RowMode[] }> = [
   { id: 'trace-copy', label: 'Trace → Copy', rowModes: ['trace', 'copy'] },
@@ -55,6 +56,7 @@ export function App() {
 
   // Speech recognition state
   const speechSupported = useMemo(() => isSpeechRecognitionSupported(), []);
+  const isIpad = useMemo(() => detectDictationPlatform() === 'ipad', []);
   const [speechState, setSpeechState] = useState<SpeechState>('idle');
   const [interimText, setInterimText] = useState('');
   const [speechBanner, setSpeechBanner] = useState<{
@@ -150,7 +152,7 @@ export function App() {
     if (!speechCtrlRef.current || !speechSupported) {
       setSpeechBanner({
         kind: 'notice',
-        message: 'Speech recognition is not available in this browser. Type, paste, or use Win+H below.',
+        message: `Speech recognition is not available in this browser. Type, paste, or use ${osDictationPhrase()}.`,
       });
       textareaRef.current?.focus();
       return;
@@ -395,7 +397,7 @@ export function App() {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    Mic dictation unavailable here — type, paste, or use OS voice typing below.
+                    Mic button unavailable here — type, paste, or use {osDictationPhrase()}.
                   </span>
                 )}
               </div>
@@ -492,7 +494,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setSpeechBanner(null)}
-                  className="min-h-10 shrink-0 rounded-lg px-2.5 text-xs font-semibold"
+                  className="min-h-12 min-w-12 shrink-0 rounded-lg px-3 text-sm font-semibold"
                   style={{
                     backgroundColor: 'var(--surface)',
                     border: '1px solid var(--border)',
@@ -527,6 +529,14 @@ export function App() {
               }}
             />
 
+            {/* iPad: OS dictation is a first-class input path (works in Safari and Home Screen app) */}
+            {isIpad && (
+              <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
+                Tip: tap in the box, then tap the <strong>microphone key</strong> on the iPad keyboard
+                to dictate.
+              </p>
+            )}
+
             {/* Tap-a-word read-back strip */}
             {ttsSupported && wordTokens.some((t) => t.speakable) && (
               <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Tap a word to hear it">
@@ -541,7 +551,7 @@ export function App() {
                       key={`${idx}-${token.text}`}
                       type="button"
                       onClick={() => handleSpeakWord(token.text, idx)}
-                      className="min-h-10 rounded-lg px-2.5 py-1 text-base font-medium"
+                      className="min-h-12 min-w-12 rounded-lg px-3 py-1 text-lg font-medium"
                       style={{
                         backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
                         color: active ? 'var(--accent-text)' : 'var(--text)',
@@ -628,8 +638,11 @@ export function App() {
                       if (e.key === ' ' || e.key === 'Enter') setPeekActive(true);
                     }}
                     onKeyUp={() => setPeekActive(false)}
+                    onContextMenu={(e) => e.preventDefault()}
                     className="min-h-12 rounded-xl px-4 text-sm font-semibold select-none"
                     style={{
+                      WebkitTouchCallout: 'none',
+                      WebkitUserSelect: 'none',
                       backgroundColor: peekActive ? 'var(--accent)' : 'var(--accent-soft)',
                       color: peekActive ? 'var(--accent-text)' : 'var(--accent-soft-text)',
                     }}
