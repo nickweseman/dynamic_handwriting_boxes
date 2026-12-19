@@ -4,14 +4,16 @@ import {
   CALIBRATION_PRINT_CROP_IN,
   IOS_PRINT_MARGIN_IN,
   IOS_PRINT_MARGIN_Y_IN,
-  IOS_PRINT_WIDTH_IN,
+  IOS_PRINT_OUTPUT_SCALE,
+  IOS_PRINT_REGION_WIDTH_IN,
+  cropOutputSize,
   iosLayoutOptions,
   iosLayoutSettings,
   printsTrueSizeOnIos,
   sheetPrintCrop,
 } from '../src/lib/printArea.ts';
 
-describe('iPad AirPrint print area (iOS fits content width to 7.5 in)', () => {
+describe('iPad AirPrint print area (content drawn at 16/17, iOS enlarges 17/16)', () => {
   it('raises margins to the iPad floor without touching box size', () => {
     const s = iosLayoutSettings({ ...DEFAULT_SETTINGS, marginIn: 0.5 });
     expect(s.marginIn).toBe(IOS_PRINT_MARGIN_IN);
@@ -21,14 +23,22 @@ describe('iPad AirPrint print area (iOS fits content width to 7.5 in)', () => {
     expect(iosLayoutOptions(DEFAULT_SETTINGS).marginYIn).toBe(IOS_PRINT_MARGIN_Y_IN);
   });
 
-  it('crops a portrait page to exactly 7.5 in wide, centered, 9.0 in tall', () => {
-    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_Y_IN);
-    expect(crop).toEqual({ x: 0.5, y: 1, width: 7.5, height: 9 });
+  it('prints a 7.5 × 9.5625 in page region as a ~7.06 × 9.0 in page (16/17)', () => {
+    const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 });
+    expect(crop.x).toBeCloseTo(0.5, 9);
+    expect(crop.width).toBeCloseTo(7.5, 9);
+    expect(crop.height).toBeCloseTo(9.5625, 9);
+    expect(crop.outputScale).toBeCloseTo(16 / 17, 9);
+    const out = cropOutputSize(crop);
+    expect(out.height).toBeCloseTo(9.0, 9);
+    expect(out.width).toBeCloseTo(7.059, 3);
+    // 1 in on the page → 16/17 in in the SVG → × 17/16 by iOS = 1 in on paper.
+    expect(IOS_PRINT_OUTPUT_SCALE * (17 / 16)).toBeCloseTo(1, 12);
     expect(printsTrueSizeOnIos(crop)).toBe(true);
   });
 
-  it('calibration crop is exactly 7.5 in wide and fits one sheet', () => {
-    expect(CALIBRATION_PRINT_CROP_IN.width).toBe(IOS_PRINT_WIDTH_IN);
+  it('calibration crop uses the same measured print size', () => {
+    expect(CALIBRATION_PRINT_CROP_IN.width).toBe(IOS_PRINT_REGION_WIDTH_IN);
     expect(printsTrueSizeOnIos(CALIBRATION_PRINT_CROP_IN)).toBe(true);
     // Calibration content spans x 0.75–7.75 in.
     expect(CALIBRATION_PRINT_CROP_IN.x).toBeLessThanOrEqual(0.75);
@@ -43,7 +53,7 @@ describe('iPad AirPrint print area (iOS fits content width to 7.5 in)', () => {
         const options = iosLayoutOptions(settings);
         const doc = layoutDocument(text, settings, options);
         for (const page of doc.pages) {
-          const crop = sheetPrintCrop(page, options.marginYIn);
+          const crop = sheetPrintCrop(page);
           expect(printsTrueSizeOnIos(crop)).toBe(true);
           for (const block of page.blocks) {
             for (const row of block.rows) {

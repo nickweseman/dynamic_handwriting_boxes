@@ -50,8 +50,8 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={`${frame.width}in`}
-      height={`${frame.height}in`}
+      width={`${frame.width * (cropIn?.outputScale ?? 1)}in`}
+      height={`${frame.height * (cropIn?.outputScale ?? 1)}in`}
       viewBox={`${u(frame.x)} ${u(frame.y)} ${u(frame.width)} ${u(frame.height)}`}
       className={className}
       role="img"

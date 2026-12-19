@@ -35,10 +35,10 @@ const CHART_SETTINGS: SheetSettings = {
 
 export function StartDotChart() {
   const isIpad = useMemo(() => detectDictationPlatform() === 'ipad', []);
-  const { settings, options, layout } = useMemo(() => {
+  const { settings, layout } = useMemo(() => {
     const s = isIpad ? iosLayoutSettings(CHART_SETTINGS) : CHART_SETTINGS;
     const o: LayoutOptions = isIpad ? iosLayoutOptions(CHART_SETTINGS) : {};
-    return { settings: s, options: o, layout: layoutDocument(CHART_TEXT, s, o) };
+    return { settings: s, layout: layoutDocument(CHART_TEXT, s, o) };
   }, [isIpad]);
 
   const print = () => {
@@ -92,7 +92,7 @@ export function StartDotChart() {
               page={page}
               settings={settings}
               className="print-svg"
-              cropIn={isIpad ? sheetPrintCrop(page, options.marginYIn ?? settings.marginIn) : undefined}
+              cropIn={isIpad ? sheetPrintCrop(page) : undefined}
             />
           </div>
         ))}

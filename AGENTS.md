@@ -24,7 +24,7 @@ did not happen.
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
 - **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batch 7: pages exactly 7.5 × 9.0 in) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  (batch 8: 7.06 × 9.0 in page, content at 16/17) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
   "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -116,6 +116,17 @@ did not happen.
   dump: print SVG `7.5in × 9in`; PC `8.5in × 11in`. The 7.5 in width is this iPad + Epson; a
   different AirPrint printer needs one calibration print (SPEC: calibration is per printer).
   Not yet re-printed.
+- **Batch 7 re-test (Nick, 2026-12-19, build ≥ `f6c6daf`):** calibration square **still 17/16 in**
+  at a 7.5 × 9.0 in page. So batch 7's model (scale = 7.5 / page width) is wrong: 7.1 × 9.0 and
+  7.5 × 9.0 both print 17/16. **Fix (batch 8, empirical):** every iPad print SVG keeps the outer
+  size that measured 17/16 (**7.06 × 9.0 in**, ≈ the `ef0dbf0` page) and draws its content at
+  **16/17** (`IOS_PRINT_OUTPUT_SCALE`; `CropRectIn.outputScale`): the printed region is 7.5 ×
+  9.5625 page inches (sheet: centered, `sheetPrintCrop(page)`; calibration `x 0.5, y 0.6`), so
+  iOS's 17/16 should give true size. Layout margins unchanged (0.55 side / 1.05 top-bottom).
+  iPad-UA DOM dump: print SVG `7.0588in × 9in`, viewBox `48 69 720 918`; PC `8.5in × 11in`.
+  Tests 57/57. **Not yet re-printed.** Unexplained: the `/?printprobe` 7.5 in pages printed at
+  1.00 (different print trigger: rAF vs in-tap); if the square misses again, re-run Probe D
+  next to Print Calibration in the same session to compare.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
