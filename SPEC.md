@@ -261,10 +261,11 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
   no database. The box/layout engine is a pure TypeScript module with its own tests, independent
   of React.
 - **Hosting (Nick, Dec 19, 2026 — updated in Phase 2):** HTTPS is required for mic access.
-  Hosted on **Cloudflare Pages** at **`https://boxes.nickweseman.com`**, auto-deploying from
-  GitHub `master` (`npm run build` → `dist/`). No PC server process and no Cloudflare Tunnel
-  (app is 100% static with no backend and no personal data). Optional Cloudflare Access sits in
-  front of the custom domain for household access (and teacher/OT emails later if needed).
+  Hosted on **Cloudflare Pages** (project `dynamic-handwriting-boxes`, live at
+  `https://dynamic-handwriting-boxes.pages.dev/`, custom domain `https://boxes.nickweseman.com`),
+  auto-deploying from GitHub `master` (`npm run build` → `dist/`). No PC server process and no
+  Cloudflare Tunnel (app is 100% static with no backend and no personal data). **The site is
+  public — no Cloudflare Access, now or later** (if a teacher/OT needs it, they just open the URL).
 - **Devices:** v1 target is Edge on Nick's Windows PC (it is his browser; warn before any
   browser-task download, per his standing rules). iPad Safari is the planned second device
   (Phase 3); iPhone is not a target. See the iPad-ready constraints below — they bind v1 code even
@@ -411,13 +412,14 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   Edge at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start
   dots solid black after dark-mode inversion fix (`e6c216a`), Medium (`0.40 in`) default confirmed
   good on paper. Phase 1 is closed.
-- **Hosting changed to Cloudflare Pages (Nick, Dec 19, 2026):** Replaced PC + Cloudflare Tunnel
-  plan with **Cloudflare Pages** at **`https://boxes.nickweseman.com`** auto-deploying from GitHub
-  `master` (build command `npm run build`, output directory `dist`). No always-on PC server or
-  tunnel. Optional Cloudflare Access protects the custom domain without complicating Pages deploys.
-  Everything else in this spec is still a draft for Nick's review; further decisions he approves
-  get recorded here with dates, and until then the defaults above are proposals, not requirements
-  he has signed.
+- **Hosting changed to public Cloudflare Pages, no Access (Nick, Dec 19, 2026 — final):** Replaced
+  PC + Cloudflare Tunnel plan with **Cloudflare Pages** project `dynamic-handwriting-boxes`
+  (`https://dynamic-handwriting-boxes.pages.dev/`, custom domain `https://boxes.nickweseman.com`),
+  auto-deploying from GitHub `master` (build command `npm run build`, output directory `dist`).
+  No always-on PC server or tunnel. **Site is public — no Cloudflare Access, now or later** (no
+  personal data, avoids Access trial-and-error friction). Everything else in this spec is still a
+  draft for Nick's review; further decisions he approves get recorded here with dates, and until
+  then the defaults above are proposals, not requirements he has signed.
 
 ## Open questions
 
@@ -431,9 +433,9 @@ Blocking Phase 1 (Nick to answer; defaults in this spec let work start if he pre
       Dec 19, 2026).
 - [x] School letter style: print, single-story `a`/`g` target (Nick, Dec 19, 2026); swap fonts
       later if a school worksheet shows a different form.
-- [x] Hosting: **Cloudflare Pages** at `https://boxes.nickweseman.com` auto-deploying from
-      GitHub `master` (optional Cloudflare Access in front); repo stays public (Nick, Dec 19, 2026;
-      updated in Phase 2 from PC Tunnel).
+- [x] Hosting: **Cloudflare Pages** (`dynamic-handwriting-boxes`, custom domain
+      `https://boxes.nickweseman.com`) auto-deploying from GitHub `master`, **public / no
+      Cloudflare Access**; repo stays public (Nick, Dec 19, 2026; updated in Phase 2 from PC Tunnel).
 - [x] Default branch: `master` (Nick, Dec 19, 2026). `main` deleted; `master` is the only and
       default branch.
 
@@ -441,8 +443,8 @@ Non-blocking:
 
 - [x] Default mode: Trace → Copy repeat (Nick, Dec 19, 2026).
 - [x] Name/date header: off by default, clean sheet (Nick, Dec 19, 2026).
-- [x] Teacher/OT link: possible later via Cloudflare Access; no v1 scope change (Nick,
-      Dec 19, 2026).
+- [x] Teacher/OT link: site is public (no Cloudflare Access), so sharing the URL works directly;
+      no v1 scope change (Nick, Dec 19, 2026).
 
 ## Sources
 

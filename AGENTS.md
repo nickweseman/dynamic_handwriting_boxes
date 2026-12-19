@@ -19,8 +19,8 @@ did not happen.
   at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start dots
   solid black after dark-mode inversion fix (`e6c216a`), Medium (`0.40 in`) default confirmed good
   on paper.
-- **Phase 2 code complete (2026-12-19); awaiting Cloudflare Pages setup at
-  `https://boxes.nickweseman.com` + Nick's real-device Edge verification & sign-off before Phase 3.**
+- **Phase 2 code complete & deployed to Cloudflare Pages (2026-12-19); awaiting `boxes.nickweseman.com`
+  Active status + Nick's son's speech test & sign-off before Phase 3.**
 - Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public** (no personal data in
   repo, keeps OFL font bundling clean). Branch **`master`** is the only and default branch.
 
@@ -69,24 +69,23 @@ did not happen.
     `audiostart` no-speech notice; Edge auto-restart appending multiple final chunks; 3-empty-end
     loop guard; no restart on error; interim bonus handling) + 3 unit tests for `tts.ts`.
 
-### Phase 2 — Hosting decision change & Cloudflare Pages setup
+### Phase 2 — Hosting decision & live Cloudflare Pages deployment
 
-- **Decision (Nick, 2026-12-19):** Switched hosting from PC + Cloudflare Tunnel to **Cloudflare
-  Pages** at **`https://boxes.nickweseman.com`**, auto-deploying from GitHub `master` (no always-on
-  PC server process, no tunnel).
-- **Cloudflare Pages configuration (Nick to connect in Cloudflare Dashboard — no Cloudflare API
-  keys in this repo):**
-  - **Connect to Git:** `nickweseman/dynamic_handwriting_boxes`, production branch `master`.
-  - **Build command:** `npm run build`
-  - **Build output directory:** `dist`
-  - **Custom domain:** `boxes.nickweseman.com` (Cloudflare Pages creates the DNS CNAME automatically).
+- **Decision (Nick, 2026-12-19 — final):** Hosted on **Cloudflare Pages** (no PC server, no
+  Cloudflare Tunnel) and **intentionally PUBLIC — no Cloudflare Access, now or later** (no personal
+  data, avoids Access friction).
+- **Live deployment state (2026-12-19):**
+  - **Cloudflare Pages project:** `dynamic-handwriting-boxes` (created via **Workers & Pages →
+    Create application → "Continue to Pages" link**, since the default Create flow goes to Workers).
+  - **Git connection:** `nickweseman/dynamic_handwriting_boxes`, production branch `master`,
+    auto-deploy on push.
+  - **Build command:** `npm run build` · **Build output directory:** `dist`.
+  - **Live URLs:** `https://dynamic-handwriting-boxes.pages.dev/` is **live and working**; custom
+    domain **`https://boxes.nickweseman.com`** is attached and initializing (DNS/certificate
+    provisioning, automatic HTTPS).
   - **Trigger & verify deploys:** Every `git push origin master` triggers an automatic Cloudflare
-    Pages build; verify the live deploy by checking the non-printing footer at the bottom of
-    `https://boxes.nickweseman.com` shows `Build <7-char-sha>` matching `HEAD`.
-  - **Cloudflare Access (optional, recommended, zero deploy friction):** In **Zero Trust → Access →
-    Applications → Add an application → Self-hosted**, protect `boxes.nickweseman.com` with your
-    household email policy (same as Body Tracker). Does **not** complicate Pages auto-deploys; if a
-    teacher/OT needs access later, add their email to the Access policy.
+    Pages build; verify the live deploy by checking the non-printing footer at the bottom of the
+    page shows `Build <7-char-sha>` matching `HEAD`.
 
 ### Phase 2 — Verification & known gaps
 
@@ -213,14 +212,17 @@ After Nick connects Cloudflare Pages (`https://boxes.nickweseman.com`) and signs
   keyboard is the reliable path. iPhone is not a target.
 - Node.js on the PC (see calorie_tracker's AGENTS.md for the install path quirks if `node` is
   missing in a shell). No Docker, no database, no Python needed for this project.
-- Hosting (Phase 2, updated 2026-12-19): **Cloudflare Pages** at **`https://boxes.nickweseman.com`**,
-  auto-deploying from GitHub `master` (`npm run build` → `dist/`), with optional Cloudflare Access
-  in front of the custom domain. No PC server process, no Cloudflare Tunnel. HTTPS is mandatory
-  (mic access requires a secure context); `localhost` is fine for development.
+- Hosting (Phase 2, final 2026-12-19): **Cloudflare Pages** project `dynamic-handwriting-boxes`
+  (`https://dynamic-handwriting-boxes.pages.dev/`, custom domain `https://boxes.nickweseman.com`),
+  auto-deploying from GitHub `master` (`npm run build` → `dist/`). **Public site — no Cloudflare
+  Access.** No PC server process, no Cloudflare Tunnel. HTTPS is automatic and mandatory (mic
+  access requires a secure context); `localhost` is fine for development.
 - Timezone America/Chicago for any date shown to the user (e.g. the optional name/date header).
 
 ## Decided: do not raise again
 
+- **Cloudflare Access in front of `boxes.nickweseman.com`** — declined 2026-12-19 (Phase 2, final);
+  site is intentionally public (no personal data, avoids Access trial-and-error friction).
 - **PC-hosted Cloudflare Tunnel / always-on server process** — declined 2026-12-19 (Phase 2); app
   is fully static with no backend/personal data, so hosting is **Cloudflare Pages** at
   `https://boxes.nickweseman.com` auto-deploying from GitHub `master`.
