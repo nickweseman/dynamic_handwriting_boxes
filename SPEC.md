@@ -434,9 +434,9 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   letters default to hollow Andika Bold outlines (Dot Trail dotted letters stay available as a
   setting), with a bold outline. Start dots (one per stroke start) are drawn by the app from its
   own table, not from a font; no start-dot font is bundled (the known ones are personal-use
-  only). Start dots default **on** (Nick, after seeing sheets without them); Nick still checks
-  the `/?startdots` chart against how his son's school teaches each letter (SPEC: wrong start
-  points teach wrong habits), and any wrong dot gets fixed in the table.
+  only). Start dots default **on** (Nick, after seeing sheets without them); Nick reviewed
+  and approved the `/?startdots` chart on Dec 19, 2026 (SPEC: wrong start points teach wrong
+  habits); any dot found wrong later gets fixed in the table.
 
 ## Open questions
 

@@ -158,7 +158,8 @@ did not happen.
     is squeezed by that much more to stay in its box (side pad 0.03 H); dot radius 0.1 × H.
     **Start dots default ON** (Nick wants to see them); setting renamed `showStartDots` →
     `startDotsOn` so browsers that saved the old "off" default pick up the new one. The
-    `/?startdots` chart check against school formation is still pending.
+    **Start-dot chart APPROVED by Nick (2026-12-19): "i agree with your start dot chart".** Still
+    needs one paper print of the bold outline + dots.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
