@@ -8,6 +8,15 @@ export interface SheetSvgProps {
 }
 
 /**
+ * Internal SVG user units per physical inch.
+ * Keeping width/height in inches ("8.5in" x "11in") while scaling the viewBox
+ * by 96 units/inch ensures Chromium/Edge's Skia PDF print pipeline receives
+ * normal font sizes (~30-90 user units) rather than sub-1px sizes (< 1.0),
+ * preventing DirectWrite/Skia print thinning of SVG text.
+ */
+export const SVG_UNITS_PER_INCH = 96;
+
+/**
  * Independent font-size multipliers relative to x-height H (in inches).
  * Verified in Phase 0: Dot Trail v1.000 renders ~75-80% as tall as Andika v7.000
  * at equal CSS font-size, so trace glyphs are sized independently to fit the
@@ -15,6 +24,10 @@ export interface SheetSvgProps {
  */
 export const TRACE_FONT_SIZE_MULT = 1.85;
 export const MODEL_FONT_SIZE_MULT = 1.05;
+
+function u(inches: number): number {
+  return inches * SVG_UNITS_PER_INCH;
+}
 
 function renderBox(
   box: BoxGlyph,
@@ -36,23 +49,24 @@ function renderBox(
   return (
     <g key={key}>
       <rect
-        x={box.xIn}
-        y={y}
-        width={box.widthIn}
-        height={height}
+        x={u(box.xIn)}
+        y={u(y)}
+        width={u(box.widthIn)}
+        height={u(height)}
         fill="#ffffff"
-        stroke="#111111"
-        strokeWidth={strokeWidthIn}
+        stroke="#000000"
+        strokeWidth={u(strokeWidthIn)}
         shapeRendering="geometricPrecision"
       />
       {showTraceGlyph && (
         <text
-          x={centerX}
-          y={baselineY}
+          x={u(centerX)}
+          y={u(baselineY)}
           textAnchor="middle"
           fontFamily="'Dot Trail', sans-serif"
-          fontSize={traceFontSize}
-          fill="#222222"
+          fontSize={u(traceFontSize)}
+          fill="#333333"
+          stroke="none"
           style={{ userSelect: 'none' }}
         >
           {box.char}
@@ -78,12 +92,15 @@ function renderWord(
     <g key={wordKey}>
       {row.mode === 'copy' && row.modelBaselineYIn !== null && (
         <text
-          x={wordCenterX}
-          y={row.modelBaselineYIn}
+          x={u(wordCenterX)}
+          y={u(row.modelBaselineYIn)}
           textAnchor="middle"
           fontFamily="'Andika', sans-serif"
-          fontSize={modelFontSize}
-          fill="#111111"
+          fontWeight={700}
+          fontSize={u(modelFontSize)}
+          fill="#000000"
+          stroke="none"
+          textRendering="geometricPrecision"
         >
           {word.text}
         </text>
@@ -92,21 +109,23 @@ function renderWord(
       {row.mode === 'boxes' && peekActive && (
         <g className="no-print">
           <rect
-            x={word.xIn}
-            y={row.baselineYIn - 1.6 * H - 0.52 * H}
-            width={Math.max(word.widthIn, 0.45)}
-            height={0.44 * H}
-            rx={0.05}
+            x={u(word.xIn)}
+            y={u(row.baselineYIn - 1.6 * H - 0.52 * H)}
+            width={u(Math.max(word.widthIn, 0.45))}
+            height={u(0.44 * H)}
+            rx={u(0.05)}
             fill="#e2e8f0"
             fillOpacity={0.92}
           />
           <text
-            x={wordCenterX}
-            y={row.baselineYIn - 1.6 * H - 0.16 * H}
+            x={u(wordCenterX)}
+            y={u(row.baselineYIn - 1.6 * H - 0.16 * H)}
             textAnchor="middle"
             fontFamily="'Andika', sans-serif"
-            fontSize={H * 0.72}
-            fill="#0f172a"
+            fontWeight={700}
+            fontSize={u(H * 0.72)}
+            fill="#000000"
+            stroke="none"
           >
             {word.text}
           </text>
@@ -119,12 +138,12 @@ function renderWord(
 
       {word.continuationAfter && (
         <line
-          x1={word.xIn + word.widthIn + 0.05 * H}
-          y1={row.baselineYIn - 0.5 * H}
-          x2={word.xIn + word.widthIn + 0.22 * H}
-          y2={row.baselineYIn - 0.5 * H}
-          stroke="#111111"
-          strokeWidth={strokeWidthIn * 1.1}
+          x1={u(word.xIn + word.widthIn + 0.05 * H)}
+          y1={u(row.baselineYIn - 0.5 * H)}
+          x2={u(word.xIn + word.widthIn + 0.22 * H)}
+          y2={u(row.baselineYIn - 0.5 * H)}
+          stroke="#000000"
+          strokeWidth={u(strokeWidthIn * 1.1)}
           strokeLinecap="round"
         />
       )}
@@ -142,22 +161,24 @@ export function SheetSvg({ page, settings, peekActive = false, className }: Shee
       xmlns="http://www.w3.org/2000/svg"
       width={`${page.widthIn}in`}
       height={`${page.heightIn}in`}
-      viewBox={`0 0 ${page.widthIn} ${page.heightIn}`}
+      viewBox={`0 0 ${u(page.widthIn)} ${u(page.heightIn)}`}
       className={className}
       role="img"
       aria-label={`Handwriting sheet page ${page.pageIndex + 1}`}
     >
-      <rect x={0} y={0} width={page.widthIn} height={page.heightIn} fill="#ffffff" />
+      <rect x={0} y={0} width={u(page.widthIn)} height={u(page.heightIn)} fill="#ffffff" />
 
       {page.header && (
         <g>
           {page.header.title && (
             <text
-              x={page.marginIn}
-              y={page.header.topYIn + 0.22}
+              x={u(page.marginIn)}
+              y={u(page.header.topYIn + 0.22)}
               fontFamily="'Andika', sans-serif"
-              fontSize={0.22}
-              fill="#111111"
+              fontWeight={700}
+              fontSize={u(0.22)}
+              fill="#000000"
+              stroke="none"
             >
               {page.header.title}
             </text>
@@ -165,38 +186,40 @@ export function SheetSvg({ page, settings, peekActive = false, className }: Shee
           {page.header.showNameDate && (
             <g>
               <text
-                x={page.marginIn}
-                y={page.header.bottomYIn - 0.08}
+                x={u(page.marginIn)}
+                y={u(page.header.bottomYIn - 0.08)}
                 fontFamily="'Andika', sans-serif"
-                fontSize={0.18}
-                fill="#111111"
+                fontSize={u(0.18)}
+                fill="#000000"
+                stroke="none"
               >
                 Name:
               </text>
               <line
-                x1={page.marginIn + 0.65}
-                y1={page.header.bottomYIn - 0.05}
-                x2={page.widthIn - page.marginIn - 2.35}
-                y2={page.header.bottomYIn - 0.05}
-                stroke="#333333"
-                strokeWidth={0.015}
+                x1={u(page.marginIn + 0.65)}
+                y1={u(page.header.bottomYIn - 0.05)}
+                x2={u(page.widthIn - page.marginIn - 2.35)}
+                y2={u(page.header.bottomYIn - 0.05)}
+                stroke="#000000"
+                strokeWidth={u(0.015)}
               />
               <text
-                x={page.widthIn - page.marginIn - 2.15}
-                y={page.header.bottomYIn - 0.08}
+                x={u(page.widthIn - page.marginIn - 2.15)}
+                y={u(page.header.bottomYIn - 0.08)}
                 fontFamily="'Andika', sans-serif"
-                fontSize={0.18}
-                fill="#111111"
+                fontSize={u(0.18)}
+                fill="#000000"
+                stroke="none"
               >
                 Date:
               </text>
               <line
-                x1={page.widthIn - page.marginIn - 1.62}
-                y1={page.header.bottomYIn - 0.05}
-                x2={page.widthIn - page.marginIn}
-                y2={page.header.bottomYIn - 0.05}
-                stroke="#333333"
-                strokeWidth={0.015}
+                x1={u(page.widthIn - page.marginIn - 1.62)}
+                y1={u(page.header.bottomYIn - 0.05)}
+                x2={u(page.widthIn - page.marginIn)}
+                y2={u(page.header.bottomYIn - 0.05)}
+                stroke="#000000"
+                strokeWidth={u(0.015)}
               />
             </g>
           )}
@@ -209,13 +232,13 @@ export function SheetSvg({ page, settings, peekActive = false, className }: Shee
             <g key={`blk-${blockIdx}-row-${rowIdx}`}>
               {settings.showBaseline && (
                 <line
-                  x1={page.marginIn}
-                  y1={row.baselineYIn}
-                  x2={page.widthIn - page.marginIn}
-                  y2={row.baselineYIn}
+                  x1={u(page.marginIn)}
+                  y1={u(row.baselineYIn)}
+                  x2={u(page.widthIn - page.marginIn)}
+                  y2={u(row.baselineYIn)}
                   stroke="#888888"
-                  strokeWidth={0.012}
-                  strokeDasharray="0.06 0.06"
+                  strokeWidth={u(0.012)}
+                  strokeDasharray={`${u(0.06)} ${u(0.06)}`}
                 />
               )}
 
@@ -223,10 +246,10 @@ export function SheetSvg({ page, settings, peekActive = false, className }: Shee
                 row.startMarkerXIn !== null &&
                 row.startMarkerYIn !== null && (
                   <circle
-                    cx={row.startMarkerXIn}
-                    cy={row.startMarkerYIn}
-                    r={dotRadiusIn}
-                    fill="#111111"
+                    cx={u(row.startMarkerXIn)}
+                    cy={u(row.startMarkerYIn)}
+                    r={u(dotRadiusIn)}
+                    fill="#000000"
                   />
                 )}
 

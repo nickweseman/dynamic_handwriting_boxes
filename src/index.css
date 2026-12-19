@@ -9,6 +9,14 @@
 }
 
 @font-face {
+  font-family: 'Andika';
+  src: url('./fonts/Andika-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
   font-family: 'Dot Trail';
   src: url('./fonts/DotTrail-Regular.woff2') format('woff2');
   font-weight: 400;
@@ -78,6 +86,11 @@ body {
 }
 
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   html,
   body {
     margin: 0 !important;

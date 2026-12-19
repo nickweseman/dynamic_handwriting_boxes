@@ -1,9 +1,13 @@
 import { layoutDocument, type SheetSettings } from '../engine/index.ts';
-import { MODEL_FONT_SIZE_MULT, TRACE_FONT_SIZE_MULT } from './SheetSvg.tsx';
+import { MODEL_FONT_SIZE_MULT, SVG_UNITS_PER_INCH, TRACE_FONT_SIZE_MULT } from './SheetSvg.tsx';
 
 export interface CalibrationSvgProps {
   settings: SheetSettings;
   className?: string;
+}
+
+function u(inches: number): number {
+  return inches * SVG_UNITS_PER_INCH;
 }
 
 export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
@@ -43,75 +47,156 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
       xmlns="http://www.w3.org/2000/svg"
       width={`${widthIn}in`}
       height={`${heightIn}in`}
-      viewBox={`0 0 ${widthIn} ${heightIn}`}
+      viewBox={`0 0 ${u(widthIn)} ${u(heightIn)}`}
       className={className}
       role="img"
       aria-label="Print calibration sheet with 1-inch square and 6-inch ruler"
     >
-      <rect x={0} y={0} width={widthIn} height={heightIn} fill="#ffffff" />
+      <rect x={0} y={0} width={u(widthIn)} height={u(heightIn)} fill="#ffffff" />
 
-      <text x={0.75} y={0.95} fontFamily="'Andika', sans-serif" fontSize={0.26} fill="#111111">
+      <text
+        x={u(0.75)}
+        y={u(0.95)}
+        fontFamily="'Andika', sans-serif"
+        fontWeight={700}
+        fontSize={u(0.26)}
+        fill="#000000"
+        stroke="none"
+      >
         Print Scale Calibration Page
       </text>
-      <text x={0.75} y={1.25} fontFamily="'Andika', sans-serif" fontSize={0.14} fill="#333333">
+      <text
+        x={u(0.75)}
+        y={u(1.25)}
+        fontFamily="'Andika', sans-serif"
+        fontSize={u(0.14)}
+        fill="#000000"
+        stroke="none"
+      >
         In the print dialog, set Scale to Actual size (not Fit to printable area). Measure with a physical ruler.
       </text>
 
       {/* 1.000-inch calibration square */}
       <g>
         <rect
-          x={0.75}
-          y={1.65}
-          width={1.0}
-          height={1.0}
+          x={u(0.75)}
+          y={u(1.65)}
+          width={u(1.0)}
+          height={u(1.0)}
           fill="#ffffff"
-          stroke="#111111"
-          strokeWidth={0.02}
+          stroke="#000000"
+          strokeWidth={u(0.02)}
         />
-        <line x1={0.75} y1={2.15} x2={1.75} y2={2.15} stroke="#888888" strokeWidth={0.01} strokeDasharray="0.04 0.04" />
-        <line x1={1.25} y1={1.65} x2={1.25} y2={2.65} stroke="#888888" strokeWidth={0.01} strokeDasharray="0.04 0.04" />
-        <text x={1.25} y={2.12} textAnchor="middle" fontFamily="'Andika', sans-serif" fontSize={0.13} fill="#111111">
+        <line
+          x1={u(0.75)}
+          y1={u(2.15)}
+          x2={u(1.75)}
+          y2={u(2.15)}
+          stroke="#888888"
+          strokeWidth={u(0.01)}
+          strokeDasharray={`${u(0.04)} ${u(0.04)}`}
+        />
+        <line
+          x1={u(1.25)}
+          y1={u(1.65)}
+          x2={u(1.25)}
+          y2={u(2.65)}
+          stroke="#888888"
+          strokeWidth={u(0.01)}
+          strokeDasharray={`${u(0.04)} ${u(0.04)}`}
+        />
+        <text
+          x={u(1.25)}
+          y={u(2.12)}
+          textAnchor="middle"
+          fontFamily="'Andika', sans-serif"
+          fontWeight={700}
+          fontSize={u(0.13)}
+          fill="#000000"
+          stroke="none"
+        >
           1.00 in
         </text>
-        <text x={1.25} y={2.3} textAnchor="middle" fontFamily="'Andika', sans-serif" fontSize={0.13} fill="#111111">
+        <text
+          x={u(1.25)}
+          y={u(2.3)}
+          textAnchor="middle"
+          fontFamily="'Andika', sans-serif"
+          fontWeight={700}
+          fontSize={u(0.13)}
+          fill="#000000"
+          stroke="none"
+        >
           × 1.00 in
         </text>
 
-        <text x={2.05} y={1.98} fontFamily="'Andika', sans-serif" fontSize={0.15} fill="#111111">
+        <text
+          x={u(2.05)}
+          y={u(1.98)}
+          fontFamily="'Andika', sans-serif"
+          fontWeight={700}
+          fontSize={u(0.15)}
+          fill="#000000"
+          stroke="none"
+        >
           1-Inch Calibration Square
         </text>
-        <text x={2.05} y={2.22} fontFamily="'Andika', sans-serif" fontSize={0.13} fill="#333333">
+        <text
+          x={u(2.05)}
+          y={u(2.22)}
+          fontFamily="'Andika', sans-serif"
+          fontSize={u(0.13)}
+          fill="#000000"
+          stroke="none"
+        >
           Both sides must measure exactly 1.00 inch (25.4 mm).
         </text>
-        <text x={2.05} y={2.44} fontFamily="'Andika', sans-serif" fontSize={0.13} fill="#333333">
+        <text
+          x={u(2.05)}
+          y={u(2.44)}
+          fontFamily="'Andika', sans-serif"
+          fontSize={u(0.13)}
+          fill="#000000"
+          stroke="none"
+        >
           If smaller or larger, set Scale to Actual size (100%) in the print dialog.
         </text>
       </g>
 
       {/* 6.000-inch ruler */}
       <g>
-        <text x={0.75} y={3.25} fontFamily="'Andika', sans-serif" fontSize={0.15} fill="#111111">
+        <text
+          x={u(0.75)}
+          y={u(3.25)}
+          fontFamily="'Andika', sans-serif"
+          fontWeight={700}
+          fontSize={u(0.15)}
+          fill="#000000"
+          stroke="none"
+        >
           6-Inch Ruler (1/4-inch ticks)
         </text>
-        <line x1={0.75} y1={3.45} x2={6.75} y2={3.45} stroke="#111111" strokeWidth={0.02} />
+        <line x1={u(0.75)} y1={u(3.45)} x2={u(6.75)} y2={u(3.45)} stroke="#000000" strokeWidth={u(0.02)} />
         {ticks.map((t, idx) => (
           <g key={idx}>
             <line
-              x1={t.x}
-              y1={3.45}
-              x2={t.x}
-              y2={3.45 + t.len}
-              stroke="#111111"
-              strokeWidth={t.label ? 0.02 : 0.012}
+              x1={u(t.x)}
+              y1={u(3.45)}
+              x2={u(t.x)}
+              y2={u(3.45 + t.len)}
+              stroke="#000000"
+              strokeWidth={u(t.label ? 0.02 : 0.012)}
             />
             {t.label && (
               <text
-                x={t.x}
-                y={3.96}
+                x={u(t.x)}
+                y={u(3.96)}
                 textAnchor="middle"
                 fontFamily="'Andika', sans-serif"
-                fontSize={0.14}
-                fill="#111111"
+                fontWeight={700}
+                fontSize={u(0.14)}
+                fill="#000000"
+                stroke="none"
               >
                 {t.label}&quot;
               </text>
@@ -122,7 +207,15 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
 
       {/* Sample row at current x-height */}
       <g>
-        <text x={0.75} y={4.75} fontFamily="'Andika', sans-serif" fontSize={0.15} fill="#111111">
+        <text
+          x={u(0.75)}
+          y={u(4.75)}
+          fontFamily="'Andika', sans-serif"
+          fontWeight={700}
+          fontSize={u(0.15)}
+          fill="#000000"
+          stroke="none"
+        >
           Sample Row at Current Size: x-height = {H.toFixed(2)} in (tall box = {(1.6 * H).toFixed(2)} in)
         </text>
         {sampleBlock &&
@@ -133,24 +226,27 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
             return (
               <g key={rIdx}>
                 <line
-                  x1={0.75}
-                  y1={baselineY}
-                  x2={7.75}
-                  y2={baselineY}
+                  x1={u(0.75)}
+                  y1={u(baselineY)}
+                  x2={u(7.75)}
+                  y2={u(baselineY)}
                   stroke="#888888"
-                  strokeWidth={0.012}
-                  strokeDasharray="0.06 0.06"
+                  strokeWidth={u(0.012)}
+                  strokeDasharray={`${u(0.06)} ${u(0.06)}`}
                 />
                 {row.words.map((word, wIdx) => (
                   <g key={wIdx}>
                     {row.mode === 'copy' && modelBaselineY !== null && (
                       <text
-                        x={word.xIn + word.widthIn / 2}
-                        y={modelBaselineY}
+                        x={u(word.xIn + word.widthIn / 2)}
+                        y={u(modelBaselineY)}
                         textAnchor="middle"
                         fontFamily="'Andika', sans-serif"
-                        fontSize={H * MODEL_FONT_SIZE_MULT * settings.modelFontScale}
-                        fill="#111111"
+                        fontWeight={700}
+                        fontSize={u(H * MODEL_FONT_SIZE_MULT * settings.modelFontScale)}
+                        fill="#000000"
+                        stroke="none"
+                        textRendering="geometricPrecision"
                       >
                         {word.text}
                       </text>
@@ -158,22 +254,23 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
                     {word.boxes.map((box, bIdx) => (
                       <g key={bIdx}>
                         <rect
-                          x={box.xIn}
-                          y={baselineY + box.topOffsetIn}
-                          width={box.widthIn}
-                          height={box.bottomOffsetIn - box.topOffsetIn}
+                          x={u(box.xIn)}
+                          y={u(baselineY + box.topOffsetIn)}
+                          width={u(box.widthIn)}
+                          height={u(box.bottomOffsetIn - box.topOffsetIn)}
                           fill="#ffffff"
-                          stroke="#111111"
-                          strokeWidth={strokeWidthIn}
+                          stroke="#000000"
+                          strokeWidth={u(strokeWidthIn)}
                         />
                         {row.mode === 'trace' && !box.omitTraceGlyph && (
                           <text
-                            x={box.xIn + box.widthIn / 2}
-                            y={baselineY}
+                            x={u(box.xIn + box.widthIn / 2)}
+                            y={u(baselineY)}
                             textAnchor="middle"
                             fontFamily="'Dot Trail', sans-serif"
-                            fontSize={H * TRACE_FONT_SIZE_MULT}
-                            fill="#222222"
+                            fontSize={u(H * TRACE_FONT_SIZE_MULT)}
+                            fill="#333333"
+                            stroke="none"
                           >
                             {box.char}
                           </text>

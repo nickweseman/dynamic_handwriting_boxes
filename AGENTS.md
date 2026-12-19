@@ -29,13 +29,14 @@ did not happen.
   `npm run typecheck`, `npm test`.
 - **PWA shell & safe areas:** `public/manifest.webmanifest`, `public/icon.svg`, Apple standalone /
   theme-color meta tags in `index.html`, and `env(safe-area-inset-*)` helpers in `src/index.css`.
-- **Bundled OFL fonts (`src/fonts/`):** `Andika-Regular.woff2` + `Andika-OFL.txt` (Andika v7.000,
-  SIL OFL 1.1) and `DotTrail-Regular.woff2` + `DotTrail-OFL.txt` (Dot Trail v1.000, SIL OFL 1.1).
-  Loaded via local `@font-face` in `src/index.css`; zero runtime CDN dependency.
+- **Bundled OFL fonts (`src/fonts/`):** `Andika-Regular.woff2` + `Andika-Bold.woff2` +
+  `Andika-OFL.txt` (Andika v7.000, SIL OFL 1.1) and `DotTrail-Regular.woff2` + `DotTrail-OFL.txt`
+  (Dot Trail v1.000, SIL OFL 1.1). Loaded via local `@font-face` in `src/index.css`; zero runtime
+  CDN dependency.
 - **Pure TypeScript box/layout engine (`src/engine/` — zero DOM, zero React):**
   - `src/engine/types.ts`: `CharClass`, `RowMode`, `CaseTransform`, `PageOrientation`, versioned
     `SheetSettings` (`version: 1`), `Sheet` (Phase 4-ready), `DocumentLayout`, `SIZE_PRESETS`,
-    `REPEAT_PRESETS`, `DEFAULT_SETTINGS` (`rowModes: ['trace', 'copy']`, `xHeightIn: 0.50`,
+    `REPEAT_PRESETS`, `DEFAULT_SETTINGS` (`rowModes: ['trace', 'copy']`, `xHeightIn: 0.40` Medium,
     `showHeader: false`, `showBaseline: true`, `showStartMarker: true`).
   - `src/engine/classify.ts`: exhaustive `SPEC.md` character table (capital `J` = `tall`), NFD
     accent base-letter lookup, `Intl.Segmenter` grapheme segmentation, emoji → `symbol` with
@@ -52,14 +53,16 @@ did not happen.
     gutter (`Math.max(0.18, 0.36 * H)`).
   - `src/engine/index.ts`: barrel export.
 - **SVG sheet & calibration (`src/components/`):**
-  - `src/components/SheetSvg.tsx`: inch-unit `<svg width="...in" height="...in" viewBox="...">`
-    shared identically between screen preview and `@media print`. Sizes Dot Trail independently
-    (`TRACE_FONT_SIZE_MULT = 1.85`) and Andika model words (`MODEL_FONT_SIZE_MULT = 1.05`).
-    Grayscale-safe cues (black boxes, dashed baseline, filled black start dot); non-printing
-    `.no-print` press-and-hold Peek overlay in Boxes-only mode.
-  - `src/components/CalibrationSvg.tsx`: US Letter calibration page with exact `1.000 × 1.000 in`
-    square, `6.000 in` ruler (1/4-inch ticks), and live Trace → Copy sample row at current
-    `xHeightIn`.
+  - `src/components/SheetSvg.tsx`: inch-unit `<svg width="...in" height="...in" viewBox="0 0 816 1056">`
+    (`SVG_UNITS_PER_INCH = 96`) shared identically between screen preview and `@media print`. Sizes
+    Dot Trail independently (`TRACE_FONT_SIZE_MULT = 1.85`, `#333333`) and Andika Bold model words
+    (`MODEL_FONT_SIZE_MULT = 1.05`, `fontWeight={700}`, pure `#000000`). Grayscale-safe cues (pure
+    `#000000` boxes, dashed baseline, filled black start dot); non-printing `.no-print`
+    press-and-hold Peek overlay in Boxes-only mode.
+  - `src/components/CalibrationSvg.tsx`: US Letter calibration page (`viewBox="0 0 816 1056"`,
+    `width="8.5in" height="11in"`) with exact `1.000 × 1.000 in` square, `6.000 in` ruler
+    (1/4-inch ticks), Edge print-dialog Scale wording (`Actual size`, not `Fit to printable area`),
+    and live Trace → Copy sample row at current `xHeightIn`.
   - `src/components/SettingsDrawer.tsx`: slide-over parent settings drawer (box size presets +
     0.25–0.70 in slider, 1–3 repeat rows + presets, orientation, margins, border weight, word/line
     gaps, model word size, baseline/start-marker/header toggles + title, case transform, plain
@@ -94,6 +97,22 @@ did not happen.
   "Fit to printable area", "Actual size", and custom % (no "Fit to page" / "Shrink to fit").
   Updated `src/components/CalibrationSvg.tsx`, `SPEC.md`, and `AGENTS.md` to instruct setting
   Scale to **Actual size** (not Fit to printable area).
+- **Copy-mode pale model-word print fix (2026-12-19):** Nick's physical print in Edge revealed
+  Copy-mode model words printing pale/illegible (already pale in Edge's print preview). **Root
+  cause:** `viewBox="0 0 8.5 11"` passed sub-1px SVG `font-size` values (`0.525` at Large, `0.42`
+  at Medium) to Chromium/Edge's Skia PDF + DirectWrite print pipeline, triggering sub-pixel glyph
+  thinning/fading, compounded by `#111111` (93% gray halftoning) and `Andika-Regular` stroke weight.
+  **Fix:** scaled internal SVG `viewBox` to `SVG_UNITS_PER_INCH = 96` (`viewBox="0 0 816 1056"`
+  while keeping exact `width="8.5in" height="11in"` so physical calibration stays 1.000 in),
+  bundled `Andika-Bold.woff2` (`font-weight: 700`, same SIL OFL 1.1 family) for Copy-mode model
+  words, switched model words/boxes/markers to pure `#000000` fill, and added
+  `print-color-adjust: exact` in `@media print`. Trace dots remain light `#333333` in `Dot Trail`.
+- **Default box size changed from Large (`0.50 in`) to Medium (`0.40 in`) (Nick, 2026-12-19):**
+  Physical print showed calibration square exact at `1.00 × 1.00 in`, but Large (`0.50 in`) felt
+  too big on paper and spilled a short paragraph onto 2 sheets. Updated `DEFAULT_SETTINGS.xHeightIn`
+  to `0.40`; all 4 presets (`XL 0.60`, `L 0.50`, `M 0.40`, `S 0.32`) remain available. Existing
+  `localStorage` keeps its last selected size; fresh installs and "Reset all settings to defaults"
+  use Medium (`0.40 in`).
 
 ### Phase 1 — Verification & known gaps
 
@@ -101,19 +120,23 @@ did not happen.
   - `npm test`: **26/26 passed** (`tests/classify.test.ts`, `tests/layout.test.ts`).
   - `npm run typecheck`: `tsc --noEmit` passed with 0 errors.
   - `npm run build`: Vite production build passed (`dist/assets/Andika-Regular-*.woff2` 295.74 kB,
-    `dist/assets/DotTrail-Regular-*.woff2` 15.36 kB).
+    `dist/assets/Andika-Bold-*.woff2` 299.54 kB, `dist/assets/DotTrail-Regular-*.woff2` 15.36 kB).
+  - **Physical print (Nick, Windows 11 PC, Microsoft Edge):** calibration square measured **exact
+    `1.00 × 1.00 in`** with Scale = `Actual size` — physical print scaling pipeline verified.
   - Browser verification against `vite preview` (`http://127.0.0.1:4174/`): 0 console/page errors;
-    both WOFF2 fonts loaded HTTP 200; desktop visual screenshot confirmed clean Dot Trail (`1.85×`)
-    and Andika (`1.05×`) alignment and Calibration Page rendering; **iPad Portrait (`768×1024`)**
-    and **iPad Landscape (`1024×768`)** confirmed zero horizontal scroll (`scrollWidth <= innerWidth`),
-    clean Settings drawer, and all primary interactive buttons (`Print`, `Settings`, `Clear`, modes,
-    sizes, calibration) `>= 48 × 48 CSS px`.
-- **NOT yet verified (Phase 1 exit criteria — Nick to test):**
-  - Physical print on Nick's Windows 11 PC in Edge (multi-sentence paragraph + calibration page).
-  - Physical ruler check that the calibration square measures `1.00 in × 1.00 in` with Scale set to
-    Actual size (not Fit to printable area).
-  - Nick's son writing in the printed boxes at Large (`0.50 in` x-height) to confirm or adjust the
-    default box size.
+    all three WOFF2 fonts (`Andika-Regular`, `Andika-Bold`, `DotTrail-Regular`) loaded HTTP 200;
+    SVG confirmed `width="8.5in" height="11in" viewBox="0 0 816 1056"` with Copy-mode model words
+    at `font-size="40.32"`, `font-weight="700"`, `fill="#000000"` and Trace glyphs at `71.04` in
+    `#333333` at Medium (`0.40 in`); **iPad Portrait (`768×1024`)** and **iPad Landscape
+    (`1024×768`)** confirmed zero horizontal scroll (`scrollWidth <= innerWidth`), clean Settings
+    drawer, and all primary interactive buttons `>= 48 × 48 CSS px`.
+  - *Note on print-preview automation:* the built-in browser tool does not support
+    `page.emulateMedia({ media: 'print' })`, so Nick's Edge print preview + physical reprint
+    verifies the model-word fix end-to-end.
+- **NOT yet verified (remaining Phase 1 exit step — Nick to confirm):**
+  - Reprint at Medium (`0.40 in`) in Edge on Windows 11 PC to confirm Copy-mode model words print
+    solid, clearly readable black on paper, and confirm his son writing in the Medium boxes → Phase 1
+    sign-off.
 - **Known gaps (intentional for later phases):**
   - No speech recognition or `speechSynthesis` read-back yet (Phase 2).
   - No service worker / offline precaching yet (manifest/icons/safe-area are in place; offline
@@ -166,8 +189,8 @@ After Nick signs off on Phase 1 (and notes any box-size default tweak from the r
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`).
   - `src/lib/`: `storage.ts` (versioned `localStorage` persistence); Phase 2 adds `speech.ts` and
     `tts.ts` here.
-  - `src/fonts/`: bundled `Andika-Regular.woff2` + `Andika-OFL.txt` and `DotTrail-Regular.woff2` +
-    `DotTrail-OFL.txt`.
+  - `src/fonts/`: bundled `Andika-Regular.woff2`, `Andika-Bold.woff2` + `Andika-OFL.txt`, and
+    `DotTrail-Regular.woff2` + `DotTrail-OFL.txt`.
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print`).
   - `tests/`: engine unit tests (`classify.test.ts`, `layout.test.ts` — 26 tests).

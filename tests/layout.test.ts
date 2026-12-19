@@ -45,9 +45,9 @@ describe('geometry and scaling', () => {
     expect(actualGap).toBeCloseTo(expectedGap, 6);
   });
 
-  it('defaults to Trace -> Copy repeat rows at Large (0.50 in) x-height', () => {
+  it('defaults to Trace -> Copy repeat rows at Medium (0.40 in) x-height', () => {
     expect(DEFAULT_SETTINGS.rowModes).toEqual(['trace', 'copy']);
-    expect(DEFAULT_SETTINGS.xHeightIn).toBe(0.5);
+    expect(DEFAULT_SETTINGS.xHeightIn).toBe(0.4);
     expect(DEFAULT_SETTINGS.showHeader).toBe(false);
 
     const doc = layoutDocument('Hello.', DEFAULT_SETTINGS);
@@ -86,7 +86,7 @@ describe('SPEC.md acceptance examples', () => {
     const allWords = doc.pages.flatMap((p) => p.blocks.map((b) => b.rows[0].words)).flat();
     const IBox = allWords[0].boxes[0];
     expect(IBox.charClass).toBe('tall');
-    expect(IBox.widthIn).toBeCloseTo(0.48 * 0.5, 6);
+    expect(IBox.widthIn).toBeCloseTo(0.48 * DEFAULT_SETTINGS.xHeightIn, 6);
 
     const dont = allWords[1];
     const apostrophe = dont.boxes.find((b) => b.char === "'")!;
@@ -95,7 +95,7 @@ describe('SPEC.md acceptance examples', () => {
 
     const tBox = dont.boxes.find((b) => b.char === 't')!;
     expect(tBox.charClass).toBe('tall');
-    expect(tBox.widthIn).toBeCloseTo(0.48 * 0.5, 6);
+    expect(tBox.widthIn).toBeCloseTo(0.48 * DEFAULT_SETTINGS.xHeightIn, 6);
   });
 
   it('3. "My dog, Spot, has 3 balls!" — commas low attached, digit tall, ! tall narrow', () => {
@@ -114,7 +114,7 @@ describe('SPEC.md acceptance examples', () => {
     const bang = balls.boxes[balls.boxes.length - 1];
     expect(bang.char).toBe('!');
     expect(bang.charClass).toBe('tall');
-    expect(bang.widthIn).toBeCloseTo(0.48 * 0.5, 6);
+    expect(bang.widthIn).toBeCloseTo(0.48 * DEFAULT_SETTINGS.xHeightIn, 6);
   });
 
   it('4. Two-paragraph text with blank line between paragraphs', () => {
@@ -136,17 +136,13 @@ describe('SPEC.md acceptance examples', () => {
   });
 
   it('5. Very long word ("extraordinarily") at Large (0.50 in) portrait splits with continuation mark & warning, never shrinks', () => {
+    const largeSettings = withSettings({ xHeightIn: 0.5 });
     const longWord = 'extraordinarily';
-    // At H=0.50, check width vs printable width (~7.36 in); use a word guaranteed > printable width
-    // Note: "extraordinarily" has 15 chars, let's check both extraordinarily and an even longer word
-    // Actually let's check extraordinarily at XL (0.60) and Large (0.50) with margins:
-    // At H=0.50: e(.41)+x(.41)+t(.24)+r(.31)+a(.41)+o(.41)+r(.31)+d(.41)+i(.24)+n(.41)+a(.41)+r(.31)+i(.24)+l(.24)+y(.41) = 5.17 in
-    // Let's test a word guaranteed wider than 7.5 in at Large (0.50 in) portrait AND verify extraordinarily never shrinks!
-    const docExtra = layoutDocument(longWord, DEFAULT_SETTINGS);
+    const docExtra = layoutDocument(longWord, largeSettings);
     expect(docExtra.xHeightIn).toBe(0.5);
 
     const superLong = 'extraordinarilywonderful';
-    const doc = layoutDocument(superLong, DEFAULT_SETTINGS);
+    const doc = layoutDocument(superLong, largeSettings);
     expect(doc.xHeightIn).toBe(0.5);
     expect(doc.warnings).toHaveLength(1);
     expect(doc.warnings[0].type).toBe('word-split');

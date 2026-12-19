@@ -154,7 +154,7 @@ export const SETTINGS_VERSION = 1 as const;
 export const DEFAULT_SETTINGS: SheetSettings = {
   version: SETTINGS_VERSION,
   rowModes: ['trace', 'copy'],
-  xHeightIn: 0.5,
+  xHeightIn: 0.4,
   orientation: 'portrait',
   marginIn: 0.5,
   borderWeightPt: 2.25,

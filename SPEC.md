@@ -137,10 +137,10 @@ Notes that must hold:
 
 **Size presets** (x-height H; ascender height in parentheses): **Extra large** 0.60 in (0.96 in),
 **Large** 0.50 in (0.80 in), **Medium** 0.40 in (0.64 in), **Small** 0.32 in (0.51 in), plus a
-custom slider from 0.25 to 0.70 in in 0.01 in steps. Default **Large** — right for a 7-year-old
-2nd grader — until Nick measures the pre-made sheets that already work; matching the box size he is
-used to matters more than any default chosen here. The UI always shows the physical size
-("x-height 0.50 in"), never just S/M/L.
+custom slider from 0.25 to 0.70 in in 0.01 in steps. Default **Medium (0.40 in)** (updated from
+Large 0.50 in after Nick's Phase 1 physical print check on Dec 19, 2026: calibration square
+measured exact 1.00 × 1.00 in, Large felt too big on paper and spilled a short paragraph onto 2
+sheets). The UI always shows the physical size ("x-height 0.40 in"), never just S/M/L.
 
 **Layout and pagination.**
 
@@ -395,9 +395,20 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   and Nick approved Phase 0 sign-off on Dec 19, 2026 to start Phase 1.
 - **Theme-ready UI (Nick, Dec 19, 2026):** Build the UI with all colors and fonts flowing through
   CSS variables (no hardcoded palette in components), without building any themes yet, so a future
-  theme layer does not require a retrofit. Everything else in this spec is still a draft for Nick's
-  review; further decisions he approves get recorded here with dates, and until then the defaults
-  above are proposals, not requirements he has signed.
+  theme layer does not require a retrofit.
+- **Default box size changed to Medium 0.40 in (Nick, Dec 19, 2026):** After physical print
+  verification in Edge (calibration square measured exact `1.00 × 1.00 in` at Scale = Actual size),
+  Large (`0.50 in`) felt too big on paper and spilled a short paragraph onto 2 sheets. Medium
+  (`0.40 in`) is now the default for fresh installs/reset; Large remains available as a preset.
+- **Copy-mode model words use Andika Bold + 96-unit/in SVG viewBox (Dec 19, 2026):** Physical print
+  revealed pale Copy-mode model words in Edge print preview and on paper due to sub-1px SVG
+  `font-size` in `viewBox="0 0 8.5 11"` triggering Chromium/Skia print thinning (plus `#111111`
+  halftoning and Regular weight). Fixed by scaling SVG `viewBox` to 96 units/inch (`816 × 1056`)
+  while keeping exact `width="8.5in" height="11in"`, bundling `Andika-Bold.woff2` (same SIL OFL
+  1.1 family) for Copy-mode model words, pure `#000000` fill, and `print-color-adjust: exact`.
+  Everything else in this spec is still a draft for Nick's review; further decisions he approves
+  get recorded here with dates, and until then the defaults above are proposals, not requirements
+  he has signed.
 
 ## Open questions
 
