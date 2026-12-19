@@ -98,10 +98,10 @@ bottom relative to the baseline:
 
 | Class | Characters | Box vertical extent |
 | --- | --- | --- |
-| Tall | `A–Z` (except `J`), `b d f h k l t`, digits `0–9`, `! ? ( ) [ ] { } " “ ” / \ \|` | baseline up to ascender height |
+| Tall | `A–Z`, `b d f h k l t`, digits `0–9`, `! ? ( ) [ ] { } " “ ” / \ \|` | baseline up to ascender height |
 | X-height | `a c e i m n o r s u v w x z` | baseline up to x-height |
 | Descender | `g j p q y` | x-height top down to descender depth |
-| Full | `J` (parentheses/brackets may move here if the chosen font requires it — decide in Phase 1 and record it) | ascender height down to descender depth |
+| Full | (none by default; parentheses/brackets may move here if the chosen font requires it — decide in Phase 1 and record it) | ascender height down to descender depth |
 | Punctuation-low | `. , ; :` | baseline up to 0.45 × x-height |
 | Punctuation-high | `' ’ \` ´` | small box at ascender zone (apostrophes sit high, not on the baseline) |
 | Mid | `- – — = + < > ~ ^` | small box centered on x-height midline |
@@ -114,7 +114,9 @@ Notes that must hold:
 - `t` and `f` are Tall even though they are shorter than `l` in most fonts. One tall height for
   everything; no per-letter height exceptions beyond the table. Predictability over typographic
   accuracy.
-- Capital `Q` tail and similar font quirks are ignored; the box is Tall.
+- Capital `Q` tail and similar font quirks are ignored; the box is Tall. Capital `J` is Tall:
+  in both Andika and Dot Trail it sits on the baseline with no descender (Phase 0 glyph audit,
+  Dec 19, 2026).
 - Accented letters (`é`, `ñ`, …) classify by their base letter. Emoji and other non-text symbols:
   render as a Symbol box in Copy/Boxes modes and omit the trace glyph rather than crashing layout.
 
@@ -232,8 +234,11 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
 - **Model font:** a literacy print face with single-story `a` and `g` and unambiguous `I/l/1` —
   Andika (SIL OFL) is the default candidate. Verify license and bundle the font with the app; no
   Google Fonts CDN dependency at runtime.
-- **Trace font:** a dotted tracing face with the same letterforms — Dot Trail (SIL OFL 1.1,
-  single-story `a`/`g`) is the default candidate. KG Primary Dots and similar teacher fonts are
+- **Trace font:** Dot Trail (SIL OFL 1.1, single-story `a`/`g`), verified glyph-by-glyph in
+  Phase 0 (Dec 19, 2026): every a–z, A–Z, 0–9, and punctuation glyph clean, no malformed
+  skeletons, no fallback needed. Note its metrics render ~75–80% as tall as Andika at the same
+  CSS font-size, so Phase 1 sizes the trace font independently to match the physical inch
+  boxes — never assume the two fonts share metrics. KG Primary Dots and similar teacher fonts are
   personal/classroom-use only; do not bundle them in a public repo. Whatever ships, its license
   file ships in the repo.
 - Phase 0 confirms the letterforms match what he is taught at school (print style, `a`/`g` form,
