@@ -4,6 +4,7 @@ import {
   REPEAT_PRESETS,
   SIZE_PRESETS,
   type CaseTransform,
+  type ModelPosition,
   type PageOrientation,
   type RowMode,
   type SheetSettings,
@@ -340,6 +341,36 @@ export function SettingsDrawer({
                 onChange={(e) => update({ modelFontScale: Number(e.target.value) })}
                 className="w-full"
               />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="font-semibold">Model words (Copy mode)</span>
+              <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Model word position">
+                {(
+                  [
+                    { id: 'above', label: 'Above the boxes' },
+                    { id: 'below', label: 'Below the boxes' },
+                  ] as Array<{ id: ModelPosition; label: string }>
+                ).map((p) => {
+                  const active = settings.modelPosition === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ modelPosition: p.id })}
+                      className="min-h-11 rounded-lg px-2 text-xs font-semibold"
+                      style={{
+                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
+                        color: active ? 'var(--accent-text)' : 'var(--text)',
+                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </section>
 

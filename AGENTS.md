@@ -122,6 +122,15 @@ did not happen.
   are network-first and browsers check `sw.js` bypassing the HTTP cache by default. Optional fix
   for Nick: Cloudflare zone → Caching → Configuration → Browser Cache TTL = "Respect Existing
   Headers". Not changed by the agent.
+- **Model words Above/Below setting (Nick request, 2026-12-19; recorded in SPEC Approved
+  decisions):** `ModelPosition` type + `modelPosition` in `SheetSettings` (default `'above'`),
+  `buildRowBlock` in `src/engine/layout.ts` (same row height; `MODEL_BELOW_EXTRA_DROP_MULT` 0.14),
+  `sanitizeSettings`, Settings drawer buttons under "Model word size". 2 new tests in
+  `tests/layout.test.ts` (52 total). Checked in the built-in browser preview: model words under
+  the boxes with a clear gap, setting persisted. Needs one real print check.
+- **Start-dot letters (Nick request, 2026-12-19, from a createprintables card image): NOT built
+  yet** — pending font/license research and Nick's confirmation (SPEC lists start-dots as a
+  "later option only if Nick or an OT asks"; Nick has now asked).
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
@@ -309,7 +318,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    50 tests).
+    52 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

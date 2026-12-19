@@ -424,6 +424,12 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   and print was clean. Phase 2 is closed; Phase 3 (iPad enablement) is next. Everything else in
   this spec is still a draft for Nick's review; further decisions he approves get recorded here
   with dates, and until then the defaults above are proposals, not requirements he has signed.
+- **Model words above or below the boxes (Nick, Dec 19, 2026, requested during Phase 3):** parent
+  setting "Model words (Copy mode): Above the boxes / Below the boxes", default **Above**. Stored
+  as `SheetSettings.modelPosition` (`'above' | 'below'`, sanitized; older saved settings load as
+  Above). Copy-row height is identical either way, so pagination does not change; below, the
+  model baseline drops an extra 0.14 × H so ascenders clear the descender boxes. Applies to
+  preview, print, and the calibration sample row.
 
 ## Open questions
 

@@ -56,6 +56,7 @@ export function sanitizeSettings(raw: unknown): SheetSettings {
       : DEFAULT_SETTINGS.caseTransform,
     modelFontScale:
       Math.round(clamp(s.modelFontScale, 0.75, 1.35, DEFAULT_SETTINGS.modelFontScale) * 100) / 100,
+    modelPosition: s.modelPosition === 'below' ? 'below' : 'above',
   };
 }
 

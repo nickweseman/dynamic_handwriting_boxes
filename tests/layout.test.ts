@@ -226,3 +226,26 @@ describe('layoutDocument marginYIn option (iPad print path)', () => {
     expect(tall.pages.length).toBeGreaterThanOrEqual(base.pages.length);
   });
 });
+
+describe('modelPosition (Copy-mode model words above or below the boxes)', () => {
+  it('puts the model baseline under the box descenders when below, same row height', async () => {
+    const { layoutDocument: layout, DEFAULT_SETTINGS: defaults } = await import('../src/engine/index.ts');
+    const text = 'Many people help me write.';
+    const base = { ...defaults, rowModes: ['copy'] as const } as typeof defaults;
+    const above = layout(text, { ...base, rowModes: ['copy'], modelPosition: 'above' }).pages[0].blocks[0].rows[0];
+    const below = layout(text, { ...base, rowModes: ['copy'], modelPosition: 'below' }).pages[0].blocks[0].rows[0];
+    const H = defaults.xHeightIn;
+
+    expect(above.modelBaselineYIn!).toBeLessThan(above.baselineYIn - 1.6 * H); // above the tall-box tops
+    expect(below.modelBaselineYIn!).toBeGreaterThan(below.baselineYIn + 0.6 * H); // under the descender boxes
+    expect(below.bottomYIn - below.topYIn).toBeCloseTo(above.bottomYIn - above.topYIn, 9);
+    expect(below.baselineYIn).toBeLessThan(above.baselineYIn); // boxes move up into the freed space
+  });
+
+  it('does not affect trace or boxes-only rows', async () => {
+    const { layoutDocument: layout, DEFAULT_SETTINGS: defaults } = await import('../src/engine/index.ts');
+    const rowsFor = (modelPosition: 'above' | 'below') =>
+      layout('I don\'t like it.', { ...defaults, rowModes: ['trace', 'boxes'], modelPosition }).pages[0].blocks[0].rows;
+    expect(rowsFor('below')).toEqual(rowsFor('above'));
+  });
+});

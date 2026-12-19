@@ -14,6 +14,9 @@ export type CaseTransform = 'as-typed' | 'lowercase' | 'sentence-case';
 
 export type PageOrientation = 'portrait' | 'landscape';
 
+/** Where Copy-mode model words sit relative to their boxes (Nick, Phase 3 request). */
+export type ModelPosition = 'above' | 'below';
+
 export interface SheetSettings {
   version: 1;
   rowModes: RowMode[];
@@ -29,6 +32,7 @@ export interface SheetSettings {
   headerTitle: string;
   caseTransform: CaseTransform;
   modelFontScale: number;
+  modelPosition: ModelPosition;
 }
 
 export interface Sheet {
@@ -166,4 +170,5 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   headerTitle: '',
   caseTransform: 'as-typed',
   modelFontScale: 1.0,
+  modelPosition: 'above',
 };

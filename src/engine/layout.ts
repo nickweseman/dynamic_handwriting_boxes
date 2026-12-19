@@ -28,6 +28,8 @@ const REPEAT_INNER_GAP_MULT = 0.3;
 const PARAGRAPH_EXTRA_GAP_MULT = 0.45;
 const MODEL_ROW_HEIGHT_MULT = 1.25;
 const MODEL_BASELINE_OFFSET_MULT = 0.88;
+/** Below-the-boxes model words sit this much lower in their zone so ascenders clear the descender boxes. */
+const MODEL_BELOW_EXTRA_DROP_MULT = 0.14;
 const HEADER_HEIGHT_IN = 0.55;
 const CONTINUATION_RESERVE_MULT = 0.28;
 
@@ -238,14 +240,23 @@ function buildRowBlock(
     let modelBaselineYIn: number | null = null;
     let boxTop = rowTop;
 
-    if (mode === 'copy') {
-      const modelHeight = MODEL_ROW_HEIGHT_MULT * H * settings.modelFontScale;
-      modelBaselineYIn = rowTop + MODEL_BASELINE_OFFSET_MULT * H * settings.modelFontScale;
+    const modelBelow = mode === 'copy' && settings.modelPosition === 'below';
+    const modelHeight = MODEL_ROW_HEIGHT_MULT * H * settings.modelFontScale;
+    const modelBaselineOffset = MODEL_BASELINE_OFFSET_MULT * H * settings.modelFontScale;
+
+    if (mode === 'copy' && !modelBelow) {
+      modelBaselineYIn = rowTop + modelBaselineOffset;
       boxTop = rowTop + modelHeight;
     }
 
     const baselineYIn = boxTop + ascenderIn;
-    const rowBottom = baselineYIn + descenderIn;
+    let rowBottom = baselineYIn + descenderIn;
+
+    if (modelBelow) {
+      // Same row height as "above"; the model zone just moves under the boxes.
+      modelBaselineYIn = rowBottom + modelBaselineOffset + MODEL_BELOW_EXTRA_DROP_MULT * H * settings.modelFontScale;
+      rowBottom += modelHeight;
+    }
 
     y = rowBottom + (idx < modes.length - 1 ? innerGap : 0);
 
