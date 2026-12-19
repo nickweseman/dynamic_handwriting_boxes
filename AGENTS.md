@@ -23,8 +23,8 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Phase 3 (iPad enablement): IN PROGRESS — real-iPad round 1 passed except AirPrint (blocked
-  on printer discovery, not the app).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
+- **Phase 3 (iPad enablement): IN PROGRESS — real-iPad round 1 passed except AirPrint (iOS prints
+  at ~0.875 scale; print-probe diagnostic pushed).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
   round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -37,13 +37,19 @@ did not happen.
   always-available path (the iPad tip + settings note), not the primary one. No UI change needed.
 - **B. Home Screen app — PASS (Nick's summary "worked fine"):** installed via Add to Home Screen,
   persistence, and **offline launch with Wi-Fi off: app loaded and worked, no errors.**
-- **C. AirPrint — BLOCKED, not yet tested:** printer is an **Epson ET-2800 (Wi-Fi)**, which Apple
-  lists as AirPrint-compatible, but it does not appear in the iOS print dialog's printer list.
-  This is network discovery (Bonjour/mDNS), not app code: the app's print path is plain
-  `window.print()` + `@page`, and the printer list is iOS's. Likely causes, in order: printer not
-  actually joined to the home Wi-Fi (ET-2800 is 2.4 GHz only), iPad on a different/guest network or
-  VPN, router AP/client isolation, printer AirPrint/Bonjour disabled or old firmware. Do not use
-  Epson Smart Panel for calibration: it is not the browser print path being verified.
+- **C. AirPrint — FAIL (release-blocking print bug), diagnosis in progress:** printer **Epson
+  ET-2800 (Wi-Fi, AirPrint)**; it appears in the iOS printer list after a short wait (initial
+  "not listed" was just discovery delay). **Print Calibration on paper: square `7/8 × 7/8 in`
+  (0.875), 6 in ruler `5 5/16 in` (≈0.885)** → iOS uniformly shrinks the whole 8.5 × 11 in page by
+  ~12%. Research: iOS WebKit ignores `@page size`, takes the page box from the printer's printable
+  area (plus Safari's own header/footer zone), and shrinks oversized content to fit; WebKit PR
+  #79178 changes iOS `@page` margin handling (ship version unknown). Not yet known whether the
+  shrink is driven by page height, page width, or a fixed factor, so **diagnostic added:** hidden
+  `/?printprobe` page (`src/components/PrintProbe.tsx`, routed in `src/main.tsx`) prints four
+  single-page jobs, A 8.5×11, B 8.5×9, C 7.5×11, D 7.5×9.5 in, each with a 1.00 in square and a
+  5 in ruler. Waiting on Nick's measurements. **Temporary: remove PrintProbe once the iPad print
+  fix is signed off.** Do not use Epson Smart Panel for calibration: it is not the browser print
+  path being verified.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
