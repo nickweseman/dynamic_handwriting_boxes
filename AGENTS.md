@@ -128,9 +128,30 @@ did not happen.
   `sanitizeSettings`, Settings drawer buttons under "Model word size". 2 new tests in
   `tests/layout.test.ts` (52 total). Checked in the built-in browser preview: model words under
   the boxes with a clear gap, setting persisted. Needs one real print check.
-- **Start-dot letters (Nick request, 2026-12-19, from a createprintables card image): NOT built
-  yet** — pending font/license research and Nick's confirmation (SPEC lists start-dots as a
-  "later option only if Nick or an OT asks"; Nick has now asked).
+- **Outline trace letters + start dots (Nick request + choice, 2026-12-19; recorded in SPEC
+  Approved decisions):** Nick chose "outline + start dots" (like the createprintables "Starting
+  Dot Outline" cards) and chose to build our own over loading his personal-use KG/Starting Dots
+  font (that font must never be bundled: personal-use license, public repo/site).
+  - `src/lib/traceGlyphs.ts`: measured Andika Bold ink boxes (canvas `measureText`, 1/1000 em)
+    for a–z, A–Z, 0–9; `START_DOTS` table (one dot per stroke start, US manuscript order, each
+    snapped to the centre of the real Andika Bold stroke by scanning the rendered glyph);
+    `outlineGlyphGeometry()` centres the ink in the box and squeezes horizontally only (≤ 1,
+    never stretches, never shrinks vertically; font size 1.6 × H so Andika x-height = 0.8 H).
+  - `src/components/TraceGlyph.tsx`: shared by `SheetSvg` and `CalibrationSvg`. Outline = Andika
+    Bold, white fill, black stroke drawn at 2× under the fill (`paint-order: stroke`) so overlapping
+    contours (k K M N R X Y f t) show no internal lines; dots are solid black circles r = 0.075 H.
+    Dotted = the unchanged Phase 1 Dot Trail rendering (1.85 × H).
+  - Settings: `traceStyle` (`'outline'` default | `'dotted'`) and `showStartDots` (default **off**
+    until Nick approves the chart), both sanitized; drawer "Trace letters (Trace mode)" buttons +
+    "Start dots" checkbox (enabled only for outline) + link to the chart.
+  - **Hidden chart `/?startdots`** (`src/components/StartDotChart.tsx`, routed in `src/main.tsx`):
+    every letter/digit at L (0.50 in) through the real layout engine and `SheetSvg`, dots on,
+    with a Print button (iPad print crop + in-tap `window.print()`). Permanent parent tool.
+  - Tests: `tests/traceGlyphs.test.ts` (5): table covers all 62 chars, every dot inside its glyph
+    ink, at every preset size letters and dots stay inside their real layout boxes, defaults,
+    sanitize. **57 tests.** Visual check: headless Edge screenshots of the chart and a Medium
+    sheet (outline letters fit boxes, no overlap lines). **Not yet printed; start points not yet
+    checked by Nick against his son's school** — start dots stay off on sheets until he does.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
@@ -306,7 +327,9 @@ except where real-iPad verification requires a targeted fix:
     `icon-512.png`), `_headers` (Cloudflare Pages cache headers).
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
-  - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`).
+  - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`,
+    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart,
+    `PrintProbe.tsx` temporary). `src/lib/traceGlyphs.ts`: Andika Bold metrics + start-dot table.
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
     Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
     `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`
@@ -318,7 +341,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    52 tests).
+    traceGlyphs — 57 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

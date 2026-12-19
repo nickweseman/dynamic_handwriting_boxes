@@ -5,6 +5,7 @@ import {
   SIZE_PRESETS,
   type CaseTransform,
   type ModelPosition,
+  type TraceStyle,
   type PageOrientation,
   type RowMode,
   type SheetSettings,
@@ -371,6 +372,53 @@ export function SettingsDrawer({
                   );
                 })}
               </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <span className="font-semibold">Trace letters (Trace mode)</span>
+              <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Trace letter style">
+                {(
+                  [
+                    { id: 'outline', label: 'Outline letters' },
+                    { id: 'dotted', label: 'Dotted letters' },
+                  ] as Array<{ id: TraceStyle; label: string }>
+                ).map((t) => {
+                  const active = settings.traceStyle === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => update({ traceStyle: t.id })}
+                      className="min-h-11 rounded-lg px-2 text-xs font-semibold"
+                      style={{
+                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
+                        color: active ? 'var(--accent-text)' : 'var(--text)',
+                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
+                      }}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <label className="flex min-h-10 items-center justify-between gap-3">
+                <span>Start dots (where each stroke begins)</span>
+                <input
+                  type="checkbox"
+                  checked={settings.showStartDots}
+                  disabled={settings.traceStyle !== 'outline'}
+                  onChange={(e) => update({ showStartDots: e.target.checked })}
+                  className="h-5 w-5"
+                />
+              </label>
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                Start dots work with outline letters. Check them first on the{' '}
+                <a href="/?startdots" className="underline" style={{ color: 'var(--accent)' }}>
+                  start-dot chart
+                </a>
+                .
+              </p>
             </div>
           </section>
 

@@ -57,6 +57,8 @@ export function sanitizeSettings(raw: unknown): SheetSettings {
     modelFontScale:
       Math.round(clamp(s.modelFontScale, 0.75, 1.35, DEFAULT_SETTINGS.modelFontScale) * 100) / 100,
     modelPosition: s.modelPosition === 'below' ? 'below' : 'above',
+    traceStyle: s.traceStyle === 'dotted' ? 'dotted' : 'outline',
+    showStartDots: typeof s.showStartDots === 'boolean' ? s.showStartDots : DEFAULT_SETTINGS.showStartDots,
   };
 }
 

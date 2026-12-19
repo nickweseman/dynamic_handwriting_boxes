@@ -1,4 +1,12 @@
-import type { BoxGlyph, PageLayout, SheetRow, SheetSettings, WordLayout } from '../engine/index.ts';
+import type {
+  BoxGlyph,
+  PageLayout,
+  SheetRow,
+  SheetSettings,
+  TraceStyle,
+  WordLayout,
+} from '../engine/index.ts';
+import { TraceGlyph } from './TraceGlyph.tsx';
 import type { CropRectIn } from '../lib/printArea.ts';
 
 export interface SheetSvgProps {
@@ -19,13 +27,7 @@ export interface SheetSvgProps {
  */
 export const SVG_UNITS_PER_INCH = 96;
 
-/**
- * Independent font-size multipliers relative to x-height H (in inches).
- * Verified in Phase 0: Dot Trail v1.000 renders ~75-80% as tall as Andika v7.000
- * at equal CSS font-size, so trace glyphs are sized independently to fit the
- * physical inch boxes cleanly.
- */
-export const TRACE_FONT_SIZE_MULT = 1.85;
+/** Copy-mode model word font size × x-height H. Trace letter sizing lives in TraceGlyph.tsx. */
 export const MODEL_FONT_SIZE_MULT = 1.05;
 
 function u(inches: number): number {
@@ -38,12 +40,12 @@ function renderBox(
   strokeWidthIn: number,
   mode: SheetRow['mode'],
   xHeightIn: number,
+  traceStyle: TraceStyle,
+  showStartDots: boolean,
   key: string,
 ) {
   const y = baselineY + box.topOffsetIn;
   const height = box.bottomOffsetIn - box.topOffsetIn;
-  const centerX = box.xIn + box.widthIn / 2;
-  const traceFontSize = xHeightIn * TRACE_FONT_SIZE_MULT;
 
   // For punct-high / mid / punct-low, baseline-aligned trace glyphs sit at the
   // natural font baseline (which already positions apostrophe high and period low).
@@ -62,18 +64,15 @@ function renderBox(
         shapeRendering="geometricPrecision"
       />
       {showTraceGlyph && (
-        <text
-          x={u(centerX)}
-          y={u(baselineY)}
-          textAnchor="middle"
-          fontFamily="'Dot Trail', sans-serif"
-          fontSize={u(traceFontSize)}
-          fill="#333333"
-          stroke="none"
-          style={{ userSelect: 'none' }}
-        >
-          {box.char}
-        </text>
+        <TraceGlyph
+          char={box.char}
+          boxXIn={box.xIn}
+          boxWidthIn={box.widthIn}
+          baselineYIn={baselineY}
+          xHeightIn={xHeightIn}
+          traceStyle={traceStyle}
+          showStartDots={showStartDots}
+        />
       )}
     </g>
   );
@@ -136,7 +135,16 @@ function renderWord(
       )}
 
       {word.boxes.map((box, bIdx) =>
-        renderBox(box, row.baselineYIn, strokeWidthIn, row.mode, H, `${wordKey}-b${bIdx}`),
+        renderBox(
+          box,
+          row.baselineYIn,
+          strokeWidthIn,
+          row.mode,
+          H,
+          settings.traceStyle,
+          settings.showStartDots,
+          `${wordKey}-b${bIdx}`,
+        ),
       )}
 
       {word.continuationAfter && (

@@ -17,6 +17,9 @@ export type PageOrientation = 'portrait' | 'landscape';
 /** Where Copy-mode model words sit relative to their boxes (Nick, Phase 3 request). */
 export type ModelPosition = 'above' | 'below';
 
+/** Trace-row letter style: hollow Andika Bold outline (default) or Dot Trail dotted letters. */
+export type TraceStyle = 'outline' | 'dotted';
+
 export interface SheetSettings {
   version: 1;
   rowModes: RowMode[];
@@ -33,6 +36,9 @@ export interface SheetSettings {
   caseTransform: CaseTransform;
   modelFontScale: number;
   modelPosition: ModelPosition;
+  traceStyle: TraceStyle;
+  /** Stroke-start dots on outline trace letters (off until Nick approves the start-dot chart). */
+  showStartDots: boolean;
 }
 
 export interface Sheet {
@@ -171,4 +177,6 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   caseTransform: 'as-typed',
   modelFontScale: 1.0,
   modelPosition: 'above',
+  traceStyle: 'outline',
+  showStartDots: false,
 };

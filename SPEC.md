@@ -430,6 +430,12 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   Above). Copy-row height is identical either way, so pagination does not change; below, the
   model baseline drops an extra 0.14 × H so ascenders clear the descender boxes. Applies to
   preview, print, and the calibration sample row.
+- **Outline trace letters and start dots (Nick, Dec 19, 2026, requested during Phase 3):** Trace
+  letters default to hollow Andika Bold outlines (Dot Trail dotted letters stay available as a
+  setting). Optional start dots (one per stroke start) are drawn by the app from its own table,
+  not from a font; no start-dot font is bundled (the known ones are personal-use only). Start
+  dots default **off** and are turned on only after Nick checks the `/?startdots` chart against
+  how his son's school teaches each letter (SPEC: wrong start points teach wrong habits).
 
 ## Open questions
 

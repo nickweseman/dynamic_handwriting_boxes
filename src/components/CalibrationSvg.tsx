@@ -1,5 +1,6 @@
 import { layoutDocument, type SheetSettings } from '../engine/index.ts';
-import { MODEL_FONT_SIZE_MULT, SVG_UNITS_PER_INCH, TRACE_FONT_SIZE_MULT } from './SheetSvg.tsx';
+import { MODEL_FONT_SIZE_MULT, SVG_UNITS_PER_INCH } from './SheetSvg.tsx';
+import { TraceGlyph } from './TraceGlyph.tsx';
 import type { CropRectIn } from '../lib/printArea.ts';
 
 export interface CalibrationSvgProps {
@@ -267,17 +268,15 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
                           strokeWidth={u(strokeWidthIn)}
                         />
                         {row.mode === 'trace' && !box.omitTraceGlyph && (
-                          <text
-                            x={u(box.xIn + box.widthIn / 2)}
-                            y={u(baselineY)}
-                            textAnchor="middle"
-                            fontFamily="'Dot Trail', sans-serif"
-                            fontSize={u(H * TRACE_FONT_SIZE_MULT)}
-                            fill="#333333"
-                            stroke="none"
-                          >
-                            {box.char}
-                          </text>
+                          <TraceGlyph
+                            char={box.char}
+                            boxXIn={box.xIn}
+                            boxWidthIn={box.widthIn}
+                            baselineYIn={baselineY}
+                            xHeightIn={H}
+                            traceStyle={settings.traceStyle}
+                            showStartDots={settings.showStartDots}
+                          />
                         )}
                       </g>
                     ))}
