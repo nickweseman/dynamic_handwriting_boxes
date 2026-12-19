@@ -1,18 +1,22 @@
 import { layoutDocument, type SheetSettings } from '../engine/index.ts';
 import { MODEL_FONT_SIZE_MULT, SVG_UNITS_PER_INCH, TRACE_FONT_SIZE_MULT } from './SheetSvg.tsx';
+import type { CropRectIn } from '../lib/printArea.ts';
 
 export interface CalibrationSvgProps {
   settings: SheetSettings;
   className?: string;
+  /** Print only this region (inches), at true size: iPad AirPrint path. */
+  cropIn?: CropRectIn;
 }
 
 function u(inches: number): number {
   return inches * SVG_UNITS_PER_INCH;
 }
 
-export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
+export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgProps) {
   const widthIn = 8.5;
   const heightIn = 11.0;
+  const frame = cropIn ?? { x: 0, y: 0, width: widthIn, height: heightIn };
   const H = settings.xHeightIn;
   const strokeWidthIn = settings.borderWeightPt / 72;
 
@@ -45,9 +49,9 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={`${widthIn}in`}
-      height={`${heightIn}in`}
-      viewBox={`0 0 ${u(widthIn)} ${u(heightIn)}`}
+      width={`${frame.width}in`}
+      height={`${frame.height}in`}
+      viewBox={`${u(frame.x)} ${u(frame.y)} ${u(frame.width)} ${u(frame.height)}`}
       className={className}
       role="img"
       aria-label="Print calibration sheet with 1-inch square and 6-inch ruler"

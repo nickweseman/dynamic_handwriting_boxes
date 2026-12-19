@@ -1,10 +1,13 @@
 import type { BoxGlyph, PageLayout, SheetRow, SheetSettings, WordLayout } from '../engine/index.ts';
+import type { CropRectIn } from '../lib/printArea.ts';
 
 export interface SheetSvgProps {
   page: PageLayout;
   settings: SheetSettings;
   peekActive?: boolean;
   className?: string;
+  /** Print only this region (inches), at true size: iPad AirPrint path. */
+  cropIn?: CropRectIn;
 }
 
 /**
@@ -151,7 +154,8 @@ function renderWord(
   );
 }
 
-export function SheetSvg({ page, settings, peekActive = false, className }: SheetSvgProps) {
+export function SheetSvg({ page, settings, peekActive = false, className, cropIn }: SheetSvgProps) {
+  const frame = cropIn ?? { x: 0, y: 0, width: page.widthIn, height: page.heightIn };
   const strokeWidthIn = settings.borderWeightPt / 72;
   const H = settings.xHeightIn;
   const dotRadiusIn = Math.max(0.035, Math.min(0.065, 0.11 * H));
@@ -159,9 +163,9 @@ export function SheetSvg({ page, settings, peekActive = false, className }: Shee
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      width={`${page.widthIn}in`}
-      height={`${page.heightIn}in`}
-      viewBox={`0 0 ${u(page.widthIn)} ${u(page.heightIn)}`}
+      width={`${frame.width}in`}
+      height={`${frame.height}in`}
+      viewBox={`${u(frame.x)} ${u(frame.y)} ${u(frame.width)} ${u(frame.height)}`}
       className={className}
       role="img"
       aria-label={`Handwriting sheet page ${page.pageIndex + 1}`}

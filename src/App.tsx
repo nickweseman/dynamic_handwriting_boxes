@@ -23,6 +23,12 @@ import {
   tokenizeForReadBack,
 } from './lib/tts.ts';
 import { detectDictationPlatform, osDictationPhrase } from './lib/platform.ts';
+import {
+  CALIBRATION_PRINT_CROP_IN,
+  IOS_PRINT_MARGIN_IN,
+  iosLayoutSettings,
+  sheetPrintCrop,
+} from './lib/printArea.ts';
 
 const QUICK_MODES: ReadonlyArray<{ id: string; label: string; rowModes: RowMode[] }> = [
   { id: 'trace-copy', label: 'Trace → Copy', rowModes: ['trace', 'copy'] },
@@ -130,9 +136,16 @@ export function App() {
     };
   }, []);
 
+  // iPad: iOS AirPrint only prints true size inside ~7.5 × 9.5 in, so lay out with wider margins
+  // and print each page cropped to its content box (see src/lib/printArea.ts).
+  const layoutSettings = useMemo(
+    () => (isIpad ? iosLayoutSettings(sheet.settings) : sheet.settings),
+    [isIpad, sheet.settings],
+  );
+
   const layout = useMemo(
-    () => layoutDocument(sheet.text, sheet.settings),
-    [sheet.text, sheet.settings],
+    () => layoutDocument(sheet.text, layoutSettings),
+    [sheet.text, layoutSettings],
   );
 
   const wordTokens = useMemo(() => tokenizeForReadBack(sheet.text), [sheet.text]);
@@ -746,7 +759,7 @@ export function App() {
                     ) : (
                       <SheetSvg
                         page={page}
-                        settings={sheet.settings}
+                        settings={layoutSettings}
                         peekActive={peekActive}
                         className="preview-svg"
                       />
@@ -768,6 +781,7 @@ export function App() {
         <SettingsDrawer
           open={settingsOpen}
           settings={sheet.settings}
+          minMarginIn={isIpad ? IOS_PRINT_MARGIN_IN : undefined}
           onChange={updateSettings}
           onClose={() => setSettingsOpen(false)}
         />
@@ -777,12 +791,21 @@ export function App() {
       <div className="print-only" aria-hidden="true">
         {printTarget === 'calibration' ? (
           <div className="print-page">
-            <CalibrationSvg settings={sheet.settings} className="print-svg" />
+            <CalibrationSvg
+              settings={sheet.settings}
+              className="print-svg"
+              cropIn={isIpad ? CALIBRATION_PRINT_CROP_IN : undefined}
+            />
           </div>
         ) : (
           layout.pages.map((page) => (
             <div key={page.pageIndex} className="print-page">
-              <SheetSvg page={page} settings={sheet.settings} className="print-svg" />
+              <SheetSvg
+                page={page}
+                settings={layoutSettings}
+                className="print-svg"
+                cropIn={isIpad ? sheetPrintCrop(page, layoutSettings.marginIn) : undefined}
+              />
             </div>
           ))
         )}

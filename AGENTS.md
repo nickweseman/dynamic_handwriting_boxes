@@ -23,9 +23,9 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Phase 3 (iPad enablement): IN PROGRESS — real-iPad round 1 passed except AirPrint (iOS prints
-  at ~0.875 scale; print-probe diagnostic pushed).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
-  round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
+- **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
+  (batch 2) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
@@ -47,9 +47,26 @@ did not happen.
   shrink is driven by page height, page width, or a fixed factor, so **diagnostic added:** hidden
   `/?printprobe` page (`src/components/PrintProbe.tsx`, routed in `src/main.tsx`) prints four
   single-page jobs, A 8.5×11, B 8.5×9, C 7.5×11, D 7.5×9.5 in, each with a 1.00 in square and a
-  5 in ruler. Waiting on Nick's measurements. **Temporary: remove PrintProbe once the iPad print
-  fix is signed off.** Do not use Epson Smart Panel for calibration: it is not the browser print
-  path being verified.
+  5 in ruler. **Temporary: remove PrintProbe once the iPad print fix is signed off.** Do not use
+  Epson Smart Panel for calibration: it is not the browser print path being verified.
+- **Probe results (Nick, Epson ET-2800, 2026-12-19, build `3f9f786`):** A 8.5×11: square 14/16 in,
+  ruler 4 7/16 in, spills to page 2 · B 8.5×9: square 14/16 in, ruler 4 6.5/16 in, 1 page ·
+  C 7.5×11: square 1 in, ruler 5 in, spills to page 2 · D 7.5×9.5: square 1 in, ruler 5 in,
+  1 page. **Conclusion: iOS shrinks by width only (8.5 in wide → ~0.88; 7.5 in wide → 1.00);
+  height never shrinks, it paginates (9.5 in fits one sheet, ~9.7 in does not).** iOS printable
+  area ≈ 7.5 × 9.5 in.
+- **Fix (batch 2, iPad only; not yet re-measured on paper):** `src/lib/printArea.ts` holds the
+  measured area and crop math. On iPad (`detectDictationPlatform() === 'ipad'`), layout uses
+  margins of at least `0.80 in` (content box 6.9 × 9.4 in) and each printed page is the content
+  box + `0.05 in` stroke pad = **7.0 × 9.5 in** SVG at true inch size (`SheetSvg`/`CalibrationSvg`
+  `cropIn` prop sets width/height/viewBox to the crop). Calibration prints crop
+  `x 0.7, y 0.6, 7.1 × 9.5 in`. Box sizes are unchanged; only how many words fit per page (preview
+  pagination matches, since layout uses the same margins). PC/Edge print output is unchanged
+  (8.5 × 11 in SVG; verified via headless Edge DOM dump with PC vs iPad user agents). Settings
+  drawer tells iPad users when the margin floor applies. `tests/printArea.test.ts` (4) checks the
+  crops fit the measured area and every laid-out word stays inside the crop. **Known gap:**
+  landscape on iPad is unmeasured (iOS landscape printable area unknown; a 9.5 in wide crop would
+  likely shrink) — use portrait on iPad until tested.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
@@ -234,14 +251,16 @@ except where real-iPad verification requires a targeted fix:
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`).
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
     Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
-    `platform.ts` (iPad/Windows detection for dictation wording only).
+    `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`
+    (measured iOS AirPrint area, iPad layout margin floor, print crop).
   - `src/pwa/`: `sw-template.js` (offline shell SW; `vite.config.ts` emits `dist/sw.js` from it) and
     `registerSw.ts` (production-only registration).
   - `src/fonts/`: bundled `Andika-Regular.woff2`, `Andika-Bold.woff2` + `Andika-OFL.txt`, and
     `DotTrail-Regular.woff2` + `DotTrail-OFL.txt`.
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
-  - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform` — 44 tests).
+  - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
+    48 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

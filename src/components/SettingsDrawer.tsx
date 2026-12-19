@@ -13,6 +13,8 @@ export interface SettingsDrawerProps {
   settings: SheetSettings;
   onChange: (next: SheetSettings) => void;
   onClose: () => void;
+  /** iPad only: layout margin floor for true-size AirPrint (see src/lib/printArea.ts). */
+  minMarginIn?: number;
 }
 
 const MODE_LABELS: Record<RowMode, string> = {
@@ -21,7 +23,13 @@ const MODE_LABELS: Record<RowMode, string> = {
   boxes: 'Boxes only',
 };
 
-export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDrawerProps) {
+export function SettingsDrawer({
+  open,
+  settings,
+  onChange,
+  onClose,
+  minMarginIn,
+}: SettingsDrawerProps) {
   if (!open) return null;
 
   const update = (patch: Partial<SheetSettings>) => {
@@ -246,6 +254,12 @@ export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDr
                 onChange={(e) => update({ marginIn: Number(e.target.value) })}
                 className="mt-2 w-full"
               />
+              {minMarginIn !== undefined && settings.marginIn < minMarginIn && (
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  On iPad, sheets use {minMarginIn.toFixed(2)} in margins so AirPrint prints boxes at
+                  true size.
+                </p>
+              )}
             </div>
           </section>
 

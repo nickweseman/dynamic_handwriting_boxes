@@ -1,6 +1,7 @@
 /**
- * Tiny platform hints for user-facing wording only (never for feature gating: speech and
- * print paths are always feature-detected). iPadOS 13+ reports a Mac user agent, so an
+ * Tiny platform hints. Used for dictation wording, and (Phase 3) to pick the iPad AirPrint print
+ * geometry, because iOS print scaling cannot be feature-detected (see src/lib/printArea.ts).
+ * Speech is always feature-detected, never gated on this. iPadOS 13+ reports a Mac user agent, so an
  * iPad is "MacIntel + touch points".
  */
 export type DictationPlatform = 'ipad' | 'windows' | 'other';
