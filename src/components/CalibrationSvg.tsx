@@ -54,7 +54,7 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
         Print Scale Calibration Page
       </text>
       <text x={0.75} y={1.25} fontFamily="'Andika', sans-serif" fontSize={0.14} fill="#333333">
-        Print at 100% scale (turn OFF &quot;Fit to page&quot; / &quot;Shrink to fit&quot;). Measure with a physical ruler.
+        In the print dialog, set Scale to Actual size (not Fit to printable area). Measure with a physical ruler.
       </text>
 
       {/* 1.000-inch calibration square */}
@@ -84,7 +84,7 @@ export function CalibrationSvg({ settings, className }: CalibrationSvgProps) {
           Both sides must measure exactly 1.00 inch (25.4 mm).
         </text>
         <text x={2.05} y={2.44} fontFamily="'Andika', sans-serif" fontSize={0.13} fill="#333333">
-          If smaller or larger, set Scale = 100% in the print dialog.
+          If smaller or larger, set Scale to Actual size (100%) in the print dialog.
         </text>
       </g>
 

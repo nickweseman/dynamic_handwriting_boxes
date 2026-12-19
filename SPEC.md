@@ -292,8 +292,9 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
 ## Print requirements
 
 - `@page` size/orientation matches the sheet setting; margins in CSS are zero and page padding is
-  drawn inside the SVG, so browser print margins cannot rescale the boxes. The print dialog's
-  "fit to page" must be off / 100% — the calibration page exists to catch exactly this.
+  drawn inside the SVG, so browser print margins cannot rescale the boxes. The print dialog's Scale
+  must be set to "Actual size" (not "Fit to printable area") — the calibration page exists to catch
+  exactly this.
 - **Calibration page:** one click prints a test sheet with a 1.000-inch square, a 6-inch ruler, and
   one sample row at the current size. Exit criteria for Phase 1 include Nick measuring it with a
   physical ruler.

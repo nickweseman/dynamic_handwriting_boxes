@@ -90,6 +90,10 @@ did not happen.
 - **Print target switching (`printTarget` + `afterprint`):** Same inch-unit SVG renders for screen
   and print; clicking Print or Print Calibration updates `@page` size and `.print-only` before
   invoking `window.print()` (OS print dialog only, no printer-specific config).
+- **Print dialog Scale wording (Nick, 2026-12-19):** Edge's print dialog Scale options are
+  "Fit to printable area", "Actual size", and custom % (no "Fit to page" / "Shrink to fit").
+  Updated `src/components/CalibrationSvg.tsx`, `SPEC.md`, and `AGENTS.md` to instruct setting
+  Scale to **Actual size** (not Fit to printable area).
 
 ### Phase 1 — Verification & known gaps
 
@@ -106,7 +110,8 @@ did not happen.
     sizes, calibration) `>= 48 × 48 CSS px`.
 - **NOT yet verified (Phase 1 exit criteria — Nick to test):**
   - Physical print on Nick's Windows 11 PC in Edge (multi-sentence paragraph + calibration page).
-  - Physical ruler check that the calibration square measures `1.00 in × 1.00 in` at 100% scale.
+  - Physical ruler check that the calibration square measures `1.00 in × 1.00 in` with Scale set to
+    Actual size (not Fit to printable area).
   - Nick's son writing in the printed boxes at Large (`0.50 in` x-height) to confirm or adjust the
     default box size.
 - **Known gaps (intentional for later phases):**
