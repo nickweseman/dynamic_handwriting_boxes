@@ -277,7 +277,10 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
 - Grayscale-safe: every cue (start marker, baseline, mode) works in black-and-white. Color, if
   used on screen, is decoration only.
 - PDF is the browser's print-to-PDF. No server-side PDF generation in v1.
-- Copies, paper tray, and duplex are the print dialog's job; the app does not duplicate them.
+- Printer selection, copies, paper tray, and duplex are the OS print dialog's job (Nick,
+  Dec 19, 2026); the app does not duplicate them, hardcode a printer, or need to know which
+  printer will be used. Calibration is per-printer: if a different printer is ever used, re-run
+  the calibration page once on it.
 
 ## Data model and rules
 
@@ -311,9 +314,8 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
    `SpeechRecognition` interim + final results, or documenting its failure, in Edge on Nick's PC
    (the v1 target); a quick iPad Safari check is welcome but not blocking. Same for read-back
    voices. (b) Font check: Andika + Dot Trail licenses verified, letterforms compared against
-   what he is taught. (c) Nick answers the blocking open questions (printer path, measured box
-   size of the sheets that already work, school letter style, hosting/subdomain, repo
-   visibility). Exit: Nick approves the plan, defaults, and hosting in writing; findings recorded
+   what he is taught. (c) Nick answers the blocking open questions (measured box size of the
+   sheets that already work, school letter style, hosting/subdomain, repo visibility). Exit: Nick approves the plan, defaults, and hosting in writing; findings recorded
    in `AGENTS.md`.
 1. **Box engine + typed sheet + print.** Pure layout module (classification, geometry, wrapping,
    pagination) with exhaustive unit tests; one-screen UI with typing/paste, modes, repeat rows,
@@ -363,7 +365,8 @@ Blocking Phase 1 (Nick to answer; defaults in this spec let work start if he pre
 
 - [x] Which son / grade: 7 years old, 2nd grade (Nick, Dec 19, 2026). Name stays out of the repo.
 - [x] Primary device: PC first, iPad later and must not be designed out (Nick, Dec 19, 2026).
-- [ ] Printer path from the PC (and later AirPrint from iPad): which printer, wired or network?
+- [x] Printer: chosen in the OS print dialog each time (Nick, Dec 19, 2026); no printer-specific
+      code or configuration. AirPrint from iPad uses the same dialog model in Phase 3.
 - [ ] What box size are the pre-made sheets that already work? Measure one; match it as the default.
 - [ ] School letter style: print or cursive expected, single-story `a`/`g` confirmed?
 - [ ] Hosting: subdomain on the home PC + Cloudflare Access (like Body Tracker), or public static
