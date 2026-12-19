@@ -5,7 +5,7 @@ Dec 19, 2026 · @Nick Weseman
 **Status: DRAFT spec, written for Nick's review. Nothing is built. Implementation starts only on
 Nick's explicit go-ahead, one phase at a time.**
 
-Repo: https://github.com/nickweseman/dynamic_handwriting_boxes (public, currently empty)
+Repo: https://github.com/nickweseman/dynamic_handwriting_boxes (public; branch `master`)
 
 ## Overview
 
@@ -308,13 +308,13 @@ Each phase ends with its exit criteria met and Nick's sign-off before the next s
 status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
 
 0. **Verify and decide.** No app code. (a) Speech spike: a throwaway page proving
-   `SpeechRecognition` interim + final results, or documenting its failure, on Nick's Edge/PC,
-   Edge on Nick's PC (the v1 target); a quick iPad Safari check is welcome but not blocking.
-   Same for read-back voices. (b) Font check: Andika + Dot Trail licenses verified, letterforms
-   compared against what he is taught. (c) Nick answers the blocking open questions (printer path,
-   measured box size of the sheets that already work, school letter style, hosting/subdomain, repo
-   visibility and `master` vs `main`). Exit: Nick approves the plan, defaults, and hosting in
-   writing; findings recorded in `AGENTS.md`.
+   `SpeechRecognition` interim + final results, or documenting its failure, in Edge on Nick's PC
+   (the v1 target); a quick iPad Safari check is welcome but not blocking. Same for read-back
+   voices. (b) Font check: Andika + Dot Trail licenses verified, letterforms compared against
+   what he is taught. (c) Nick answers the blocking open questions (printer path, measured box
+   size of the sheets that already work, school letter style, hosting/subdomain, repo
+   visibility). Exit: Nick approves the plan, defaults, and hosting in writing; findings recorded
+   in `AGENTS.md`.
 1. **Box engine + typed sheet + print.** Pure layout module (classification, geometry, wrapping,
    pagination) with exhaustive unit tests; one-screen UI with typing/paste, modes, repeat rows,
    size presets + slider, settings drawer, localStorage persistence; SVG preview and print;
@@ -351,7 +351,9 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
 
 - **User and devices (Nick, Dec 19, 2026):** the app is for his 7-year-old son in 2nd grade.
   Start PC-only; an iPad version is wanted later and no design decision may kill it (see
-  iPad-ready constraints). Everything else in this spec is still a draft for Nick's review;
+  iPad-ready constraints).
+- **Branch (Nick, Dec 19, 2026):** `master`, not `main`. Spec files pushed to `master` as
+  `a92f628` on Dec 19, 2026. Everything else in this spec is still a draft for Nick's review;
   further decisions he approves get recorded here with dates, and until then the defaults above
   are proposals, not requirements he has signed.
 
@@ -365,8 +367,9 @@ Blocking Phase 1 (Nick to answer; defaults in this spec let work start if he pre
 - [ ] What box size are the pre-made sheets that already work? Measure one; match it as the default.
 - [ ] School letter style: print or cursive expected, single-story `a`/`g` confirmed?
 - [ ] Hosting: subdomain on the home PC + Cloudflare Access (like Body Tracker), or public static
-      host? Repo stays public? Default branch renamed to `master` (Nick's preference; repo was
-      created with `main`)?
+      host? Repo stays public?
+- [x] Default branch: `master` (Nick, Dec 19, 2026). Files are on `master`; GitHub's default-branch
+      setting still needs switching from `main` to `master` in repo settings if it has not been.
 
 Non-blocking:
 

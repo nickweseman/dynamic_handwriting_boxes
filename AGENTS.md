@@ -15,11 +15,13 @@ did not happen.
 
 ## Status (as of 2026-12-19)
 
-- **Spec drafted 2026-12-19, awaiting Nick's review. Nothing is built; no app code exists.**
+- **Spec drafted and approved for push 2026-12-19. Nothing is built; no app code exists.**
   Implementation starts only on Nick's explicit go-ahead.
-- Repo https://github.com/nickweseman/dynamic_handwriting_boxes exists, is **public**, is empty,
-  and was created with default branch `main`. Nick prefers `master` in his other projects — confirm
-  with him in Phase 0 before the first push; do not silently rename or silently keep `main`.
+- Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public**. `SPEC.md`,
+  `AGENTS.md`, and `CLAUDE.md` were pushed to branch **`master`** as `a92f628` on 2026-12-19
+  (Nick confirmed `master` over `main` that day; the push provider also created a generated
+  `README.md` in an initial commit `b3f4a25`). GitHub's default-branch setting may still say
+  `main` — switch it to `master` in repo settings; there is no `main` branch with content.
 - Phase 0 (verify speech in Edge on Nick's PC, verify font licenses/letterforms, answer blocking
   open questions in SPEC.md) has not started.
 - **Devices (Nick, Dec 19, 2026): PC first, iPad later.** v1 is built/verified on the Windows PC
@@ -87,7 +89,7 @@ did not happen.
   Speech changes need a real-device check or an explicit note of what was not verified — never
   claim a browser/device works from feature detection alone.
 - Write files with the editor tools, not Python (Python on Windows writes CRLF; repo is LF).
-- Git: branch name per Phase 0 decision (`master` preferred), remote `origin`. Commit and push
+- Git: branch `master` (Nick, Dec 19, 2026), remote `origin`. Commit and push
   finished, tested work in batches; do not push half a phase without saying so here.
 
 ## Environment
