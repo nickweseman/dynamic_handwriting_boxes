@@ -15,70 +15,158 @@ did not happen.
 
 ## Status (as of 2026-12-19)
 
-- **Phase 0 verification complete (2026-12-19); awaiting Nick's sign-off to start Phase 1.**
-  Nothing is built; no app code or scaffolding exists yet.
+- **Phase 1 implementation complete (2026-12-19); awaiting Nick's physical print verification &
+  sign-off before Phase 2.**
 - Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public** (confirmed 2026-12-19:
   no personal data in repo, keeps OFL font bundling clean). Branch **`master`** is the only and
   default branch (`main` deleted).
-- **Phase 0 Speech & Read-Back spike (2026-12-19, Nick's Windows 11 PC, Edge `159.0.0.0`, throwaway
-  local page at `localhost`, not committed):**
-  - `SpeechRecognition` works and returns final results (`conf=1.00`, no errors — silent no-op did
-    not occur), **but** returns **0 interim results**, endpoints aggressively (~0.5–1 s after
-    `speechstart`, committing only the first word of a sentence), and `continuous=true` did not
-    help.
-  - **Mic isolation test:** Windows voice typing (`Win+H`) transcribed a full test sentence
-    flawlessly on the same microphone, isolating the truncation to Edge's endpointing rather than
-    the mic.
-  - **Watchdog timing fix:** timing 4 s from mic click false-fired when speech began at `+3.46 s`
-    (watchdog fired at `+4.02 s`, final result arrived at `+4.11 s`). Spec updated: arm watchdog
-    from `speechend` (~4 s) plus a ~15 s no-speech timeout from `audiostart`.
-  - **Phase 2 implications:** interim results are a bonus, not an assumption; Phase 2 emulates
-    continuous listening in Edge by auto-restarting on `end` while listening mode is on (with
-    restart guards), appending each final chunk. Windows voice typing (`Win+H`) is a verified
-    dictation path to note in parent settings.
-  - **Read-back (`speechSynthesis`):** healthy — 325 total voices, 50 English (3 local, 47 cloud;
-    Microsoft David tested).
-  - **Not verified in Phase 0:** iPad Safari speech/TTS (deferred to Phase 3 per plan).
-- **Phase 0 Font verification & glyph audit (2026-12-19):**
-  - **Andika v7.000** (`silnrsi/font-andika`) and **Dot Trail v1.000**
-    (`casper.tw/free-fonts/dot-trail/`) both verified **SIL OFL 1.1** directly from their upstream
-    `OFL.txt` files — safe to bundle unmodified with license files in this public repo.
-  - Full visual glyph-by-glyph audit (`a–z`, `A–Z`, `0–9`, punctuation) passed for both fonts and
-    was accepted by Nick: single-story `a`/`g`, unambiguous `I`/`l`/`1`, zero malformed glyphs in
-    Dot Trail (no light-gray Andika fallback needed).
-  - **Phase 1 geometry notes:** Dot Trail renders ~75–80% as tall as Andika at equal CSS
-    `font-size` (size trace font independently to match physical inch boxes); capital `J` sits on
-    the baseline in both fonts and is classified **Tall** (not Full/descender).
-- **Phase 0 approved defaults & decisions (Nick, 2026-12-19):**
-  - **Devices:** PC first (Edge on Windows 11), iPad later; iPad-ready constraints in `SPEC.md`
-    bind all v1 code; real-iPad verification is Phase 3.
-  - **Printer:** OS print dialog only; no printer-specific code or config.
-  - **Box size default:** Large (`0.50 in` x-height); adjust after first real print at Phase 1 exit.
-  - **School letter style:** print (not cursive), single-story `a`/`g` target.
-  - **Default mode:** **Trace → Copy** repeat (changed from single Copy).
-  - **Name/date header:** off by default (clean sheet).
-  - **Hosting:** static build from Nick's always-on PC behind Cloudflare Tunnel + Cloudflare Access
-    at **`boxes.nickweseman.com`** (same pattern as Body Tracker; no public static host). Teacher/OT
-    access later via Cloudflare Access if needed.
-- A throwaway in-chat prototype of the box shapes was shown to Nick on 2026-12-19 to validate the
-  concept (Trace/Copy/Boxes-only modes, size slider). It is not code to reuse; the real layout
-  engine is built fresh in Phase 1 to the spec's geometry.
 
-## Layout (planned; update as it becomes real)
+### Phase 1 — What was built (files & modules)
+
+- **Root config & tooling:** `package.json` (React 19, Vite 6, Tailwind CSS 4 via `@tailwindcss/vite`,
+  TypeScript 5.8, Vitest 3), `tsconfig.json`, `vite.config.ts`, `index.html`, `.gitignore`.
+  Scripts: `npm run dev`, `npm run build` (`tsc --noEmit && vite build`), `npm run preview`,
+  `npm run typecheck`, `npm test`.
+- **PWA shell & safe areas:** `public/manifest.webmanifest`, `public/icon.svg`, Apple standalone /
+  theme-color meta tags in `index.html`, and `env(safe-area-inset-*)` helpers in `src/index.css`.
+- **Bundled OFL fonts (`src/fonts/`):** `Andika-Regular.woff2` + `Andika-OFL.txt` (Andika v7.000,
+  SIL OFL 1.1) and `DotTrail-Regular.woff2` + `DotTrail-OFL.txt` (Dot Trail v1.000, SIL OFL 1.1).
+  Loaded via local `@font-face` in `src/index.css`; zero runtime CDN dependency.
+- **Pure TypeScript box/layout engine (`src/engine/` — zero DOM, zero React):**
+  - `src/engine/types.ts`: `CharClass`, `RowMode`, `CaseTransform`, `PageOrientation`, versioned
+    `SheetSettings` (`version: 1`), `Sheet` (Phase 4-ready), `DocumentLayout`, `SIZE_PRESETS`,
+    `REPEAT_PRESETS`, `DEFAULT_SETTINGS` (`rowModes: ['trace', 'copy']`, `xHeightIn: 0.50`,
+    `showHeader: false`, `showBaseline: true`, `showStartMarker: true`).
+  - `src/engine/classify.ts`: exhaustive `SPEC.md` character table (capital `J` = `tall`), NFD
+    accent base-letter lookup, `Intl.Segmenter` grapheme segmentation, emoji → `symbol` with
+    `omitTraceGlyph: true`; never drops characters silently.
+  - `src/engine/widths.ts`: single-module width multipliers (`m w M W` = `1.25`, default = `0.82`,
+    `r` = `0.62`, narrow `i j l t f I . , ; : ! ? '` = `0.48`).
+  - `src/engine/caseTransform.ts`: sheet-only case transforms (`as-typed`, `lowercase`,
+    `sentence-case`) that never mutate stored text.
+  - `src/engine/layout.ts`: inch-unit geometry derived strictly from `xHeightIn` (`H`), shared
+    adjacent box edges, sentence gap (`+0.4 × H` after `. ! ?`), paragraph breaks (`+0.45 × H`),
+    orphan control (keeps paragraph lines 1 & 2 together when both fit a fresh page), oversized-word
+    splitting at box boundaries with continuation mark + `LayoutWarning` (never shrinks `H`), exact
+    US Letter portrait (`8.5 × 11 in`) / landscape (`11 × 8.5 in`) pagination, and left start-marker
+    gutter (`Math.max(0.18, 0.36 * H)`).
+  - `src/engine/index.ts`: barrel export.
+- **SVG sheet & calibration (`src/components/`):**
+  - `src/components/SheetSvg.tsx`: inch-unit `<svg width="...in" height="...in" viewBox="...">`
+    shared identically between screen preview and `@media print`. Sizes Dot Trail independently
+    (`TRACE_FONT_SIZE_MULT = 1.85`) and Andika model words (`MODEL_FONT_SIZE_MULT = 1.05`).
+    Grayscale-safe cues (black boxes, dashed baseline, filled black start dot); non-printing
+    `.no-print` press-and-hold Peek overlay in Boxes-only mode.
+  - `src/components/CalibrationSvg.tsx`: US Letter calibration page with exact `1.000 × 1.000 in`
+    square, `6.000 in` ruler (1/4-inch ticks), and live Trace → Copy sample row at current
+    `xHeightIn`.
+  - `src/components/SettingsDrawer.tsx`: slide-over parent settings drawer (box size presets +
+    0.25–0.70 in slider, 1–3 repeat rows + presets, orientation, margins, border weight, word/line
+    gaps, model word size, baseline/start-marker/header toggles + title, case transform, plain
+    speech/privacy + `Win+H` note, reset to defaults).
+- **UI & persistence:**
+  - `src/App.tsx`, `src/main.tsx`, `src/index.css`: one-screen responsive UI, theme-ready CSS
+    variables in `:root` (no hardcoded palette in components, no themes built yet), plain textarea
+    with `autoCorrect/autoComplete/autoCapitalize/spellCheck` disabled, Clear with confirm (≥40 chars)
+    + Undo Clear, quick mode & physical size buttons, sticky Print + Calibration buttons, dedicated
+    `.print-only` container with dynamic `@page { size: ...; margin: 0; }` restored on `afterprint`.
+  - `src/lib/storage.ts`: versioned `localStorage` persistence (`dhb:v1:sheet`, `{ version: 1, sheet }`)
+    with input clamping/sanitization; export-ready JSON shape for Phase 4.
+- **Unit tests (`tests/`):** `tests/classify.test.ts` (13 tests) and `tests/layout.test.ts` (13 tests)
+  covering exhaustive classification, width table, geometry, pagination, case transforms, and all 6
+  `SPEC.md` acceptance examples.
+
+### Phase 1 — Decisions made & why
+
+- **Theme-ready CSS variables (Nick, 2026-12-19):** All UI colors and fonts route through `:root`
+  CSS variables in `src/index.css` with no themes built yet, so a future theme layer is a clean
+  token swap rather than a retrofit.
+- **Independent trace font multiplier (`TRACE_FONT_SIZE_MULT = 1.85`):** Initial `2.15` caused Dot
+  Trail glyphs to touch box borders in visual inspection; `1.85` gives crisp interior breathing room
+  while keeping `i`/`j` dots above the x-height box per spec.
+- **Start-marker gutter inside printable area (`Math.max(0.18, 0.36 * H)`):** Keeps the filled left
+  start dot cleanly separated from the first box border and safe from printer hardware unprintable
+  margins even at `0.40 in` margin.
+- **Print target switching (`printTarget` + `afterprint`):** Same inch-unit SVG renders for screen
+  and print; clicking Print or Print Calibration updates `@page` size and `.print-only` before
+  invoking `window.print()` (OS print dialog only, no printer-specific config).
+
+### Phase 1 — Verification & known gaps
+
+- **Verified (2026-12-19):**
+  - `npm test`: **26/26 passed** (`tests/classify.test.ts`, `tests/layout.test.ts`).
+  - `npm run typecheck`: `tsc --noEmit` passed with 0 errors.
+  - `npm run build`: Vite production build passed (`dist/assets/Andika-Regular-*.woff2` 295.74 kB,
+    `dist/assets/DotTrail-Regular-*.woff2` 15.36 kB).
+  - Browser verification against `vite preview` (`http://127.0.0.1:4174/`): 0 console/page errors;
+    both WOFF2 fonts loaded HTTP 200; desktop visual screenshot confirmed clean Dot Trail (`1.85×`)
+    and Andika (`1.05×`) alignment and Calibration Page rendering; **iPad Portrait (`768×1024`)**
+    and **iPad Landscape (`1024×768`)** confirmed zero horizontal scroll (`scrollWidth <= innerWidth`),
+    clean Settings drawer, and all primary interactive buttons (`Print`, `Settings`, `Clear`, modes,
+    sizes, calibration) `>= 48 × 48 CSS px`.
+- **NOT yet verified (Phase 1 exit criteria — Nick to test):**
+  - Physical print on Nick's Windows 11 PC in Edge (multi-sentence paragraph + calibration page).
+  - Physical ruler check that the calibration square measures `1.00 in × 1.00 in` at 100% scale.
+  - Nick's son writing in the printed boxes at Large (`0.50 in` x-height) to confirm or adjust the
+    default box size.
+- **Known gaps (intentional for later phases):**
+  - No speech recognition or `speechSynthesis` read-back yet (Phase 2).
+  - No service worker / offline precaching yet (manifest/icons/safe-area are in place; offline
+    caching & PWA install check come in Phase 2/3).
+  - Real iPad / AirPrint verification is Phase 3.
+
+### Where Phase 2 picks up (for a fresh session)
+
+After Nick signs off on Phase 1 (and notes any box-size default tweak from the real print):
+1. Build `src/lib/speech.ts` behind a small internal interface (`start/stop/interim/final/error`)
+   implementing the Phase 0 Edge findings: arm watchdog from `speechend` (~4 s) + ~15 s no-speech
+   timeout from `audiostart` (never from tap); treat interim results as a bonus; emulate continuous
+   listening in Edge via guarded auto-restart on `end` appending final chunks (no restart on error,
+   user stop, or tight no-speech loop).
+2. Build `src/lib/tts.ts` (`speechSynthesis` read-back for full transcript + tap-a-word speaking).
+3. Wire mic button (pulsing "Listening…" state, Cancel without losing text, explicit Append vs
+   Replace buttons, Undo last dictation chunk) and read-back UI into `src/App.tsx` using existing
+   CSS variables and `>= 48 px` touch targets.
+4. Serve the static `dist/` build from Nick's always-on PC behind Cloudflare Tunnel + Cloudflare
+   Access at **`https://boxes.nickweseman.com`** (HTTPS required for mic access), mirroring Body
+   Tracker.
+5. Verify end-to-end on Nick's Windows 11 PC in Edge: his son speaks a sentence, sees his words,
+   and prints the sheet with at most one adult assist.
+
+### Phase 0 reference summary (completed & signed off 2026-12-19)
+
+- **Speech & Read-Back spike (Windows 11 PC, Edge `159.0.0.0`, throwaway `localhost` page):**
+  `SpeechRecognition` returns final results (`conf=1.00`, no silent no-op, no errors), but 0
+  interim results and aggressive endpointing (~0.5–1 s after `speechstart`; `continuous=true` did
+  not help). Windows voice typing (`Win+H`) transcribed flawlessly on the same mic, isolating
+  truncation to Edge endpointing. Watchdog false-fired at `+4.02 s` when speech started at `+3.46 s`
+  (result arrived `+4.11 s`) → spec updated to arm from `speechend`. `speechSynthesis` healthy: 325
+  total voices, 50 English (3 local, 47 cloud). iPad Safari speech/TTS deferred to Phase 3.
+- **Fonts & glyph audit:** Andika v7.000 + Dot Trail v1.000 verified SIL OFL 1.1 from upstream
+  `OFL.txt`; full glyph audit (`a–z`, `A–Z`, `0–9`, punctuation) passed and accepted by Nick (no
+  light-gray Andika fallback needed; `J` = Tall; Dot Trail sized independently).
+- **Approved defaults & hosting:** PC first / iPad-ready; OS print dialog only; Large (`0.50 in`)
+  default until real print; print single-story `a`/`g`; default mode **Trace → Copy**; name/date
+  header off; hosting at `boxes.nickweseman.com` via Cloudflare Tunnel + Access (teacher/OT via
+  Access if needed later); public repo on `master`.
+
+## Layout
 
 - `SPEC.md`: the spec. `AGENTS.md`: this file — status, rules, environment, change history.
   `CLAUDE.md`: one line, `@AGENTS.md`.
 - Single Vite app at repo root (no monorepo, no backend):
-  - `src/engine/`: pure TypeScript box/layout engine — character classification, geometry, line
-    breaking, pagination. No DOM, no React. This is the tested core; keep it that way.
-  - `src/components/`: React UI (mic/transcript, controls, settings drawer, SVG page preview).
-  - `src/lib/`: speech recognition wrapper + watchdog, speech synthesis, localStorage persistence.
-  - `src/fonts/`: bundled Andika v7.000 + Dot Trail v1.000 with their `OFL.txt` license files
-    (verified in Phase 0).
-  - `tests/`: engine unit tests (classification table exhaustive, wrapping, pagination, golden
-    layouts for the SPEC.md acceptance examples).
-- Build output is static files only. No server process, no database, no `.env` secrets expected;
-  if that ever changes, stop and ask Nick first.
+  - `public/`: `manifest.webmanifest`, `icon.svg`.
+  - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
+    `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
+  - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`).
+  - `src/lib/`: `storage.ts` (versioned `localStorage` persistence); Phase 2 adds `speech.ts` and
+    `tts.ts` here.
+  - `src/fonts/`: bundled `Andika-Regular.woff2` + `Andika-OFL.txt` and `DotTrail-Regular.woff2` +
+    `DotTrail-OFL.txt`.
+  - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
+    `@media print`).
+  - `tests/`: engine unit tests (`classify.test.ts`, `layout.test.ts` — 26 tests).
+- Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)
 

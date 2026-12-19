@@ -391,7 +391,10 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   verified flawless via Windows voice typing), and Nick accepted the full glyph-by-glyph font audit
   for Andika v7.000 + Dot Trail v1.000 (no light-gray Andika fallback needed; Dot Trail sized
   independently in Phase 1; capital `J` classified Tall). Phase 0 summary recorded in `AGENTS.md`,
-  awaiting Nick's sign-off before Phase 1. Everything else in this spec is still a draft for Nick's
+  and Nick approved Phase 0 sign-off on Dec 19, 2026 to start Phase 1.
+- **Theme-ready UI (Nick, Dec 19, 2026):** Build the UI with all colors and fonts flowing through
+  CSS variables (no hardcoded palette in components), without building any themes yet, so a future
+  theme layer does not require a retrofit. Everything else in this spec is still a draft for Nick's
   review; further decisions he approves get recorded here with dates, and until then the defaults
   above are proposals, not requirements he has signed.
 
