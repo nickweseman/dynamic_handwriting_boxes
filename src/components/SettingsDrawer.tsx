@@ -406,9 +406,9 @@ export function SettingsDrawer({
                 <span>Start dots (where each stroke begins)</span>
                 <input
                   type="checkbox"
-                  checked={settings.showStartDots}
+                  checked={settings.startDotsOn}
                   disabled={settings.traceStyle !== 'outline'}
-                  onChange={(e) => update({ showStartDots: e.target.checked })}
+                  onChange={(e) => update({ startDotsOn: e.target.checked })}
                   className="h-5 w-5"
                 />
               </label>

@@ -27,7 +27,7 @@ const CHART_SETTINGS: SheetSettings = {
   rowModes: ['trace'],
   xHeightIn: 0.5,
   traceStyle: 'outline',
-  showStartDots: true,
+  startDotsOn: true,
   showStartMarker: false,
   showBaseline: true,
   wordGapMult: 1.2,

@@ -275,7 +275,7 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
                             baselineYIn={baselineY}
                             xHeightIn={H}
                             traceStyle={settings.traceStyle}
-                            showStartDots={settings.showStartDots}
+                            startDotsOn={settings.startDotsOn}
                           />
                         )}
                       </g>

@@ -56,17 +56,17 @@ describe('outline trace geometry in real layout boxes', () => {
 });
 
 describe('trace style settings', () => {
-  it('defaults to outline letters with start dots off', () => {
+  it('defaults to outline letters with start dots on', () => {
     expect(DEFAULT_SETTINGS.traceStyle).toBe('outline');
-    expect(DEFAULT_SETTINGS.showStartDots).toBe(false);
+    expect(DEFAULT_SETTINGS.startDotsOn).toBe(true);
   });
 
   it('sanitizes stored values', () => {
-    const bad = sanitizeSettings({ ...DEFAULT_SETTINGS, traceStyle: 'fancy', showStartDots: 'yes' } as never);
+    const bad = sanitizeSettings({ ...DEFAULT_SETTINGS, traceStyle: 'fancy', startDotsOn: 'yes' } as never);
     expect(bad.traceStyle).toBe('outline');
-    expect(bad.showStartDots).toBe(false);
-    const ok = sanitizeSettings({ ...DEFAULT_SETTINGS, traceStyle: 'dotted', showStartDots: true });
+    expect(bad.startDotsOn).toBe(true);
+    const ok = sanitizeSettings({ ...DEFAULT_SETTINGS, traceStyle: 'dotted', startDotsOn: true });
     expect(ok.traceStyle).toBe('dotted');
-    expect(ok.showStartDots).toBe(true);
+    expect(ok.startDotsOn).toBe(true);
   });
 });

@@ -152,6 +152,13 @@ did not happen.
     sanitize. **57 tests.** Visual check: headless Edge screenshots of the chart and a Medium
     sheet (outline letters fit boxes, no overlap lines). **Not yet printed; start points not yet
     checked by Nick against his son's school** — start dots stay off on sheets until he does.
+  - **Revision (Nick feedback on `2b48af7`, 2026-12-19):** outline "needs to be much bolder" and
+    no start dots were visible (they were default off). Now: visible outline `OUTLINE_STROKE_MULT`
+    0.06 × H (≥ 1.2 pt; ~1.7 pt at Medium, was ~0.8 pt), drawn outside the glyph so the letter
+    is squeezed by that much more to stay in its box (side pad 0.03 H); dot radius 0.1 × H.
+    **Start dots default ON** (Nick wants to see them); setting renamed `showStartDots` →
+    `startDotsOn` so browsers that saved the old "off" default pick up the new one. The
+    `/?startdots` chart check against school formation is still pending.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 

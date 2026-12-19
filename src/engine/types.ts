@@ -38,7 +38,7 @@ export interface SheetSettings {
   modelPosition: ModelPosition;
   traceStyle: TraceStyle;
   /** Stroke-start dots on outline trace letters (off until Nick approves the start-dot chart). */
-  showStartDots: boolean;
+  startDotsOn: boolean;
 }
 
 export interface Sheet {
@@ -178,5 +178,5 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   modelFontScale: 1.0,
   modelPosition: 'above',
   traceStyle: 'outline',
-  showStartDots: false,
+  startDotsOn: true,
 };

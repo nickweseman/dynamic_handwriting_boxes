@@ -66,9 +66,11 @@ export const START_DOTS: Record<string, ReadonlyArray<readonly [number, number]>
 /** Outline trace font size as a multiple of x-height H: Andika x-height (0.5 em) = 0.8 H. */
 export const OUTLINE_TRACE_FONT_MULT = 1.6;
 /** Horizontal room left on each side of the letter inside its box, × H. */
-export const OUTLINE_SIDE_PAD_MULT = 0.07;
-/** Start dot radius × H (sits inside the ~0.22 H wide Andika Bold stroke). */
-export const START_DOT_RADIUS_MULT = 0.075;
+export const OUTLINE_SIDE_PAD_MULT = 0.03;
+/** Visible outline line width × H (drawn outside the glyph, so the letter grows by this). */
+export const OUTLINE_STROKE_MULT = 0.06;
+/** Start dot radius × H. */
+export const START_DOT_RADIUS_MULT = 0.1;
 
 export const START_DOT_CHARS: readonly string[] = Object.keys(START_DOTS);
 
@@ -109,7 +111,7 @@ export function outlineGlyphGeometry(
 
   const [, inkLeft, inkRight] = ink;
   const inkWidthIn = (inkRight - inkLeft) * em;
-  const room = Math.max(0.05, boxWidthIn - 2 * OUTLINE_SIDE_PAD_MULT * xHeightIn);
+  const room = Math.max(0.05, boxWidthIn - 2 * (OUTLINE_SIDE_PAD_MULT + OUTLINE_STROKE_MULT) * xHeightIn);
   const scaleX = Math.min(1, room / inkWidthIn);
   const inkCenterEm = (inkLeft + inkRight) / 2;
   // Origin such that the ink centre lands on the box centre after scaling about the box centre.

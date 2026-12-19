@@ -41,7 +41,7 @@ function renderBox(
   mode: SheetRow['mode'],
   xHeightIn: number,
   traceStyle: TraceStyle,
-  showStartDots: boolean,
+  startDotsOn: boolean,
   key: string,
 ) {
   const y = baselineY + box.topOffsetIn;
@@ -71,7 +71,7 @@ function renderBox(
           baselineYIn={baselineY}
           xHeightIn={xHeightIn}
           traceStyle={traceStyle}
-          showStartDots={showStartDots}
+          startDotsOn={startDotsOn}
         />
       )}
     </g>
@@ -142,7 +142,7 @@ function renderWord(
           row.mode,
           H,
           settings.traceStyle,
-          settings.showStartDots,
+          settings.startDotsOn,
           `${wordKey}-b${bIdx}`,
         ),
       )}

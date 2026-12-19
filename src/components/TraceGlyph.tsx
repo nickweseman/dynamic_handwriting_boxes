@@ -1,5 +1,5 @@
 import type { TraceStyle } from '../engine/index.ts';
-import { outlineGlyphGeometry } from '../lib/traceGlyphs.ts';
+import { OUTLINE_STROKE_MULT, outlineGlyphGeometry } from '../lib/traceGlyphs.ts';
 
 /** Same 96 units/inch as SheetSvg (kept local to avoid a circular import). */
 const UNITS_PER_INCH = 96;
@@ -18,7 +18,7 @@ export interface TraceGlyphProps {
   baselineYIn: number;
   xHeightIn: number;
   traceStyle: TraceStyle;
-  showStartDots: boolean;
+  startDotsOn: boolean;
 }
 
 /** One trace letter inside its box: hollow Andika Bold outline (+ start dots) or Dot Trail. */
@@ -29,7 +29,7 @@ export function TraceGlyph({
   baselineYIn,
   xHeightIn,
   traceStyle,
-  showStartDots,
+  startDotsOn,
 }: TraceGlyphProps) {
   if (traceStyle === 'dotted') {
     return (
@@ -49,8 +49,8 @@ export function TraceGlyph({
   }
 
   const g = outlineGlyphGeometry(char, boxXIn, boxWidthIn, baselineYIn, xHeightIn);
-  // Outline line: ~0.8 pt at Medium, scales gently with box size, never thinner than 0.6 pt.
-  const outlineIn = Math.max(0.6 / 72, 0.028 * xHeightIn);
+  // Bold outline: 0.06 × H (~1.7 pt at Medium), never thinner than 1.2 pt.
+  const outlineIn = Math.max(1.2 / 72, OUTLINE_STROKE_MULT * xHeightIn);
   const textProps = {
     fontFamily: "'Andika', sans-serif",
     fontWeight: 700,
@@ -81,7 +81,7 @@ export function TraceGlyph({
           {char}
         </text>
       )}
-      {showStartDots &&
+      {startDotsOn &&
         g.dots.map((d, i) => (
           <circle key={i} cx={u(d.xIn)} cy={u(d.yIn)} r={u(g.dotRadiusIn)} fill="#000000" stroke="none" />
         ))}
