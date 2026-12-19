@@ -4,11 +4,14 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 function getBuildInfo(): string {
-  let sha = 'local';
-  try {
-    sha = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
-  } catch {
-    // ignore when git is unavailable
+  const cfSha = process.env.CF_PAGES_COMMIT_SHA?.trim();
+  let sha = cfSha ? cfSha.slice(0, 7) : 'local';
+  if (!cfSha) {
+    try {
+      sha = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+    } catch {
+      // ignore when git is unavailable
+    }
   }
   const now = new Date();
   const time = now.toLocaleTimeString('en-US', {

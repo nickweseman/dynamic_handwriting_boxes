@@ -421,9 +421,10 @@ export function SettingsDrawer({ open, settings, onChange, onClose }: SettingsDr
           >
             <strong style={{ color: 'var(--text)' }}>Privacy &amp; dictation:</strong> Settings and
             text stay in this browser only (no server, account, or tracking). When browser speech
-            recognition is used (Phase 2), audio is processed by the browser vendor
-            (Microsoft/Google/Apple), not by this app. On Windows, you can also use{' '}
-            <strong>Win + H</strong> voice typing directly in the text box.
+            recognition is used, audio is processed by the browser vendor
+            (Microsoft/Google/Apple), not by this app; this app stores no audio and sends nothing
+            anywhere else. On Windows, you can also use <strong>Win + H</strong> voice typing
+            directly in the text box.
           </section>
 
           {/* Reset */}
