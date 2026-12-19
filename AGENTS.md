@@ -24,7 +24,7 @@ did not happen.
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
 - **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batch 2) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
+  (batch 3: 9.3 in tall pages) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
   "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
   Nick's son with ≤1 adult assist.
 
@@ -67,6 +67,14 @@ did not happen.
   crops fit the measured area and every laid-out word stays inside the crop. **Known gap:**
   landscape on iPad is unmeasured (iOS landscape printable area unknown; a 9.5 in wide crop would
   likely shrink) — use portrait on iPad until tested.
+- **Batch 2 re-test (Nick, 2026-12-19, build `f9f543f`):** Print Calibration came out as page 1
+  plus a **blank 2nd sheet carrying only Safari's footer** → a 9.5 in tall printed page sits at
+  the iOS limit. **Fix (batch 3):** `IOS_SAFE_PRINT_AREA_IN` = 7.5 × **9.3** in; iPad margin floor
+  raised to **0.90 in** (content 6.7 × 9.2 in, printed crop **6.8 × 9.3 in**); calibration crop
+  `x 0.7, y 0.6, 7.1 × 9.3 in` (new test: sample row at 0.70 in x-height still fits). Headless
+  iPad-UA DOM dump confirms print SVG `6.8in × 9.3in`; PC still `8.5in × 11in`. Tests 49/49.
+  Not yet re-printed. Safari prints its own footer (URL/page number) on iOS; CSS cannot remove it
+  — it is outside the sheet, so the boxes are unaffected.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
@@ -260,7 +268,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    48 tests).
+    49 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

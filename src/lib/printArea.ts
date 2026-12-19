@@ -14,8 +14,15 @@ import type { SheetSettings } from '../engine/index.ts';
  */
 export const IOS_MEASURED_PRINT_AREA_IN = { width: 7.5, height: 9.5 } as const;
 
-/** Minimum layout margin on iPad: content box 6.9 × 9.4 in (portrait). */
-export const IOS_PRINT_MARGIN_IN = 0.8;
+/**
+ * Target area with headroom: a 9.5 in tall calibration page printed one page plus a blank 2nd
+ * sheet (only Safari's footer on it) on Nick's iPad (2026-12-19), so 9.5 in sits right at the
+ * limit. Printed pages stay at or under 9.3 in tall.
+ */
+export const IOS_SAFE_PRINT_AREA_IN = { width: 7.5, height: 9.3 } as const;
+
+/** Minimum layout margin on iPad: content box 6.7 × 9.2 in (portrait), printed crop 6.8 × 9.3 in. */
+export const IOS_PRINT_MARGIN_IN = 0.9;
 
 /** Crop padding around the content box so box strokes on the edge are never clipped. */
 export const IOS_CROP_PAD_IN = 0.05;
@@ -46,12 +53,12 @@ export function sheetPrintCrop(page: { widthIn: number; heightIn: number }, marg
 }
 
 /** Calibration page content spans x 0.75–7.75 in, y ~0.7–9 in. */
-export const CALIBRATION_PRINT_CROP_IN: CropRectIn = { x: 0.7, y: 0.6, width: 7.1, height: 9.5 };
+export const CALIBRATION_PRINT_CROP_IN: CropRectIn = { x: 0.7, y: 0.6, width: 7.1, height: 9.3 };
 
 export function fitsIosPrintArea(crop: CropRectIn): boolean {
   return (
-    crop.width <= IOS_MEASURED_PRINT_AREA_IN.width + 1e-9 &&
-    crop.height <= IOS_MEASURED_PRINT_AREA_IN.height + 1e-9
+    crop.width <= IOS_SAFE_PRINT_AREA_IN.width + 1e-9 &&
+    crop.height <= IOS_SAFE_PRINT_AREA_IN.height + 1e-9
   );
 }
 

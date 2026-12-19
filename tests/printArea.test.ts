@@ -19,7 +19,7 @@ describe('iPad AirPrint print area', () => {
 
   it('crops a portrait page to a region iOS prints at true size', () => {
     const crop = sheetPrintCrop({ widthIn: 8.5, heightIn: 11 }, IOS_PRINT_MARGIN_IN);
-    expect(crop).toEqual({ x: 0.75, y: 0.75, width: 7, height: 9.5 });
+    expect(crop).toEqual({ x: 0.85, y: 0.85, width: 6.8, height: 9.3 });
     expect(fitsIosPrintArea(crop)).toBe(true);
   });
 
@@ -44,5 +44,20 @@ describe('iPad AirPrint print area', () => {
         expect(block.topYIn).toBeGreaterThanOrEqual(crop.y);
       }
     }
+  });
+});
+
+describe('calibration page on iPad', () => {
+  it('sample row at the largest size (0.70 in) stays inside the calibration crop', () => {
+    // Mirrors CalibrationSvg: sample laid out at 0.75 in margins, block moved to start at y 5.2 in.
+    const doc = layoutDocument('Many people help.', {
+      ...DEFAULT_SETTINGS,
+      xHeightIn: 0.7,
+      marginIn: 0.75,
+      rowModes: ['trace', 'copy'],
+    });
+    const block = doc.pages[0].blocks[0];
+    const bottom = block.bottomYIn - block.topYIn + 5.2;
+    expect(bottom).toBeLessThanOrEqual(CALIBRATION_PRINT_CROP_IN.y + CALIBRATION_PRINT_CROP_IN.height);
   });
 });
