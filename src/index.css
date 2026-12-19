@@ -26,6 +26,7 @@
 
 /* Theme-ready tokens: all UI colors and fonts flow through CSS variables */
 :root {
+  color-scheme: light only;
   --bg: #f1f5f9;
   --surface: #ffffff;
   --surface-subtle: #f8fafc;
@@ -79,6 +80,9 @@ body {
   width: 100%;
   height: auto;
   background: #ffffff;
+  color-scheme: light only;
+  forced-color-adjust: none;
+  filter: none !important;
 }
 
 .print-only {
@@ -86,9 +90,16 @@ body {
 }
 
 @media print {
-  * {
+  :root,
+  html,
+  body,
+  .print-only,
+  .print-only * {
+    color-scheme: light only !important;
+    forced-color-adjust: none !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    filter: none !important;
   }
 
   html,

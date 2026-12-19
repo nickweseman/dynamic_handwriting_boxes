@@ -97,16 +97,26 @@ did not happen.
   "Fit to printable area", "Actual size", and custom % (no "Fit to page" / "Shrink to fit").
   Updated `src/components/CalibrationSvg.tsx`, `SPEC.md`, and `AGENTS.md` to instruct setting
   Scale to **Actual size** (not Fit to printable area).
-- **Copy-mode pale model-word print fix (2026-12-19):** Nick's physical print in Edge revealed
-  Copy-mode model words printing pale/illegible (already pale in Edge's print preview). **Root
-  cause:** `viewBox="0 0 8.5 11"` passed sub-1px SVG `font-size` values (`0.525` at Large, `0.42`
-  at Medium) to Chromium/Edge's Skia PDF + DirectWrite print pipeline, triggering sub-pixel glyph
-  thinning/fading, compounded by `#111111` (93% gray halftoning) and `Andika-Regular` stroke weight.
-  **Fix:** scaled internal SVG `viewBox` to `SVG_UNITS_PER_INCH = 96` (`viewBox="0 0 816 1056"`
-  while keeping exact `width="8.5in" height="11in"` so physical calibration stays 1.000 in),
-  bundled `Andika-Bold.woff2` (`font-weight: 700`, same SIL OFL 1.1 family) for Copy-mode model
-  words, switched model words/boxes/markers to pure `#000000` fill, and added
-  `print-color-adjust: exact` in `@media print`. Trace dots remain light `#333333` in `Dot Trail`.
+- **Copy-mode pale/invisible print fix (2026-12-19):**
+  - *First attempt (`db8e6be`):* scaled SVG `viewBox` to `SVG_UNITS_PER_INCH = 96` (`816 × 1056`
+    while keeping `width="8.5in" height="11in"`), bundled `Andika-Bold.woff2` (`font-weight: 700`),
+    switched boxes/model words/start dots from `#111111` to `#000000`, and added
+    `print-color-adjust: exact`.
+  - *Failure in Nick's Edge print preview:* ONLY the `#000000` elements (boxes, Copy-mode model
+    words, start dots) became completely invisible, while `#333333` trace dots rendered faint and
+    `#888888` dashed baselines stayed visible. Stale serving on `4174` was ruled out, and headless
+    Chrome `--print-to-pdf` of `db8e6be` rendered all `#000000` elements solid jet-black — proving
+    no print-media bug in the 96-unit SVG refactor.
+  - *True root cause:* color inversion in Edge (`#000000 → #ffffff` invisible on white paper;
+    earlier `#111111 → #eeeeee` pale/illegible; `#333333 → #cccccc` faint; `#888888 → #777777`
+    visible) from Edge Auto Dark Mode, a dark-mode extension (e.g. Dark Reader), or Windows Forced
+    Colors.
+  - *Fix:* added `<meta name="color-scheme" content="light only" />` and
+    `<meta name="darkreader-lock" />` in `index.html`, plus `color-scheme: light only !important;
+    forced-color-adjust: none !important; filter: none !important;` on `.preview-svg` and `@media
+    print` in `src/index.css`. Also added a non-printing screen footer build marker
+    (`Build <sha> · <time> CT` via `vite.config.ts` `__BUILD_INFO__` + `src/vite-env.d.ts`) to
+    prevent stale-build ambiguity permanently.
 - **Default box size changed from Large (`0.50 in`) to Medium (`0.40 in`) (Nick, 2026-12-19):**
   Physical print showed calibration square exact at `1.00 × 1.00 in`, but Large (`0.50 in`) felt
   too big on paper and spilled a short paragraph onto 2 sheets. Updated `DEFAULT_SETTINGS.xHeightIn`
@@ -130,13 +140,15 @@ did not happen.
     `#333333` at Medium (`0.40 in`); **iPad Portrait (`768×1024`)** and **iPad Landscape
     (`1024×768`)** confirmed zero horizontal scroll (`scrollWidth <= innerWidth`), clean Settings
     drawer, and all primary interactive buttons `>= 48 × 48 CSS px`.
-  - *Note on print-preview automation:* the built-in browser tool does not support
-    `page.emulateMedia({ media: 'print' })`, so Nick's Edge print preview + physical reprint
-    verifies the model-word fix end-to-end.
+  - **Print-to-PDF verification (headless Chrome `--print-to-pdf` against `http://127.0.0.1:4174/`):**
+    rasterized Page 1 PDF inspected directly — confirmed solid jet-black boxes (`#000000`), solid
+    jet-black `Andika Bold` Copy-mode model words, solid jet-black start dots, crisp `#333333`
+    `Dot Trail` trace dots, crisp `#888888` dashed baselines, and zero app chrome/footer in PDF.
 - **NOT yet verified (remaining Phase 1 exit step — Nick to confirm):**
-  - Reprint at Medium (`0.40 in`) in Edge on Windows 11 PC to confirm Copy-mode model words print
-    solid, clearly readable black on paper, and confirm his son writing in the Medium boxes → Phase 1
-    sign-off.
+  - Re-check Edge print preview on Windows 11 PC (confirming the new `Build <sha>` footer first)
+    to verify boxes, Copy-mode model words, and start dots are solid black (and if any dark-mode
+    extension ignores `<meta name="darkreader-lock">`, disable it for this site), then reprint at
+    Medium (`0.40 in`) and confirm his son writing in the boxes → Phase 1 sign-off.
 - **Known gaps (intentional for later phases):**
   - No speech recognition or `speechSynthesis` read-back yet (Phase 2).
   - No service worker / offline precaching yet (manifest/icons/safe-area are in place; offline

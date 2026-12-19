@@ -389,6 +389,13 @@ export function App() {
               ))
             )}
           </section>
+
+          <footer
+            className="pt-2 text-center text-xs"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            Build {__BUILD_INFO__}
+          </footer>
         </main>
 
         <SettingsDrawer
