@@ -191,11 +191,16 @@ Copy model words are text in the model font, baseline-aligned to their boxes.
   results, confidence 1.00, no errors — the silent no-op failure mode did not occur), but it sent
   **zero interim results** in both tests, endpointed aggressively (speech ended ~0.5–1 s after
   `speechstart`, committing only the first word of a sentence), and `continuous=true` did not
-  change that behavior. Whether the truncation is Edge endpointing or mic level is being isolated
-  (Windows voice typing comparison). Phase 2 must handle short-burst dictation gracefully:
-  append-mode dictation as the easy path, one sentence (or sentence fragment) per tap, never
-  losing a committed chunk when the next tap starts. Read-back is healthy: 50 English
-  `speechSynthesis` voices on Nick's PC (3 local, 47 cloud).
+  change that behavior. **Isolation test (Dec 19, 2026): Windows voice typing (Win+H) transcribed
+  "Many people help me write" flawlessly on the same mic, so the truncation is Edge's speech
+  endpointing, not the microphone.** Phase 2 therefore emulates continuous listening in Edge:
+  while listening mode is on, recognition auto-restarts on `end` and each final chunk appends to
+  the transcript, until he taps stop — with restart guards (no restart after an error, after
+  stop, or in a tight loop with no speech). Append-mode dictation is the easy path, one sentence
+  (or fragment) per burst, never losing a committed chunk. Windows voice typing into the text
+  area is also a verified-working dictation path on the PC and should be mentioned in the parent
+  settings. Read-back is healthy: 50 English `speechSynthesis` voices on Nick's PC (3 local,
+  47 cloud).
 - **Watchdog:** some browsers expose the interface and then silently never return results. The
   watchdog must **not** be timed from the mic tap — a child hesitating before speaking would
   false-fire it (this exact false-fire happened in the Phase 0 spike: speech started at +3.46 s,
@@ -376,9 +381,11 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   skeletons were AI-drafted) and light-gray Andika as the trace fallback; hosting
   `boxes.nickweseman.com` via Cloudflare Tunnel + Access from the PC, no public static host; repo
   stays public; default mode Trace → Copy; name/date header off by default; teacher/OT sharing
-  possible later via Cloudflare Access. Edge speech spike run Dec 19, 2026 (findings in Speech
-  input above); still outstanding from Phase 0: the truncation isolation test (Edge endpointing
-  vs mic) and Nick's font letterform verdict. Everything else in this spec is still a draft for Nick's
+  possible later via Cloudflare Access. **Phase 0 verification complete Dec 19, 2026:** Edge
+  speech spike run (findings in Speech input above; truncation isolated to Edge endpointing, mic
+  verified flawless via Windows voice typing), and Nick approved the Andika + Dot Trail
+  letterforms in the Section 3 specimens. Remaining Phase 0 step is the agent compiling the
+  summary in `AGENTS.md` and Nick's sign-off before Phase 1. Everything else in this spec is still a draft for Nick's
   review;
   further decisions he approves get recorded here with dates, and until then the defaults above
   are proposals, not requirements he has signed.
