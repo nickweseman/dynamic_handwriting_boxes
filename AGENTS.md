@@ -15,19 +15,51 @@ did not happen.
 
 ## Status (as of 2026-12-19)
 
-- **Spec drafted and approved for push 2026-12-19. Nothing is built; no app code exists.**
-  Implementation starts only on Nick's explicit go-ahead.
-- Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public**. `SPEC.md`,
-  `AGENTS.md`, and `CLAUDE.md` were pushed to branch **`master`** as `a92f628` on 2026-12-19
-  (Nick confirmed `master` over `main` that day; the push provider also created a generated
-  `README.md` in an initial commit `b3f4a25`). GitHub's default-branch setting may still say
-  `main` — switch it to `master` in repo settings; there is no `main` branch with content.
-- Phase 0 (verify speech in Edge on Nick's PC, verify font licenses/letterforms, answer blocking
-  open questions in SPEC.md) has not started.
-- **Devices (Nick, Dec 19, 2026): PC first, iPad later.** v1 is built/verified on the Windows PC
-  in Edge; an iPad version is explicitly wanted, so iPad-ready constraints in SPEC.md (responsive
-  layout, touch-first, no Edge-only core APIs, AirPrint-compatible print, PWA-ready) bind all v1
-  code. Real-iPad verification is Phase 3.
+- **Phase 0 verification complete (2026-12-19); awaiting Nick's sign-off to start Phase 1.**
+  Nothing is built; no app code or scaffolding exists yet.
+- Repo https://github.com/nickweseman/dynamic_handwriting_boxes is **public** (confirmed 2026-12-19:
+  no personal data in repo, keeps OFL font bundling clean). Branch **`master`** is the only and
+  default branch (`main` deleted).
+- **Phase 0 Speech & Read-Back spike (2026-12-19, Nick's Windows 11 PC, Edge `159.0.0.0`, throwaway
+  local page at `localhost`, not committed):**
+  - `SpeechRecognition` works and returns final results (`conf=1.00`, no errors — silent no-op did
+    not occur), **but** returns **0 interim results**, endpoints aggressively (~0.5–1 s after
+    `speechstart`, committing only the first word of a sentence), and `continuous=true` did not
+    help.
+  - **Mic isolation test:** Windows voice typing (`Win+H`) transcribed a full test sentence
+    flawlessly on the same microphone, isolating the truncation to Edge's endpointing rather than
+    the mic.
+  - **Watchdog timing fix:** timing 4 s from mic click false-fired when speech began at `+3.46 s`
+    (watchdog fired at `+4.02 s`, final result arrived at `+4.11 s`). Spec updated: arm watchdog
+    from `speechend` (~4 s) plus a ~15 s no-speech timeout from `audiostart`.
+  - **Phase 2 implications:** interim results are a bonus, not an assumption; Phase 2 emulates
+    continuous listening in Edge by auto-restarting on `end` while listening mode is on (with
+    restart guards), appending each final chunk. Windows voice typing (`Win+H`) is a verified
+    dictation path to note in parent settings.
+  - **Read-back (`speechSynthesis`):** healthy — 325 total voices, 50 English (3 local, 47 cloud;
+    Microsoft David tested).
+  - **Not verified in Phase 0:** iPad Safari speech/TTS (deferred to Phase 3 per plan).
+- **Phase 0 Font verification & glyph audit (2026-12-19):**
+  - **Andika v7.000** (`silnrsi/font-andika`) and **Dot Trail v1.000**
+    (`casper.tw/free-fonts/dot-trail/`) both verified **SIL OFL 1.1** directly from their upstream
+    `OFL.txt` files — safe to bundle unmodified with license files in this public repo.
+  - Full visual glyph-by-glyph audit (`a–z`, `A–Z`, `0–9`, punctuation) passed for both fonts and
+    was accepted by Nick: single-story `a`/`g`, unambiguous `I`/`l`/`1`, zero malformed glyphs in
+    Dot Trail (no light-gray Andika fallback needed).
+  - **Phase 1 geometry notes:** Dot Trail renders ~75–80% as tall as Andika at equal CSS
+    `font-size` (size trace font independently to match physical inch boxes); capital `J` sits on
+    the baseline in both fonts and is classified **Tall** (not Full/descender).
+- **Phase 0 approved defaults & decisions (Nick, 2026-12-19):**
+  - **Devices:** PC first (Edge on Windows 11), iPad later; iPad-ready constraints in `SPEC.md`
+    bind all v1 code; real-iPad verification is Phase 3.
+  - **Printer:** OS print dialog only; no printer-specific code or config.
+  - **Box size default:** Large (`0.50 in` x-height); adjust after first real print at Phase 1 exit.
+  - **School letter style:** print (not cursive), single-story `a`/`g` target.
+  - **Default mode:** **Trace → Copy** repeat (changed from single Copy).
+  - **Name/date header:** off by default (clean sheet).
+  - **Hosting:** static build from Nick's always-on PC behind Cloudflare Tunnel + Cloudflare Access
+    at **`boxes.nickweseman.com`** (same pattern as Body Tracker; no public static host). Teacher/OT
+    access later via Cloudflare Access if needed.
 - A throwaway in-chat prototype of the box shapes was shown to Nick on 2026-12-19 to validate the
   concept (Trace/Copy/Boxes-only modes, size slider). It is not code to reuse; the real layout
   engine is built fresh in Phase 1 to the spec's geometry.
@@ -41,7 +73,8 @@ did not happen.
     breaking, pagination. No DOM, no React. This is the tested core; keep it that way.
   - `src/components/`: React UI (mic/transcript, controls, settings drawer, SVG page preview).
   - `src/lib/`: speech recognition wrapper + watchdog, speech synthesis, localStorage persistence.
-  - `src/fonts/`: bundled Andika + Dot Trail with their license files (verify in Phase 0).
+  - `src/fonts/`: bundled Andika v7.000 + Dot Trail v1.000 with their `OFL.txt` license files
+    (verified in Phase 0).
   - `tests/`: engine unit tests (classification table exhaustive, wrapping, pagination, golden
     layouts for the SPEC.md acceptance examples).
 - Build output is static files only. No server process, no database, no `.env` secrets expected;
@@ -61,8 +94,9 @@ did not happen.
 - **Typing/paste is first-class.** Speech is an input method, not a dependency. The app must be
   fully usable with the mic broken, denied, or absent, on every target browser.
 - **Speech watchdog:** constructor existing ≠ speech working (Edge has silently no-opped before).
-  No result/error within 4 s of starting → stop, explain plainly, highlight typing. Verify on
-  Nick's real devices in Phase 0 and after any speech-code change.
+  Arm from `speechend` (~4 s with no result/error → stop, explain plainly, highlight typing) plus
+  a ~15 s no-speech timeout from `audiostart` — never time from the mic tap. Verify on Nick's real
+  devices after any speech-code change.
 - **No backend, accounts, analytics, or tracking in v1.** Settings/text in `localStorage` only.
   The parent settings state plainly that browser speech recognition audio is processed by the
   browser vendor (Google/Microsoft/Apple), not by this app.
@@ -100,12 +134,14 @@ did not happen.
   keyboard is the reliable path. iPhone is not a target.
 - Node.js on the PC (see calorie_tracker's AGENTS.md for the install path quirks if `node` is
   missing in a shell). No Docker, no database, no Python needed for this project.
-- Hosting (Phase 2, pending Nick's Phase 0 choice): static build via Cloudflare Tunnel from the
-  always-on PC on a `nickweseman.com` subdomain behind Cloudflare Access, mirroring Body Tracker —
-  or a public static host if Nick prefers. HTTPS is mandatory (mic access requires a secure
-  context); `localhost` is fine for development.
+- Hosting (Phase 2, approved 2026-12-19): static build served from the always-on PC behind
+  Cloudflare Tunnel + Cloudflare Access at **`boxes.nickweseman.com`**, mirroring Body Tracker.
+  HTTPS is mandatory (mic access requires a secure context); `localhost` is fine for development.
 - Timezone America/Chicago for any date shown to the user (e.g. the optional name/date header).
 
 ## Decided: do not raise again
 
-- Nothing yet. Items Nick declines get recorded here with the date so they are not re-pitched.
+- **Public static host (Cloudflare Pages / GitHub Pages)** — declined 2026-12-19; hosting is
+  `boxes.nickweseman.com` from the home PC behind Cloudflare Tunnel + Cloudflare Access.
+- **Printer-specific app configuration** — declined 2026-12-19; printer selection is always the OS
+  print dialog.

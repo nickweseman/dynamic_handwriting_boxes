@@ -388,12 +388,12 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   stays public; default mode Trace → Copy; name/date header off by default; teacher/OT sharing
   possible later via Cloudflare Access. **Phase 0 verification complete Dec 19, 2026:** Edge
   speech spike run (findings in Speech input above; truncation isolated to Edge endpointing, mic
-  verified flawless via Windows voice typing), and Nick approved the Andika + Dot Trail
-  letterforms in the Section 3 specimens. Remaining Phase 0 step is the agent compiling the
-  summary in `AGENTS.md` and Nick's sign-off before Phase 1. Everything else in this spec is still a draft for Nick's
-  review;
-  further decisions he approves get recorded here with dates, and until then the defaults above
-  are proposals, not requirements he has signed.
+  verified flawless via Windows voice typing), and Nick accepted the full glyph-by-glyph font audit
+  for Andika v7.000 + Dot Trail v1.000 (no light-gray Andika fallback needed; Dot Trail sized
+  independently in Phase 1; capital `J` classified Tall). Phase 0 summary recorded in `AGENTS.md`,
+  awaiting Nick's sign-off before Phase 1. Everything else in this spec is still a draft for Nick's
+  review; further decisions he approves get recorded here with dates, and until then the defaults
+  above are proposals, not requirements he has signed.
 
 ## Open questions
 
@@ -409,8 +409,8 @@ Blocking Phase 1 (Nick to answer; defaults in this spec let work start if he pre
       later if a school worksheet shows a different form.
 - [x] Hosting: `boxes.nickweseman.com`, Cloudflare Tunnel + Access from the PC; repo stays public
       (Nick, Dec 19, 2026).
-- [x] Default branch: `master` (Nick, Dec 19, 2026). Files are on `master`; GitHub's default-branch
-      setting still needs switching from `main` to `master` in repo settings if it has not been.
+- [x] Default branch: `master` (Nick, Dec 19, 2026). `main` deleted; `master` is the only and
+      default branch.
 
 Non-blocking:
 
