@@ -160,6 +160,9 @@ did not happen.
     `startDotsOn` so browsers that saved the old "off" default pick up the new one.
     **Start-dot chart APPROVED by Nick (2026-12-19): "i agree with your start dot chart".** Still
     needs one paper print of the bold outline + dots.
+  - **No boxes on Trace rows (Nick, 2026-12-19: "ditch the boxes for the trace"):** `SheetSvg` and
+    `CalibrationSvg` skip the box rectangles when `row.mode === 'trace'`; letters keep their box
+    positions, so each trace letter sits over its Copy-row box. Copy rows and "Boxes only" unchanged.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 

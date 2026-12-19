@@ -258,15 +258,17 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
                     )}
                     {word.boxes.map((box, bIdx) => (
                       <g key={bIdx}>
-                        <rect
-                          x={u(box.xIn)}
+                        {row.mode !== 'trace' && (
+                          <rect
+                            x={u(box.xIn)}
                           y={u(baselineY + box.topOffsetIn)}
                           width={u(box.widthIn)}
                           height={u(box.bottomOffsetIn - box.topOffsetIn)}
                           fill="#ffffff"
                           stroke="#000000"
-                          strokeWidth={u(strokeWidthIn)}
-                        />
+                            strokeWidth={u(strokeWidthIn)}
+                          />
+                        )}
                         {row.mode === 'trace' && !box.omitTraceGlyph && (
                           <TraceGlyph
                             char={box.char}

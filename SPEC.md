@@ -436,7 +436,8 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   own table, not from a font; no start-dot font is bundled (the known ones are personal-use
   only). Start dots default **on** (Nick, after seeing sheets without them); Nick reviewed
   and approved the `/?startdots` chart on Dec 19, 2026 (SPEC: wrong start points teach wrong
-  habits); any dot found wrong later gets fixed in the table.
+  habits); any dot found wrong later gets fixed in the table. Trace rows draw no boxes, only the
+  letters (Nick, Dec 19, 2026), each still placed over its Copy-row box.
 
 ## Open questions
 

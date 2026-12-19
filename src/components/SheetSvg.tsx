@@ -53,7 +53,9 @@ function renderBox(
 
   return (
     <g key={key}>
-      <rect
+      {/* Trace rows show only the letters (Nick, 2026-12-19); boxes are for the Copy row. */}
+      {mode !== 'trace' && (
+        <rect
         x={u(box.xIn)}
         y={u(y)}
         width={u(box.widthIn)}
@@ -62,7 +64,8 @@ function renderBox(
         stroke="#000000"
         strokeWidth={u(strokeWidthIn)}
         shapeRendering="geometricPrecision"
-      />
+        />
+      )}
       {showTraceGlyph && (
         <TraceGlyph
           char={box.char}
