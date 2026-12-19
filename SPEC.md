@@ -424,6 +424,16 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   and print was clean. Phase 2 is closed; Phase 3 (iPad enablement) is next. Everything else in
   this spec is still a draft for Nick's review; further decisions he approves get recorded here
   with dates, and until then the defaults above are proposals, not requirements he has signed.
+- **iPad AirPrint print geometry (Nick, Dec 19, 2026, Phase 3; verified on paper):** iOS Safari
+  ignores `@page` size and rescales the printed page, so on iPad only each printed page is an SVG
+  about 7.06 × 9.0 in showing a 7.5 × 9.5625 in region of the page drawn at 16/17. iOS enlarges it
+  by 17/16, giving true size. iPad layout margins are at least 0.55 in at the sides and 1.05 in at
+  the top and bottom, so fewer words fit per page on iPad, and the iPad preview paginates the
+  same way. Box sizes never change. Print is triggered inside the tap so Safari does not block
+  it. Verified on Nick's iPad and Epson ET-2800 (build `1266cac`): calibration square exactly
+  1.00 in, 6 in ruler 6 in, one sheet. PC/Edge printing is unchanged (8.5 × 11 in). The factor is
+  specific to this printer and iOS, and calibration stays per printer. Landscape on iPad is
+  unmeasured; use portrait.
 - **Model words above or below the boxes (Nick, Dec 19, 2026, requested during Phase 3):** parent
   setting "Model words (Copy mode): Above the boxes / Below the boxes", default **Above**. Stored
   as `SheetSettings.modelPosition` (`'above' | 'below'`, sanitized; older saved settings load as

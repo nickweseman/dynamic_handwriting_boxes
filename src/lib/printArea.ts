@@ -5,7 +5,7 @@ import type { LayoutOptions, SheetSettings } from '../engine/index.ts';
  *
  * iOS WebKit ignores `@page size`/margins and rescales the printed page. Measurements:
  *   - 8.5 × 11 in page → 0.88 (calibration square 7/8 in, 6 in ruler 5 5/16 in)
- *   - /?printprobe pages (rAF print path): 8.5 wide → 0.88; 7.5 × 11 and 7.5 × 9.5 → 1.00
+ *   - former /?printprobe diagnostic pages (removed after sign-off): 8.5 wide → 0.88; 7.5 × 11 and 7.5 × 9.5 → 1.00
  *   - app calibration 7.1 × 9.0 in (build ef0dbf0) → square 17/16 in
  *   - app calibration 7.5 × 9.0 in (batch 7, f6c6daf+) → square 17/16 in again
  * The last two rule out "scale = 7.5 in / page width" (batch 7's model): at 9.0 in tall the app
@@ -16,7 +16,8 @@ import type { LayoutOptions, SheetSettings } from '../engine/index.ts';
  * Nick's iPad (~7.06 × 9.0 in, ≈ the ef0dbf0 page) and draws its content at 16/17, so iOS's 17/16
  * brings it back to true size. The region shown is IOS_PRINT_REGION_WIDTH_IN wide in page inches.
  * Box sizes never change; only how many words fit per line/page, and the preview paginates
- * identically. This factor is this printer + iOS combination; calibration is per printer (SPEC).
+ * identically. VERIFIED on paper (Nick, 2026-12-19, build 1266cac+): calibration square 1.00 in,
+ * 6 in ruler 6 in. This factor is this printer + iOS combination; calibration is per printer (SPEC).
  */
 /** iOS enlarges the app's ~7.1 × 9.0 in printed page by this factor (measured twice, 17/16 in). */
 export const IOS_MEASURED_ENLARGEMENT = 17 / 16;

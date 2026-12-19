@@ -23,10 +23,12 @@ did not happen.
   Microsoft Edge at **`https://boxes.nickweseman.com`** (live on Cloudflare Pages, public, no
   Access): footer `Build <sha>` marker verified, Nick's son spoke a sentence, his exact words
   appeared, boxes generated immediately, read-back worked, and print was clean.
-- **Phase 3 (iPad enablement): IN PROGRESS — round 1 passed except AirPrint scale; iPad print fix
-  (batch 8: 7.06 × 9.0 in page, content at 16/17) pushed, waiting on Nick to re-measure on paper.** Batch 1 = `6269fe3`. Results below in
-  "Phase 3 — iPad test round 1". Remaining before sign-off: AirPrint calibration + sheet print, then the exit run by
-  Nick's son with ≤1 adult assist.
+- **Phase 3 (iPad enablement): IN PROGRESS — AirPrint calibration PASS (Nick, 2026-12-19, batch 8,
+  build `1266cac`+: square exactly 1.00 × 1.00 in, 6 in ruler 6 in, 1 sheet); iPad print geometry
+  locked in (SPEC Approved decisions).** Batch 1 = `6269fe3`. Results below in "Phase 3 — iPad test
+  round 1". Remaining before sign-off: a normal sheet print on the iPad (1-page and 2-page: right
+  sheet count, nothing cut off) incl. one from the Home Screen app, then the exit run by Nick's son
+  with ≤1 adult assist.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -47,7 +49,7 @@ did not happen.
   shrink is driven by page height, page width, or a fixed factor, so **diagnostic added:** hidden
   `/?printprobe` page (`src/components/PrintProbe.tsx`, routed in `src/main.tsx`) prints four
   single-page jobs, A 8.5×11, B 8.5×9, C 7.5×11, D 7.5×9.5 in, each with a 1.00 in square and a
-  5 in ruler. **Temporary: remove PrintProbe once the iPad print fix is signed off.** Do not use
+  5 in ruler. **PrintProbe removed 2026-12-19 after the calibration passed.** Do not use
   Epson Smart Panel for calibration: it is not the browser print path being verified.
 - **Probe results (Nick, Epson ET-2800, 2026-12-19, build `3f9f786`):** A 8.5×11: square 14/16 in,
   ruler 4 7/16 in, spills to page 2 · B 8.5×9: square 14/16 in, ruler 4 6.5/16 in, 1 page ·
@@ -124,9 +126,9 @@ did not happen.
   9.5625 page inches (sheet: centered, `sheetPrintCrop(page)`; calibration `x 0.5, y 0.6`), so
   iOS's 17/16 should give true size. Layout margins unchanged (0.55 side / 1.05 top-bottom).
   iPad-UA DOM dump: print SVG `7.0588in × 9in`, viewBox `48 69 720 918`; PC `8.5in × 11in`.
-  Tests 57/57. **Not yet re-printed.** Unexplained: the `/?printprobe` 7.5 in pages printed at
-  1.00 (different print trigger: rAF vs in-tap); if the square misses again, re-run Probe D
-  next to Print Calibration in the same session to compare.
+  Tests 57/57. **Re-test PASS (Nick, 2026-12-19): calibration square 1 × 1 in, 6 in ruler 6 in —
+  locked in.** (Historical note, no longer actionable:) the `/?printprobe` 7.5 in pages printed at
+  1.00 (different print trigger: rAF vs in-tap); the probe page has since been removed.
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations
@@ -362,8 +364,7 @@ except where real-iPad verification requires a targeted fix:
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`,
-    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart,
-    `PrintProbe.tsx` temporary). `src/lib/traceGlyphs.ts`: Andika Bold metrics + start-dot table.
+    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: Andika Bold metrics + start-dot table.
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
     Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
     `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`
