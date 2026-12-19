@@ -92,6 +92,12 @@ did not happen.
   ≥ `0.80 in` and top/bottom ≥ `1.05 in` → printed sheet crop **7.0 × 9.0 in**; calibration crop
   `x 0.7, y 0.6, 7.1 × 9.0 in`. Settings drawer states both iPad margins. Headless iPad-UA DOM
   dump: print SVG `7in × 9in`; PC `8.5in × 11in`. Tests 50/50. Not yet re-printed.
+- **Safari "blocked from automatically printing" prompt (Nick, 2026-12-19):** every Print showed
+  it and needed Allow. Cause: `triggerPrint` called `window.print()` two `requestAnimationFrame`s
+  after the tap, outside iOS Safari's user-gesture window. **Fix (batch 6, iPad only):**
+  `flushSync(() => setPrintTarget(target))` then `window.print()` synchronously inside the tap.
+  PC/Edge keeps the double-rAF path unchanged. Not yet verified on the iPad. (The hidden
+  `/?printprobe` page still uses rAF and will prompt; it is temporary.)
 - **Gotcha (Cloudflare, found 2026-12-19):** on `boxes.nickweseman.com`, `/sw.js` comes back with
   `Cache-Control: max-age=14400` (the zone's Browser Cache TTL overrides `public/_headers`), while
   `dynamic-handwriting-boxes.pages.dev/sw.js` correctly sends `no-cache`. Low impact: navigations

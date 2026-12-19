@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   layoutDocument,
   type LayoutOptions,
@@ -258,8 +259,16 @@ export function App() {
     stopSpeaking();
     setIsSpeakingAll(false);
     setActiveWordIdx(null);
+    if (isIpad) {
+      // iOS Safari only allows window.print() inside the tap itself; printing after
+      // requestAnimationFrame shows "blocked from automatically printing" every time.
+      // flushSync commits the print target and @page size to the DOM synchronously first.
+      flushSync(() => setPrintTarget(target));
+      window.print();
+      return;
+    }
     setPrintTarget(target);
-    // Let React flush the print target & @page size before opening the OS print dialog
+    // PC/Edge (signed off in Phases 1-2): let React flush the print target & @page size first
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         window.print();
