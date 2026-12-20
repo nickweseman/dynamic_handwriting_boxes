@@ -34,7 +34,8 @@ did not happen.
   Bold outline stopgap with custom rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in
   `src/lib/traceGlyphs.ts` and `src/components/TraceGlyph.tsx`, modeled directly on Nick's 3
   reference drawings + side-by-side width/channel/letterform refinements. Live across the whole
-  app (default Trace mode on `SheetSvg`, `CalibrationSvg`, and `/?startdots`; `npm test` 61/61,
+  app (default Trace mode on `SheetSvg`, `CalibrationSvg`, and `/?startdots`; linked directly from
+  the main page utility row next to Calibration Page and from Settings; `npm test` 61/61,
   typecheck + build pass).
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)

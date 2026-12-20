@@ -680,6 +680,18 @@ export function App() {
                   </button>
                 )}
 
+                <a
+                  href="/?startdots"
+                  className="flex min-h-12 items-center rounded-xl px-3.5 text-sm font-semibold"
+                  style={{
+                    backgroundColor: 'var(--surface-subtle)',
+                    color: 'var(--text)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  Start-Dot Chart
+                </a>
+
                 <button
                   type="button"
                   onClick={() => setShowCalibrationPreview((v) => !v)}
