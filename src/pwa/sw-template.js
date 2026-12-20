@@ -9,6 +9,9 @@
  *   to the cached app shell when offline or the network stalls.
  * - /assets/* (content-hashed JS/CSS/fonts): cache first; hashes change on every deploy.
  * - Other same-origin GETs (icons, manifest): cached copy if present, refreshed in background.
+ * - Never cache an HTML page under an /assets/ URL: a CDN edge once served the page in place of
+ *   the app's JS after a deploy (2026-12-20). Such a response is refetched with a cache-busting
+ *   query and only a real asset is stored.
  * Speech recognition is a browser-vendor service and never works offline; typing does.
  */
 const VERSION = __SW_VERSION__;
@@ -16,11 +19,31 @@ const CACHE = `dhb-shell-${VERSION}`;
 const PRECACHE_URLS = __PRECACHE_URLS__;
 const NAV_TIMEOUT_MS = 4000;
 
+/** An /assets/ file (JS, CSS, font) must never come back as an HTML page. */
+function isGoodResponse(url, res) {
+  if (!res || !res.ok) return false;
+  const path = new URL(url, self.location.origin).pathname;
+  if (!path.startsWith('/assets/')) return true;
+  return !(res.headers.get('Content-Type') || '').includes('text/html');
+}
+
+/** Fetch a same-origin file; if a cache hands back the wrong thing, retry past the CDN cache. */
+async function fetchChecked(url) {
+  const res = await fetch(new Request(url, { cache: 'reload' }));
+  if (isGoodResponse(url, res)) return res;
+  const busted = url + (url.includes('?') ? '&' : '?') + 'dhbretry=' + Date.now();
+  const retry = await fetch(new Request(busted, { cache: 'reload' }));
+  if (isGoodResponse(url, retry)) return retry;
+  throw new Error('Bad response for ' + url);
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: 'reload' }))))
+      .then((cache) =>
+        Promise.all(PRECACHE_URLS.map((url) => fetchChecked(url).then((res) => cache.put(url, res)))),
+      )
       .then(() => self.skipWaiting()),
   );
 });
@@ -74,10 +97,17 @@ async function handleNavigation(request) {
 async function handleAsset(request) {
   const cache = await caches.open(CACHE);
   const cached = await cache.match(request, { ignoreVary: true, ignoreSearch: true });
-  if (cached) return cached;
-  const res = await fetch(request);
-  if (res && res.ok) cache.put(request, res.clone());
-  return res;
+  if (cached && isGoodResponse(request.url, cached)) return cached;
+  const url = new URL(request.url);
+  url.searchParams.delete('dhbretry');
+  const plain = url.pathname + url.search;
+  try {
+    const res = await fetchChecked(plain);
+    cache.put(plain, res.clone());
+    return res;
+  } catch {
+    return fetch(request);
+  }
 }
 
 async function handleOther(request) {

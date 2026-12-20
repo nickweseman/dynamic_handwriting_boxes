@@ -14,6 +14,51 @@
     <!-- iOS ignores SVG touch icons; Home Screen needs a 180x180 PNG -->
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>Handwriting Boxes</title>
+    <script>
+      // Recovery (2026-12-20): if a CDN cache serves a page in place of an app file, the browser
+      // refuses it and the app stays blank. Reload that one file once, past the cache.
+      window.addEventListener(
+        'error',
+        function (e) {
+          var el = e.target;
+          if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+          var url = el.src || el.href || '';
+          if (url.indexOf('/assets/') < 0 || url.indexOf('dhbretry=') >= 0) return;
+          var fresh = url + (url.indexOf('?') < 0 ? '?' : '&') + 'dhbretry=' + Date.now();
+          var copy = document.createElement(el.tagName);
+          copy.crossOrigin = '';
+          if (el.tagName === 'SCRIPT') {
+            copy.type = 'module';
+            copy.src = fresh;
+          } else {
+            copy.rel = 'stylesheet';
+            copy.href = fresh;
+          }
+          document.head.appendChild(copy);
+        },
+        true,
+      );
+      // A stylesheet served as a page is dropped silently (no error event): check after load.
+      window.addEventListener('load', function () {
+        var links = document.querySelectorAll('link[rel="stylesheet"]');
+        for (var i = 0; i < links.length; i++) {
+          var link = links[i];
+          if (link.href.indexOf('/assets/') < 0 || link.href.indexOf('dhbretry=') >= 0) continue;
+          var ok = false;
+          try {
+            ok = !!(link.sheet && link.sheet.cssRules.length > 0);
+          } catch (err) {
+            ok = true;
+          }
+          if (ok) continue;
+          var copy = document.createElement('link');
+          copy.rel = 'stylesheet';
+          copy.crossOrigin = '';
+          copy.href = link.href + (link.href.indexOf('?') < 0 ? '?' : '&') + 'dhbretry=' + Date.now();
+          document.head.appendChild(copy);
+        }
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>

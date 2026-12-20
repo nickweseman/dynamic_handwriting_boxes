@@ -181,6 +181,21 @@ did not happen.
   are network-first and browsers check `sw.js` bypassing the HTTP cache by default. Optional fix
   for Nick: Cloudflare zone → Caching → Configuration → Browser Cache TTL = "Respect Existing
   Headers". Not changed by the agent.
+- **Outage + fix (2026-12-20): blank page on `boxes.nickweseman.com` after deploy `f2f4372`.**
+  The custom domain's Cloudflare edge cache (DFW) held `index.html` under
+  `/assets/index-CyTxPXUF.js` (`cf-cache-status: HIT`, `Content-Type: text/html`, and our
+  `_headers` immutable 1-year Cache-Control), so the module script failed its MIME check;
+  `pages.dev` and a `?x=1` request both served the real JS. Likely a deploy-propagation race:
+  Pages answers unknown paths with `index.html` (SPA fallback) and the edge cached it as an
+  immutable asset. **Fix:** (1) inline script in `index.html` head: a failed `/assets/` script
+  (error event) or an `/assets/` stylesheet with no rules after `load` is re-added once with
+  `?dhbretry=<time>`, which bypasses the edge cache key; (2) `sw-template.js` never caches an
+  HTML response under `/assets/` (`isGoodResponse`/`fetchChecked`, install and runtime, retry
+  with `dhbretry`); (3) every deploy renames the bundle (build sha is in it), so this push alone
+  stops the stale entry being used. Verified with a local server that serves `index.html` for
+  `/assets/*.js|css` without a query: first loads fail exactly as live, retries load, app renders
+  styled. Manual cleanup if it ever recurs: Cloudflare dashboard → zone → Caching →
+  Configuration → Purge Everything (Nick's account; not done by the agent).
 - **Model words Above/Below setting (Nick request, 2026-12-19; recorded in SPEC Approved
   decisions):** `ModelPosition` type + `modelPosition` in `SheetSettings` (default `'above'`),
   `buildRowBlock` in `src/engine/layout.ts` (same row height; `MODEL_BELOW_EXTRA_DROP_MULT` 0.14),
