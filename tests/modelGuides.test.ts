@@ -37,11 +37,14 @@ describe('top / middle guide lines (Nick, 2026-12-20)', () => {
     expect(s.showMidLine).toBe(true);
   });
 
-  it('box rows put lines at box tops; trace rows at the trace letter heights', () => {
+  it('box rows and trace rows both put the middle line at exact 50% between baseline and top', () => {
     const H = 0.4;
-    expect(guideLineHeightsIn('copy', H)).toEqual({ topIn: 1.6 * H, midIn: H });
+    const c = guideLineHeightsIn('copy', H);
+    expect(c).toEqual({ topIn: 2.0 * H, midIn: H });
+    expect(c.midIn / c.topIn).toBeCloseTo(0.5, 9);
     const t = guideLineHeightsIn('trace', H);
-    expect(t.topIn).toBeCloseTo(1.1 * H, 9);
-    expect(t.midIn).toBeCloseTo(0.86 * H, 9);
+    expect(t.topIn).toBeCloseTo(1.4 * H, 9);
+    expect(t.midIn).toBeCloseTo(0.7 * H, 9);
+    expect(t.midIn / t.topIn).toBeCloseTo(0.5, 9);
   });
 });

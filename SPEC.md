@@ -122,8 +122,10 @@ Notes that must hold:
 
 **Geometry.** All dimensions derive from one parameter, the x-height `H` in inches:
 
-- Ascender height = 1.6 × H. Descender depth = 0.6 × H. Total line body = 2.2 × H.
-- Box widths are multiples of H by character: `m w M W` = 1.25; default = 0.82 (includes `t f I` since Dec 20, 2026);
+- Ascender height = 2.0 × H (updated from 1.6 × H on Dec 20, 2026 so the middle line sits at exact
+  50% between baseline and top). Descender depth = 0.6 × H. Total line body = 2.6 × H.
+- Box widths are multiples of H by character: `m w M W` = 1.25; `N` = 1.10 (widened Dec 20, 2026);
+  default = 0.82 (includes `t f I` since Dec 20, 2026);
   `r` = 0.62; narrow (`i j l . , ; : ! ? '`) = 0.48. The full width table lives in one module with tests;
   tuning it is a settings-level change, not scattered constants.
 - Adjacent boxes in a word share an edge (no gap), as on the reference cards. Border weight is
@@ -465,6 +467,26 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   model words are no longer Andika text centred on the word: each letter is the same vector
   letterform as the trace letters, drawn solid and centred over its own box (Andika Bold only for
   punctuation), so the model lines up with the boxes letter by letter.
+
+- **50% midline proportions, wider capital `N`, and multi-line comparison calibration (Nick,
+  Dec 20, 2026):**
+  - **50% middle dotted line:** both Copy/Boxes rows and Trace rows now place the middle dashed line
+    at exact 50% between baseline and top. Box ascender height changed from `1.6 × H` to `2.0 × H`
+    (`ASCENDER_MULT = 2.0`, x-height `1.0 × H` = 50%; `PUNCT_HIGH_BOTTOM_MULT = 1.55`). Vector trace
+    glyphs (`src/lib/traceGlyphs.ts`) re-proportioned to cap/ascender `1.40 × H` (`-130` centerline,
+    outer `-140`) and x-height `0.70 × H` (`-60` centerline, outer `-70`, exact 50% of cap), with
+    tube width `20` units (`R = 10`) and `MODEL_GLYPH_SCALE = 0.58` / `MODEL_STROKE_UNITS = 11`.
+  - **Wider capital `N`:** `N` widened to `centerBoundsX: [-44, 44]` (outer 108 vs `W`'s 124) and
+    given its own box width `WIDTH_MULT_N = 1.10` in `src/engine/widths.ts` (between default `0.82`
+    and wide `1.25`).
+  - **Multi-line comparison calibration (`/?compare`):** new parent calibration page
+    (`src/components/CompareCalibration.tsx`, `src/components/CompareCalibrationSvg.tsx`, pure
+    layout in `src/lib/compareLayout.ts`) linked as **Compare Lines** from the main utility row and
+    Settings drawer. Lets a parent enter one short phrase (generic default `"New Warm Day"`),
+    independently configure up to 3 lines (size preset/slider, mode, guide lines, trace style/dots,
+    model position/size, word gap, border weight), preview them stacked on one US Letter page with
+    per-line settings labels, and print them all on one sheet at exact physical size (including
+    iPad AirPrint crop support). Never auto-shrinks; warns if the 3 lines overflow one page.
 
 ## Open questions
 

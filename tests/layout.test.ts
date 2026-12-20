@@ -14,12 +14,12 @@ function withSettings(overrides: Partial<SheetSettings>): SheetSettings {
 describe('geometry and scaling', () => {
   it('derives all vertical offsets strictly from xHeightIn H', () => {
     const H = 0.5;
-    expect(getBoxVerticalOffsets('tall', H)).toEqual({ topOffsetIn: -0.8, bottomOffsetIn: 0 });
+    expect(getBoxVerticalOffsets('tall', H)).toEqual({ topOffsetIn: -1.0, bottomOffsetIn: 0 });
     expect(getBoxVerticalOffsets('x-height', H)).toEqual({ topOffsetIn: -0.5, bottomOffsetIn: 0 });
     expect(getBoxVerticalOffsets('descender', H)).toEqual({ topOffsetIn: -0.5, bottomOffsetIn: 0.3 });
     expect(getBoxVerticalOffsets('punct-low', H)).toEqual({ topOffsetIn: -0.225, bottomOffsetIn: 0 });
-    expect(getBoxVerticalOffsets('punct-high', H).topOffsetIn).toBeCloseTo(-0.8);
-    expect(getBoxVerticalOffsets('punct-high', H).bottomOffsetIn).toBeCloseTo(-0.575);
+    expect(getBoxVerticalOffsets('punct-high', H).topOffsetIn).toBeCloseTo(-1.0);
+    expect(getBoxVerticalOffsets('punct-high', H).bottomOffsetIn).toBeCloseTo(-0.775);
     expect(getBoxVerticalOffsets('mid', H).topOffsetIn).toBeCloseTo(-0.3625);
     expect(getBoxVerticalOffsets('mid', H).bottomOffsetIn).toBeCloseTo(-0.1375);
   });
@@ -236,7 +236,7 @@ describe('modelPosition (Copy-mode model words above or below the boxes)', () =>
     const below = layout(text, { ...base, rowModes: ['copy'], modelPosition: 'below' }).pages[0].blocks[0].rows[0];
     const H = defaults.xHeightIn;
 
-    expect(above.modelBaselineYIn!).toBeLessThan(above.baselineYIn - 1.6 * H); // above the tall-box tops
+    expect(above.modelBaselineYIn!).toBeLessThan(above.baselineYIn - 2.0 * H); // above the tall-box tops
     expect(below.modelBaselineYIn!).toBeGreaterThan(below.baselineYIn + 0.6 * H); // under the descender boxes
     expect(below.bottomYIn - below.topYIn).toBeCloseTo(above.bottomYIn - above.topYIn, 9);
     expect(below.baselineYIn).toBeLessThan(above.baselineYIn); // boxes move up into the freed space

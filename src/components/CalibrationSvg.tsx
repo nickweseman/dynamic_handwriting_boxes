@@ -1,4 +1,4 @@
-import { layoutDocument, type SheetSettings } from '../engine/index.ts';
+import { ASCENDER_MULT, layoutDocument, type SheetSettings } from '../engine/index.ts';
 import { GuideLines, SVG_UNITS_PER_INCH } from './SheetSvg.tsx';
 import { ModelLetters } from './ModelLetters.tsx';
 import { TraceGlyph } from './TraceGlyph.tsx';
@@ -222,7 +222,7 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
           fill="#000000"
           stroke="none"
         >
-          Sample Row at Current Size: x-height = {H.toFixed(2)} in (tall box = {(1.6 * H).toFixed(2)} in)
+          Sample Row at Current Size: x-height = {H.toFixed(2)} in (tall box = {(ASCENDER_MULT * H).toFixed(2)} in)
         </text>
         {sampleBlock &&
           sampleBlock.rows.map((row, rIdx) => {

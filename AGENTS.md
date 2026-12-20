@@ -11,7 +11,9 @@ The spec is `SPEC.md`: read all of it before starting work, and record approved 
 and stop for Nick's sign-off at each exit criterion. **`CLAUDE.md` is a single line (`@AGENTS.md`)
 and nothing else, ever.** All project state, status, decisions, and change history go in this file,
 updated in the same commit as the work they describe. If it changed and it is not recorded here, it
-did not happen.
+did not happen. **For every new release/push, always report the 7-char build number (`Build <sha>`)
+to Nick** so he can verify the footer on `boxes.nickweseman.com` once Cloudflare Pages finishes
+deploying.
 
 ## Status (as of 2026-12-20)
 
@@ -30,6 +32,28 @@ did not happen.
   Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
   from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
   "Phase 3 — iPad test round 1" below.
+- **2026-12-20 round 2 (50% midline, wider N, multi-line comparison page — built, awaiting Nick's
+  review/print):**
+  - **50% middle dotted line:** changed both Copy/Boxes rows (`ASCENDER_MULT` `1.6 → 2.0`, so x-height
+    `1.0 H` is exact 50% of `2.0 H`; `PUNCT_HIGH_BOTTOM_MULT` `1.15 → 1.55`) and Trace rows
+    (`TRACE_CAP_HEIGHT_MULT = 1.40`, `TRACE_X_HEIGHT_MULT = 0.70`, exact 50%; `TUBE_OUTER_WIDTH_UNITS = 20`,
+    `MODEL_GLYPH_SCALE = 0.58`, `MODEL_STROKE_UNITS = 11`). All 62 vector glyphs in `src/lib/traceGlyphs.ts`
+    re-proportioned to cap `-130` / x-height `-60` / baseline `-10` / descender `+38` so uppercase,
+    ascenders (`b d f h k l t`), and lowercase align cleanly with the 0% / 50% / 100% lines without
+    skinny stretched capitals.
+  - **Wider capital `N`:** `N` widened to `centerBoundsX: [-44, 44]` (outer 108 vs `W`'s 124) and
+    `WIDTH_MULT_N = 1.10` in `src/engine/widths.ts` (between default `0.82` and wide `1.25`).
+  - **Multi-line comparison calibration (`/?compare`):** added `src/lib/compareLayout.ts`,
+    `src/components/CompareCalibrationSvg.tsx`, `src/components/CompareCalibration.tsx`, routed in
+    `src/main.tsx`, and linked as **Compare Lines** from `src/App.tsx` and `SettingsDrawer.tsx`.
+    Shared short sample text (generic default `"New Warm Day"`), portrait/landscape toggle, 3
+    independent line cards (show/hide, size presets + slider, mode, guide lines, trace style/dots,
+    model position/size, word gap, border weight), per-line printed labels, overflow warning (never
+    auto-shrinks), and iPad AirPrint crop + in-tap `window.print()`.
+  - **Verified:** `npm test` **72/72** (added `tests/compareLayout.test.ts` (4), 50% midline check in
+    `tests/modelGuides.test.ts`, wider-N check in `tests/traceGlyphs.test.ts`), `tsc --noEmit`,
+    `npm run build`, and built-in browser visual inspection of `/?compare` and `/?startdots`.
+    Committed and pushed to `master` for Cloudflare Pages deploy; not yet printed on paper.
 - **2026-12-20 round: t/f/h letterforms APPROVED; site outage FIXED (Nick: "site works now").**
   Barred I, longer b/d stems, top/middle guide-line options and per-box model letters are live
   but not explicitly approved; nothing from this round printed yet. Live build `1085421`+.

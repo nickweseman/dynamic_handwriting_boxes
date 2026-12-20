@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, layoutDocument } from '../src/engine/index.ts';
+import { DEFAULT_SETTINGS, getCharWidthMult, layoutDocument } from '../src/engine/index.ts';
 import { sanitizeSettings } from '../src/lib/storage.ts';
 import {
   outlineGlyphGeometry,
@@ -104,21 +104,29 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
     expect(I.centerBoundsX[1] - I.centerBoundsX[0]).toBeGreaterThanOrEqual(40);
   });
 
-  it('t and f are wide, a bit taller than l, with the bar a bit below the x-height line (Nick, 2026-12-20)', () => {
+  it('t and f are wide, full ascender height, with the bar right on the 50% midline (Nick, 2026-12-20)', () => {
     for (const ch of ['t', 'f']) {
       const g = VECTOR_GLYPHS[ch];
       expect(g.centerBoundsX[1] - g.centerBoundsX[0], ch).toBeGreaterThanOrEqual(50);
-      expect(g.centerBoundsY[0], ch).toBe(-110);
-      expect(g.dots[1][1], ch).toBe(-66);
-      // at least 44 units of stem above the bar (was 24)
-      expect(g.dots[1][1] - g.centerBoundsY[0], ch).toBeGreaterThanOrEqual(44);
+      expect(g.centerBoundsY[0], ch).toBe(-130);
+      expect(g.dots[1][1], ch).toBe(-65);
+      // generous stem above the bar (65 units = half the height)
+      expect(g.dots[1][1] - g.centerBoundsY[0], ch).toBeGreaterThanOrEqual(60);
     }
   });
 
-  it('h matches t/f: a bit taller than l, arch a bit lower (Nick, 2026-12-20)', () => {
+  it('h has full ascender stem with arch at the 50% midline (Nick, 2026-12-20)', () => {
     const h = VECTOR_GLYPHS.h;
-    expect(h.centerBoundsY[0]).toBe(-110);
-    expect(h.paths[1].startsWith('M -25 -46 ')).toBe(true);
+    expect(h.centerBoundsY[0]).toBe(-130);
+    expect(h.paths[1].startsWith('M -25 -42 ')).toBe(true);
+  });
+
+  it('capital N is wider than standard capitals and slightly narrower than W (Nick, 2026-12-20)', () => {
+    const span = (ch: string) => VECTOR_GLYPHS[ch].centerBoundsX[1] - VECTOR_GLYPHS[ch].centerBoundsX[0];
+    expect(span('N')).toBeGreaterThan(span('H') + 15);
+    expect(span('N')).toBeLessThan(span('W'));
+    expect(getCharWidthMult('N')).toBeGreaterThan(getCharWidthMult('H'));
+    expect(getCharWidthMult('N')).toBeLessThan(getCharWidthMult('W'));
   });
 
   it('T starts with the top bar (left end) before the stem', () => {

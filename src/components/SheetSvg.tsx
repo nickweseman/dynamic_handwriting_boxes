@@ -1,10 +1,11 @@
-import type {
-  BoxGlyph,
-  PageLayout,
-  SheetRow,
-  SheetSettings,
-  TraceStyle,
-  WordLayout,
+import {
+  ASCENDER_MULT,
+  type BoxGlyph,
+  type PageLayout,
+  type SheetRow,
+  type SheetSettings,
+  type TraceStyle,
+  type WordLayout,
 } from '../engine/index.ts';
 import { TraceGlyph } from './TraceGlyph.tsx';
 import { ModelLetters } from './ModelLetters.tsx';
@@ -107,7 +108,7 @@ function renderWord(
         <g className="no-print">
           <rect
             x={u(word.xIn)}
-            y={u(row.baselineYIn - 1.6 * H - 0.52 * H)}
+            y={u(row.baselineYIn - ASCENDER_MULT * H - 0.52 * H)}
             width={u(Math.max(word.widthIn, 0.45))}
             height={u(0.44 * H)}
             rx={u(0.05)}
@@ -116,7 +117,7 @@ function renderWord(
           />
           <text
             x={u(wordCenterX)}
-            y={u(row.baselineYIn - 1.6 * H - 0.16 * H)}
+            y={u(row.baselineYIn - ASCENDER_MULT * H - 0.16 * H)}
             textAnchor="middle"
             fontFamily="'Andika', sans-serif"
             fontWeight={700}

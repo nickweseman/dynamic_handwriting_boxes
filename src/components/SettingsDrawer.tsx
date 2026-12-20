@@ -1,5 +1,6 @@
 import { IOS_PRINT_MARGIN_Y_IN } from '../lib/printArea.ts';
 import {
+  ASCENDER_MULT,
   DEFAULT_SETTINGS,
   REPEAT_PRESETS,
   SIZE_PRESETS,
@@ -105,7 +106,7 @@ export function SettingsDrawer({
                 Box size (x-height)
               </label>
               <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-                {settings.xHeightIn.toFixed(2)} in (tall {(settings.xHeightIn * 1.6).toFixed(2)} in)
+                {settings.xHeightIn.toFixed(2)} in (tall {(settings.xHeightIn * ASCENDER_MULT).toFixed(2)} in)
               </span>
             </div>
             <div className="grid grid-cols-4 gap-2">
@@ -416,6 +417,10 @@ export function SettingsDrawer({
                 Start dots work with outline letters. Check them first on the{' '}
                 <a href="/?startdots" className="underline" style={{ color: 'var(--accent)' }}>
                   start-dot chart
+                </a>
+                , or print 3 different sizes/styles side by side on the{' '}
+                <a href="/?compare" className="underline" style={{ color: 'var(--accent)' }}>
+                  line comparison page
                 </a>
                 .
               </p>

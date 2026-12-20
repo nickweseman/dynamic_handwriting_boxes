@@ -692,6 +692,18 @@ export function App() {
                   Start-Dot Chart
                 </a>
 
+                <a
+                  href="/?compare"
+                  className="flex min-h-12 items-center rounded-xl px-3.5 text-sm font-semibold"
+                  style={{
+                    backgroundColor: 'var(--surface-subtle)',
+                    color: 'var(--text)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  Compare Lines
+                </a>
+
                 <button
                   type="button"
                   onClick={() => setShowCalibrationPreview((v) => !v)}

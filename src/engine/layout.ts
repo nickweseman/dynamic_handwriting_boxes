@@ -16,10 +16,10 @@ import {
 } from './types.ts';
 import { getCharWidthMult } from './widths.ts';
 
-const ASCENDER_MULT = 1.6;
+export const ASCENDER_MULT = 2.0;
 const DESCENDER_MULT = 0.6;
 const PUNCT_LOW_TOP_MULT = 0.45;
-const PUNCT_HIGH_BOTTOM_MULT = 1.15;
+const PUNCT_HIGH_BOTTOM_MULT = 1.55;
 const MID_TOP_MULT = 0.725;
 const MID_BOTTOM_MULT = 0.275;
 
