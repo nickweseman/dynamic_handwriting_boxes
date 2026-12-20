@@ -30,6 +30,8 @@ const CHART_SETTINGS: SheetSettings = {
   startDotsOn: true,
   showStartMarker: false,
   showBaseline: true,
+  showMidLine: false,
+  showTopLine: false,
   wordGapMult: 1.2,
 };
 

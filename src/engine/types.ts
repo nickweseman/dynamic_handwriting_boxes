@@ -30,6 +30,10 @@ export interface SheetSettings {
   wordGapMult: number;
   lineGapMult: number;
   showBaseline: boolean;
+  /** Dashed x-height (middle) guide line (Nick, 2026-12-20). */
+  showMidLine: boolean;
+  /** Dashed top (cap/ascender) guide line (Nick, 2026-12-20). */
+  showTopLine: boolean;
   showStartMarker: boolean;
   showHeader: boolean;
   headerTitle: string;
@@ -171,6 +175,8 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   wordGapMult: 0.9,
   lineGapMult: 0.55,
   showBaseline: true,
+  showMidLine: false,
+  showTopLine: false,
   showStartMarker: false,
   showHeader: false,
   headerTitle: '',

@@ -17,7 +17,7 @@
  *   - Baseline:  y = 0     (centerline y = -12.5)
  *   - X-height:  y = -86   (centerline y = -73.5; lowercase o/c/e ~80×86, round and open)
  *   - Cap/Asc:   y = -110  (centerline y = -97.5; capitals ~80×110, M/W ~121×110)
- *   - Lower t:   y = -101  (centerline y = -88.5)
+ *   - t / f:     full cap/ascender height; crossbar centerline on the x-height line (-73.5)
  *   - Descender: y = +44   (centerline y = +31.5)
  */
 
@@ -111,9 +111,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-97.5, -12.5],
   },
   I: {
-    paths: ['M 0 -97.5 L 0 -12.5'],
-    dots: [[0, -97.5]],
-    centerBoundsX: [0, 0],
+    // Top and bottom bars (Nick, 2026-12-20): stem first, then top bar, then bottom bar.
+    paths: ['M 0 -97.5 L 0 -12.5', 'M -27 -97.5 L 27 -97.5', 'M -27 -12.5 L 27 -12.5'],
+    dots: [[0, -97.5], [-27, -97.5], [-27, -12.5]],
+    centerBoundsX: [-27, 27],
     centerBoundsY: [-97.5, -12.5],
   },
   J: {
@@ -238,7 +239,8 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   b: {
     paths: [
       'M -25.5 -97.5 L -25.5 -12.5',
-      'M -25.5 -58 C -15 -78 26.5 -78 26.5 -43 C 26.5 -8 -15 -8 -25.5 -28',
+      // Bowl lowered (Nick, 2026-12-20): longer stem above the loop.
+      'M -25.5 -52 C -15 -71 26.5 -71 26.5 -40 C 26.5 -8 -15 -8 -25.5 -27',
     ],
     dots: [[-25.5, -97.5]],
     centerBoundsX: [-25.5, 26.5],
@@ -252,10 +254,11 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   },
   d: {
     paths: [
-      'M 25.5 -58 C 15 -78 -26.5 -78 -26.5 -43 C -26.5 -8 15 -8 25.5 -28',
+      // Bowl lowered (Nick, 2026-12-20): longer stem above the loop.
+      'M 25.5 -52 C 15 -71 -26.5 -71 -26.5 -40 C -26.5 -8 15 -8 25.5 -27',
       'M 25.5 -97.5 L 25.5 -12.5',
     ],
-    dots: [[21.5, -60]],
+    dots: [[21.5, -57]],
     centerBoundsX: [-26.5, 25.5],
     centerBoundsY: [-97.5, -12.5],
   },
@@ -266,9 +269,11 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, -12.5],
   },
   f: {
-    paths: ['M 21 -93 C 10 -102 -6 -99 -6 -82 L -6 -12.5', 'M -23 -72 L 20 -72'],
-    dots: [[21, -93], [-23, -72]],
-    centerBoundsX: [-23, 21],
+    // Widened again (Nick, 2026-12-20: "t and f are still too narrow").
+    // Taller too: hook apex at full tall height, longer straight stem above the x-height bar.
+    paths: ['M 27 -92 C 20 -99 -4 -101 -4 -88 L -4 -12.5', 'M -29 -73.5 L 22 -73.5'],
+    dots: [[27, -92], [-29, -73.5]],
+    centerBoundsX: [-29, 27],
     centerBoundsY: [-97.5, -12.5],
   },
   g: {
@@ -365,10 +370,12 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, -12.5],
   },
   t: {
-    paths: ['M 0 -88.5 L 0 -12.5', 'M -18 -72 L 18 -72'],
-    dots: [[0, -88.5], [-18, -72]],
-    centerBoundsX: [-18, 18],
-    centerBoundsY: [-88.5, -12.5],
+    // Widened crossbar (Nick, 2026-12-20).
+    // Stem now full tall height like l (Nick: more length above the bar); bar on the x-height line.
+    paths: ['M 0 -97.5 L 0 -12.5', 'M -27 -73.5 L 27 -73.5'],
+    dots: [[0, -97.5], [-27, -73.5]],
+    centerBoundsX: [-27, 27],
+    centerBoundsY: [-97.5, -12.5],
   },
   u: {
     paths: ['M -25 -73.5 L -25 -34 C -25 -9 20 -9 25 -34', 'M 25 -73.5 L 25 -12.5'],
@@ -586,6 +593,107 @@ export function outlineGlyphGeometry(
     tittle,
     inkLeftIn,
     inkRightIn,
+    fontSizeIn,
+  };
+}
+
+/** Outer cap/ascender height of the vector trace glyphs, × H. */
+export const TRACE_CAP_HEIGHT_MULT = 1.1;
+/** Outer x-height of the vector trace glyphs, × H. */
+export const TRACE_X_HEIGHT_MULT = 0.86;
+/** Box-row heights (layout engine): tall boxes reach 1.6 × H, x-height boxes 1.0 × H. */
+const BOX_TALL_MULT = 1.6;
+const BOX_X_HEIGHT_MULT = 1.0;
+
+/**
+ * Top and middle guide-line heights above the baseline (inches) for one row (Nick, 2026-12-20).
+ * Trace rows follow the trace letters (cap line, x-height line); Copy / Boxes rows follow the box
+ * tops (tall box top, x-height box top), so each line is where the child's letters reach.
+ */
+export function guideLineHeightsIn(mode: 'trace' | 'copy' | 'boxes', xHeightIn: number) {
+  if (mode === 'trace') {
+    return { topIn: TRACE_CAP_HEIGHT_MULT * xHeightIn, midIn: TRACE_X_HEIGHT_MULT * xHeightIn };
+  }
+  return { topIn: BOX_TALL_MULT * xHeightIn, midIn: BOX_X_HEIGHT_MULT * xHeightIn };
+}
+
+/**
+ * Copy-row model letters (Nick, 2026-12-20: model words must line up with the boxes).
+ * Each letter is the same vector glyph as the trace letters, drawn as a solid stroke and centred
+ * over its own box, so the model word matches the boxes letter for letter.
+ */
+/** Model glyph size relative to the trace glyph (× modelFontScale). Cap ≈ 0.77 H at 100%. */
+export const MODEL_GLYPH_SCALE = 0.7;
+/** Solid model stroke width in glyph units (scales with the glyph). */
+export const MODEL_STROKE_UNITS = 13;
+/** Model letters may use at most this fraction of their box width. */
+const MODEL_MAX_BOX_FRACTION = 0.92;
+
+export interface ModelGlyphGeometry {
+  glyph?: VectorGlyph;
+  unitToIn: number;
+  scaleX: number;
+  originXIn: number;
+  baselineYIn: number;
+  strokeWidthIn: number;
+  tittle?: { xIn: number; yIn: number; rIn: number };
+  inkLeftIn: number;
+  inkRightIn: number;
+  /** Fallback Andika Bold size for punctuation / unlisted characters. */
+  fontSizeIn: number;
+}
+
+export function modelGlyphGeometry(
+  char: string,
+  boxXIn: number,
+  boxWidthIn: number,
+  baselineYIn: number,
+  xHeightIn: number,
+  modelFontScale: number,
+): ModelGlyphGeometry {
+  const s = MODEL_GLYPH_SCALE * modelFontScale;
+  const unitToIn = (xHeightIn * s) / GLYPH_UNITS_PER_H;
+  const centerX = boxXIn + boxWidthIn / 2;
+  const strokeWidthIn = MODEL_STROKE_UNITS * unitToIn;
+  // Andika's cap height is ~0.66 em, so this font size matches the vector cap height.
+  const fontSizeIn = (TRACE_CAP_HEIGHT_MULT * xHeightIn * s) / 0.66;
+  const glyph = VECTOR_GLYPHS[char];
+  if (!glyph) {
+    return {
+      unitToIn,
+      scaleX: 1,
+      originXIn: centerX,
+      baselineYIn,
+      strokeWidthIn,
+      inkLeftIn: boxXIn,
+      inkRightIn: boxXIn + boxWidthIn,
+      fontSizeIn,
+    };
+  }
+  const [cMinX, cMaxX] = glyph.centerBoundsX;
+  const spanIn = (cMaxX - cMinX + MODEL_STROKE_UNITS) * unitToIn;
+  const scaleX = Math.min(1, (MODEL_MAX_BOX_FRACTION * boxWidthIn) / spanIn);
+  const originXIn = centerX - ((cMinX + cMaxX) / 2) * unitToIn * scaleX;
+  // Glyph paths sit 12.5 units inside the outer tube; the solid stroke is thinner, so shift the
+  // model letter down so its ink still rests on the model baseline.
+  const dropIn = (TUBE_HALF_WIDTH_UNITS - MODEL_STROKE_UNITS / 2) * unitToIn;
+  const half = (MODEL_STROKE_UNITS / 2) * unitToIn * scaleX;
+  return {
+    glyph,
+    unitToIn,
+    scaleX,
+    originXIn,
+    baselineYIn: baselineYIn + dropIn,
+    strokeWidthIn,
+    tittle: glyph.tittle
+      ? {
+          xIn: originXIn + glyph.tittle[0] * unitToIn * scaleX,
+          yIn: baselineYIn + dropIn + glyph.tittle[1] * unitToIn,
+          rIn: strokeWidthIn * 0.75,
+        }
+      : undefined,
+    inkLeftIn: originXIn + cMinX * unitToIn * scaleX - half,
+    inkRightIn: originXIn + cMaxX * unitToIn * scaleX + half,
     fontSizeIn,
   };
 }

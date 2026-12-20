@@ -86,7 +86,7 @@ describe('SPEC.md acceptance examples', () => {
     const allWords = doc.pages.flatMap((p) => p.blocks.map((b) => b.rows[0].words)).flat();
     const IBox = allWords[0].boxes[0];
     expect(IBox.charClass).toBe('tall');
-    expect(IBox.widthIn).toBeCloseTo(0.48 * DEFAULT_SETTINGS.xHeightIn, 6);
+    expect(IBox.widthIn).toBeCloseTo(0.82 * DEFAULT_SETTINGS.xHeightIn, 6);
 
     const dont = allWords[1];
     const apostrophe = dont.boxes.find((b) => b.char === "'")!;
@@ -95,7 +95,7 @@ describe('SPEC.md acceptance examples', () => {
 
     const tBox = dont.boxes.find((b) => b.char === 't')!;
     expect(tBox.charClass).toBe('tall');
-    expect(tBox.widthIn).toBeCloseTo(0.48 * DEFAULT_SETTINGS.xHeightIn, 6);
+    expect(tBox.widthIn).toBeCloseTo(0.82 * DEFAULT_SETTINGS.xHeightIn, 6);
   });
 
   it('3. "My dog, Spot, has 3 balls!" — commas low attached, digit tall, ! tall narrow', () => {

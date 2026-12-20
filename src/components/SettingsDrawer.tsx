@@ -426,11 +426,29 @@ export function SettingsDrawer({
           <section className="flex flex-col gap-2.5">
             <span className="font-semibold">Sheet guides &amp; header</span>
             <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Dashed baseline rule</span>
+              <span>Dashed baseline (bottom line)</span>
               <input
                 type="checkbox"
                 checked={settings.showBaseline}
                 onChange={(e) => update({ showBaseline: e.target.checked })}
+                className="h-5 w-5"
+              />
+            </label>
+            <label className="flex min-h-10 items-center justify-between gap-3">
+              <span>Dashed middle line (x-height)</span>
+              <input
+                type="checkbox"
+                checked={settings.showMidLine}
+                onChange={(e) => update({ showMidLine: e.target.checked })}
+                className="h-5 w-5"
+              />
+            </label>
+            <label className="flex min-h-10 items-center justify-between gap-3">
+              <span>Dashed top line (tall letters)</span>
+              <input
+                type="checkbox"
+                checked={settings.showTopLine}
+                onChange={(e) => update({ showTopLine: e.target.checked })}
                 className="h-5 w-5"
               />
             </label>

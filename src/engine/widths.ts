@@ -10,7 +10,8 @@ export const WIDTH_MULT_NARROW = 0.48;
 const WIDE_CHARS = new Set(['m', 'w', 'M', 'W']);
 
 const NARROW_CHARS = new Set([
-  'i', 'j', 'l', 't', 'f', 'I',
+  // t, f, I moved to default width (Nick, 2026-12-20: wider t/f, barred I).
+  'i', 'j', 'l',
   '.', ',', ';', ':', '!', '?', "'", '\u2019', '\u2018', '`', '\u00B4',
 ]);
 

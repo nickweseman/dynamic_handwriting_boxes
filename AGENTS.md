@@ -13,7 +13,7 @@ and nothing else, ever.** All project state, status, decisions, and change histo
 updated in the same commit as the work they describe. If it changed and it is not recorded here, it
 did not happen.
 
-## Status (as of 2026-12-19)
+## Status (as of 2026-12-20)
 
 - **Phase 1: CLOSED / PASS (Nick, 2026-12-19).** Physical print verified on Canon MF3010 in Edge
   at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start dots
@@ -38,6 +38,33 @@ did not happen.
   the main page utility row next to Calibration Page and from Settings; `npm test` 61/61,
   typecheck + build pass). Left-of-line start marker dots removed from sheets (`showStartMarker`
   default/sanitized off, removed from `SheetSvg` and `SettingsDrawer`, Nick 2026-12-19).
+
+### Letterform, guide-line, and model-word round (Nick request, 2026-12-20; not yet reviewed)
+
+- **Capital I** now has top and bottom bars (`VECTOR_GLYPHS.I`, bars ±27 units, 3 start dots:
+  stem, top bar, bottom bar). Serifless `1` unchanged.
+- **t and f wider and taller:** t crossbar ±27 (was ±18), t stem now full tall height (-97.5, was
+  -88.5); f bar -29..22, f hook apex at full tall height with a longer straight stem; both
+  crossbars on the x-height centerline (-73.5). Boxes for `t f I` moved from narrow 0.48 to
+  default 0.82 (`src/engine/widths.ts`): at 0.62 the wider t/f bars ran into their neighbours.
+- **b and d:** bowls lowered (bowl top ~0.77 H instead of ~0.84 H) for a longer stem above the
+  loop; d start dot moved with it.
+- **Top/middle dashed guide lines:** `showMidLine`, `showTopLine` in `SheetSettings` (default
+  off, sanitized), checkboxes under "Sheet guides & header". `GuideLines` (exported from
+  `SheetSvg.tsx`, also used by `CalibrationSvg`) + `guideLineHeightsIn()` in `traceGlyphs.ts`:
+  Copy/Boxes rows at 1.6 H / 1.0 H (box tops), Trace rows at 1.1 H / 0.86 H (trace letter
+  cap/x-height).
+- **Model words line up with boxes:** new `src/components/ModelLetters.tsx` +
+  `modelGlyphGeometry()`: each Copy-row model letter is the trace vector glyph drawn solid
+  (13-unit stroke, 0.7 × trace size × model size setting), centred on its own box, squeezed only
+  to fit 92% of the box; Andika Bold fallback for punctuation. Replaces the Andika word text
+  (`MODEL_FONT_SIZE_MULT` removed). Boxes-only Peek text unchanged.
+- **Verified:** `npm test` 66/66 (new `tests/modelGuides.test.ts` 3; new I and t/f tests),
+  typecheck, build; built-in browser preview of a Trace → Copy sheet with both new lines on
+  (model letters centred over boxes, t/f no longer collide). **Not printed; not yet reviewed by
+  Nick.**
+- **Open design question for Nick:** trace tall letters reach 1.1 H while Copy-row tall boxes are
+  1.6 H, so on Trace rows the top and middle lines sit close together and tall letters look short.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -405,7 +432,7 @@ needs a new paper measurement by Nick).
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`,
-    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: custom rounded-tube vector glyphs (`a–z`, `A–Z`, `0–9`) + start-dot positions.
+    `TraceGlyph.tsx` outline/dotted trace letter, `ModelLetters.tsx` per-box model letters, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: custom rounded-tube vector glyphs (`a–z`, `A–Z`, `0–9`) + start-dot positions.
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
     Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
     `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`
@@ -417,7 +444,7 @@ needs a new paper measurement by Nick).
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    traceGlyphs — 61 tests).
+    traceGlyphs, modelGuides — 66 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

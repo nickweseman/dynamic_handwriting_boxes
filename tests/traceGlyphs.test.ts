@@ -83,9 +83,9 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
   it('has exact stroke-start dot counts per Nick\'s drawings', () => {
     const counts: Record<string, number> = {
       // Multi-dot capitals
-      A: 2, E: 3, F: 2, H: 3, K: 2, Q: 2, T: 2, X: 2, Y: 2,
-      // Single-dot capitals (including G, I, R per Nick's drawing)
-      B: 1, C: 1, D: 1, G: 1, I: 1, J: 1, L: 1, M: 1, N: 1, O: 1, P: 1, R: 1, S: 1, U: 1, V: 1, W: 1, Z: 1,
+      A: 2, E: 3, F: 2, H: 3, I: 3, K: 2, Q: 2, T: 2, X: 2, Y: 2,
+      // Single-dot capitals (including G, R per Nick's drawing; I has bars since 2026-12-20)
+      B: 1, C: 1, D: 1, G: 1, J: 1, L: 1, M: 1, N: 1, O: 1, P: 1, R: 1, S: 1, U: 1, V: 1, W: 1, Z: 1,
       // Multi-dot lowercase (including 2-dot y per Nick's drawing)
       f: 2, i: 2, j: 2, k: 2, t: 2, x: 2, y: 2,
       // Single-dot lowercase
@@ -95,6 +95,21 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
     };
     for (const [ch, n] of Object.entries(counts)) {
       expect(START_DOTS[ch].length, ch).toBe(n);
+    }
+  });
+
+  it('I has top and bottom bars (Nick, 2026-12-20)', () => {
+    const I = VECTOR_GLYPHS.I;
+    expect(I.paths.length).toBe(3);
+    expect(I.centerBoundsX[1] - I.centerBoundsX[0]).toBeGreaterThanOrEqual(40);
+  });
+
+  it('t and f are wide, reach full tall height, and cross on the x-height line (Nick, 2026-12-20)', () => {
+    for (const ch of ['t', 'f']) {
+      const g = VECTOR_GLYPHS[ch];
+      expect(g.centerBoundsX[1] - g.centerBoundsX[0], ch).toBeGreaterThanOrEqual(50);
+      expect(g.centerBoundsY[0], ch).toBe(-97.5);
+      expect(g.dots[1][1], ch).toBe(-73.5);
     }
   });
 

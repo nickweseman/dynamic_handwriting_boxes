@@ -1,5 +1,6 @@
 import { layoutDocument, type SheetSettings } from '../engine/index.ts';
-import { MODEL_FONT_SIZE_MULT, SVG_UNITS_PER_INCH } from './SheetSvg.tsx';
+import { GuideLines, SVG_UNITS_PER_INCH } from './SheetSvg.tsx';
+import { ModelLetters } from './ModelLetters.tsx';
 import { TraceGlyph } from './TraceGlyph.tsx';
 import type { CropRectIn } from '../lib/printArea.ts';
 
@@ -230,31 +231,22 @@ export function CalibrationSvg({ settings, className, cropIn }: CalibrationSvgPr
               row.modelBaselineYIn !== null ? row.modelBaselineYIn + sampleOffsetY : null;
             return (
               <g key={rIdx}>
-                <line
-                  x1={u(0.75)}
-                  y1={u(baselineY)}
-                  x2={u(7.75)}
-                  y2={u(baselineY)}
-                  stroke="#888888"
-                  strokeWidth={u(0.012)}
-                  strokeDasharray={`${u(0.06)} ${u(0.06)}`}
+                <GuideLines
+                  settings={{ ...settings, showBaseline: true }}
+                  mode={row.mode}
+                  baselineYIn={baselineY}
+                  x1In={0.75}
+                  x2In={7.75}
                 />
                 {row.words.map((word, wIdx) => (
                   <g key={wIdx}>
                     {row.mode === 'copy' && modelBaselineY !== null && (
-                      <text
-                        x={u(word.xIn + word.widthIn / 2)}
-                        y={u(modelBaselineY)}
-                        textAnchor="middle"
-                        fontFamily="'Andika', sans-serif"
-                        fontWeight={700}
-                        fontSize={u(H * MODEL_FONT_SIZE_MULT * settings.modelFontScale)}
-                        fill="#000000"
-                        stroke="none"
-                        textRendering="geometricPrecision"
-                      >
-                        {word.text}
-                      </text>
+                      <ModelLetters
+                        boxes={word.boxes}
+                        baselineYIn={modelBaselineY}
+                        xHeightIn={H}
+                        modelFontScale={settings.modelFontScale}
+                      />
                     )}
                     {word.boxes.map((box, bIdx) => (
                       <g key={bIdx}>

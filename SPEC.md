@@ -123,8 +123,8 @@ Notes that must hold:
 **Geometry.** All dimensions derive from one parameter, the x-height `H` in inches:
 
 - Ascender height = 1.6 × H. Descender depth = 0.6 × H. Total line body = 2.2 × H.
-- Box widths are multiples of H by character: `m w M W` = 1.25; default = 0.82; `r` = 0.62;
-  narrow (`i j l t f I . , ; : ! ? '`) = 0.48. The full width table lives in one module with tests;
+- Box widths are multiples of H by character: `m w M W` = 1.25; default = 0.82 (includes `t f I` since Dec 20, 2026);
+  `r` = 0.62; narrow (`i j l . , ; : ! ? '`) = 0.48. The full width table lives in one module with tests;
   tuning it is a settings-level change, not scattered constants.
 - Adjacent boxes in a word share an edge (no gap), as on the reference cards. Border weight is
   specified in points (default 2.25 pt) so it is identical at every box size.
@@ -161,8 +161,8 @@ sheets). The UI always shows the physical size ("x-height 0.40 in"), never just 
 **Rendering.** Each page renders as one SVG with inch units (`width="8.5in"` etc.), used identically
 for screen preview (scaled by CSS) and print (`@page` size set to match, one SVG per printed
 page, all app chrome hidden). This is the mechanism that guarantees preview = print; do not
-replace it with HTML/CSS box layout. Trace glyphs are text in the trace font positioned per box;
-Copy model words are text in the model font, baseline-aligned to their boxes.
+replace it with HTML/CSS box layout. Trace glyphs are positioned per box;
+Copy model letters are positioned per box too (one letter centred over each box, Dec 20, 2026).
 
 ## Modes
 
@@ -453,6 +453,16 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   the final `/?startdots` chart on Dec 19, 2026 (`f91716a`), added a **Start-Dot Chart** link to
   the main page utility row (`42e5592`), and removed the left-of-line start marker dots from sheets
   (`showStartMarker` forced off, removed from `SheetSvg` and `SettingsDrawer`, `72bcc99`).
+- **Letterform, guide-line and model-word changes (Nick, Dec 20, 2026):** capital `I` has top and
+  bottom bars (3 start dots: stem, top bar, bottom bar); `t` and `f` are wider and taller (t stem
+  and f hook reach full tall-letter height, crossbars on the x-height line), and their boxes, with
+  `I`'s, moved from narrow (0.48) to default width (0.82); `b`/`d` bowls sit lower so the stem
+  above the loop is longer. Optional dashed **middle** (x-height) and **top** guide lines join the
+  baseline (settings `showMidLine`/`showTopLine`, default off); on Copy/Boxes rows they sit at the
+  x-height and tall box tops, on Trace rows at the trace letters' x-height and cap height. Copy
+  model words are no longer Andika text centred on the word: each letter is the same vector
+  letterform as the trace letters, drawn solid and centred over its own box (Andika Bold only for
+  punctuation), so the model lines up with the boxes letter by letter.
 
 ## Open questions
 

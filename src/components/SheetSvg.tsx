@@ -7,6 +7,8 @@ import type {
   WordLayout,
 } from '../engine/index.ts';
 import { TraceGlyph } from './TraceGlyph.tsx';
+import { ModelLetters } from './ModelLetters.tsx';
+import { guideLineHeightsIn } from '../lib/traceGlyphs.ts';
 import type { CropRectIn } from '../lib/printArea.ts';
 
 export interface SheetSvgProps {
@@ -27,8 +29,6 @@ export interface SheetSvgProps {
  */
 export const SVG_UNITS_PER_INCH = 96;
 
-/** Copy-mode model word font size × x-height H. Trace letter sizing lives in TraceGlyph.tsx. */
-export const MODEL_FONT_SIZE_MULT = 1.05;
 
 function u(inches: number): number {
   return inches * SVG_UNITS_PER_INCH;
@@ -90,25 +90,17 @@ function renderWord(
   wordKey: string,
 ) {
   const H = settings.xHeightIn;
-  const modelFontSize = H * MODEL_FONT_SIZE_MULT * settings.modelFontScale;
   const wordCenterX = word.xIn + word.widthIn / 2;
 
   return (
     <g key={wordKey}>
       {row.mode === 'copy' && row.modelBaselineYIn !== null && (
-        <text
-          x={u(wordCenterX)}
-          y={u(row.modelBaselineYIn)}
-          textAnchor="middle"
-          fontFamily="'Andika', sans-serif"
-          fontWeight={700}
-          fontSize={u(modelFontSize)}
-          fill="#000000"
-          stroke="none"
-          textRendering="geometricPrecision"
-        >
-          {word.text}
-        </text>
+        <ModelLetters
+          boxes={word.boxes}
+          baselineYIn={row.modelBaselineYIn}
+          xHeightIn={H}
+          modelFontScale={settings.modelFontScale}
+        />
       )}
 
       {row.mode === 'boxes' && peekActive && (
@@ -161,6 +153,43 @@ function renderWord(
           strokeLinecap="round"
         />
       )}
+    </g>
+  );
+}
+
+/** Dashed guide lines for one row: baseline, plus optional middle and top lines (Nick, 2026-12-20). */
+export function GuideLines({
+  settings,
+  mode,
+  baselineYIn,
+  x1In,
+  x2In,
+}: {
+  settings: SheetSettings;
+  mode: SheetRow['mode'];
+  baselineYIn: number;
+  x1In: number;
+  x2In: number;
+}) {
+  const { topIn, midIn } = guideLineHeightsIn(mode, settings.xHeightIn);
+  const ys: number[] = [];
+  if (settings.showBaseline) ys.push(baselineYIn);
+  if (settings.showMidLine) ys.push(baselineYIn - midIn);
+  if (settings.showTopLine) ys.push(baselineYIn - topIn);
+  return (
+    <g>
+      {ys.map((y) => (
+        <line
+          key={y}
+          x1={u(x1In)}
+          y1={u(y)}
+          x2={u(x2In)}
+          y2={u(y)}
+          stroke="#888888"
+          strokeWidth={u(0.012)}
+          strokeDasharray={`${u(0.06)} ${u(0.06)}`}
+        />
+      ))}
     </g>
   );
 }
@@ -243,17 +272,13 @@ export function SheetSvg({ page, settings, peekActive = false, className, cropIn
         <g key={`blk-${blockIdx}`}>
           {block.rows.map((row, rowIdx) => (
             <g key={`blk-${blockIdx}-row-${rowIdx}`}>
-              {settings.showBaseline && (
-                <line
-                  x1={u(page.marginIn)}
-                  y1={u(row.baselineYIn)}
-                  x2={u(page.widthIn - page.marginIn)}
-                  y2={u(row.baselineYIn)}
-                  stroke="#888888"
-                  strokeWidth={u(0.012)}
-                  strokeDasharray={`${u(0.06)} ${u(0.06)}`}
-                />
-              )}
+              <GuideLines
+                settings={settings}
+                mode={row.mode}
+                baselineYIn={row.baselineYIn}
+                x1In={page.marginIn}
+                x2In={page.widthIn - page.marginIn}
+              />
 
               {row.words.map((word, wIdx) =>
                 renderWord(

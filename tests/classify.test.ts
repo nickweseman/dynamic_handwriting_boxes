@@ -101,10 +101,10 @@ describe('getCharWidthMult', () => {
       expect(getCharWidthMult(ch)).toBe(WIDTH_MULT_WIDE);
     }
     expect(getCharWidthMult('r')).toBe(WIDTH_MULT_R);
-    for (const ch of "ijltfI.,;:!?'") {
+    for (const ch of "ijl.,;:!?'") {
       expect(getCharWidthMult(ch), `Expected ${ch} to be narrow`).toBe(WIDTH_MULT_NARROW);
     }
-    for (const ch of 'abcdeghknopqsuvxyzAB') {
+    for (const ch of 'abcdeghknopqsuvxyzABtfI') {
       expect(getCharWidthMult(ch), `Expected ${ch} to be default width`).toBe(WIDTH_MULT_DEFAULT);
     }
   });
