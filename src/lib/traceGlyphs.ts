@@ -16,7 +16,8 @@
  *   - Thin crisp outline (0.9 pt floor) so ~75% of the tube is open white tracing channel
  *   - Baseline:  y = 0     (centerline y = -12.5)
  *   - X-height:  y = -86   (centerline y = -73.5; lowercase o/c/e ~80×86, round and open)
- *   - Cap/Asc:   y = -110  (centerline y = -97.5; capitals ~80×110, M/W ~121×110)
+ *   - Cap/Asc:   y = -160  (centerline y = -147.5; = tall box height 1.6 H, Nick 2026-12-20).
+ *                Capitals/digits are authored at -110 (centerline -97.5) and stretched in code.
  *   - t / f:     full cap/ascender height; crossbar centerline on the x-height line (-73.5)
  *   - Descender: y = +44   (centerline y = +31.5)
  */
@@ -51,7 +52,7 @@ export const START_DOT_CHANNEL_RATIO = 0.43;
 export const OUTLINE_TRACE_FONT_MULT = 1.45;
 export const OUTLINE_STROKE_MULT = 0.028;
 
-export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
+const RAW_GLYPHS: Record<string, VectorGlyph> = {
   // ── Uppercase A–Z (outer height 110, default outer width ~78–80) ──────────
   A: {
     paths: ['M 0 -97.5 L -33 -12.5', 'M 0 -97.5 L 33 -12.5', 'M -21 -39 L 21 -39'],
@@ -238,13 +239,13 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   },
   b: {
     paths: [
-      'M -25.5 -97.5 L -25.5 -12.5',
+      'M -25.5 -147.5 L -25.5 -12.5',
       // Bowl lowered (Nick, 2026-12-20): longer stem above the loop.
       'M -25.5 -52 C -15 -71 26.5 -71 26.5 -40 C 26.5 -8 -15 -8 -25.5 -27',
     ],
-    dots: [[-25.5, -97.5]],
+    dots: [[-25.5, -147.5]],
     centerBoundsX: [-25.5, 26.5],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   c: {
     paths: ['M 25.5 -60 C 14 -79 -26.5 -78 -26.5 -43 C -26.5 -8 14 -7 25.5 -26'],
@@ -256,11 +257,11 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     paths: [
       // Bowl lowered (Nick, 2026-12-20): longer stem above the loop.
       'M 25.5 -52 C 15 -71 -26.5 -71 -26.5 -40 C -26.5 -8 15 -8 25.5 -27',
-      'M 25.5 -97.5 L 25.5 -12.5',
+      'M 25.5 -147.5 L 25.5 -12.5',
     ],
     dots: [[21.5, -57]],
     centerBoundsX: [-26.5, 25.5],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   e: {
     paths: ['M -25.5 -44 L 26.5 -44 C 26.5 -78 -27 -79 -27 -43 C -27 -8 15 -7 24.5 -23'],
@@ -271,10 +272,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   f: {
     // Widened again (Nick, 2026-12-20: "t and f are still too narrow").
     // Taller too: hook apex at full tall height, longer straight stem above the x-height bar.
-    paths: ['M 27 -92 C 20 -99 -4 -101 -4 -88 L -4 -12.5', 'M -29 -73.5 L 22 -73.5'],
-    dots: [[27, -92], [-29, -73.5]],
+    paths: ['M 27 -142 C 20 -149 -4 -151 -4 -138 L -4 -12.5', 'M -29 -73.5 L 22 -73.5'],
+    dots: [[27, -142], [-29, -73.5]],
     centerBoundsX: [-29, 27],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   g: {
     paths: [
@@ -286,10 +287,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, 31.5],
   },
   h: {
-    paths: ['M -25 -97.5 L -25 -12.5', 'M -25 -53 C -20 -77 25 -79 25 -53 L 25 -12.5'],
-    dots: [[-25, -97.5]],
+    paths: ['M -25 -147.5 L -25 -12.5', 'M -25 -53 C -20 -77 25 -79 25 -53 L 25 -12.5'],
+    dots: [[-25, -147.5]],
     centerBoundsX: [-25, 25],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   i: {
     paths: ['M 0 -73.5 L 0 -12.5'],
@@ -306,16 +307,16 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-101, 31.5],
   },
   k: {
-    paths: ['M -24 -97.5 L -24 -12.5', 'M 24 -73.5 L -16 -43 L 25 -12.5'],
-    dots: [[-24, -97.5], [24, -73.5]],
+    paths: ['M -24 -147.5 L -24 -12.5', 'M 24 -73.5 L -16 -43 L 25 -12.5'],
+    dots: [[-24, -147.5], [24, -73.5]],
     centerBoundsX: [-24, 25],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   l: {
-    paths: ['M 0 -97.5 L 0 -12.5'],
-    dots: [[0, -97.5]],
+    paths: ['M 0 -147.5 L 0 -12.5'],
+    dots: [[0, -147.5]],
     centerBoundsX: [0, 0],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   m: {
     paths: [
@@ -372,10 +373,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   t: {
     // Widened crossbar (Nick, 2026-12-20).
     // Stem now full tall height like l (Nick: more length above the bar); bar on the x-height line.
-    paths: ['M 0 -97.5 L 0 -12.5', 'M -27 -73.5 L 27 -73.5'],
-    dots: [[0, -97.5], [-27, -73.5]],
+    paths: ['M 0 -147.5 L 0 -12.5', 'M -27 -73.5 L 27 -73.5'],
+    dots: [[0, -147.5], [-27, -73.5]],
     centerBoundsX: [-27, 27],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-147.5, -12.5],
   },
   u: {
     paths: ['M -25 -73.5 L -25 -34 C -25 -9 20 -9 25 -34', 'M 25 -73.5 L 25 -12.5'],
@@ -484,6 +485,58 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-97.5, -12.5],
   },
 };
+
+/**
+ * Tall trace letters reach the full tall-box height, 1.6 × H (Nick, 2026-12-20). Capitals and
+ * digits are drawn above at 1.10 × H and stretched vertically here (baseline fixed); lowercase
+ * ascenders (b d f h k l t) are written directly at the full height above.
+ */
+export const TALL_CENTER_TOP = -147.5;
+const OLD_CAP_CENTER_TOP = -97.5;
+const BASE_CENTER = -12.5;
+const TALL_STRETCH = (TALL_CENTER_TOP - BASE_CENTER) / (OLD_CAP_CENTER_TOP - BASE_CENTER);
+const stretchY = (y: number) => BASE_CENTER + (y - BASE_CENTER) * TALL_STRETCH;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+/** Stretch an M/L/C/A/Z path vertically (arcs: ry scaled, axis rotation is always 0 here). */
+function stretchPath(d: string): string {
+  const tokens = d.trim().split(/\s+/);
+  const out: string[] = [];
+  let i = 0;
+  while (i < tokens.length) {
+    const cmd = tokens[i++];
+    out.push(cmd);
+    const pairs = (n: number) => {
+      for (let k = 0; k < n; k++) {
+        out.push(tokens[i++], String(r2(stretchY(Number(tokens[i++])))));
+      }
+    };
+    if (cmd === 'M' || cmd === 'L') pairs(1);
+    else if (cmd === 'C') pairs(3);
+    else if (cmd === 'A') {
+      const [rx, ry, rot, laf, sf] = tokens.slice(i, i + 5);
+      i += 5;
+      out.push(rx, String(r2(Number(ry) * TALL_STRETCH)), rot, laf, sf);
+      pairs(1);
+    } else if (cmd !== 'Z') throw new Error('stretchPath: unsupported command ' + cmd);
+  }
+  return out.join(' ');
+}
+
+function stretchGlyph(g: VectorGlyph): VectorGlyph {
+  const pt = ([x, y]: readonly [number, number]) => [x, r2(stretchY(y))] as const;
+  return {
+    paths: g.paths.map(stretchPath),
+    dots: g.dots.map(pt),
+    tittle: g.tittle ? pt(g.tittle) : undefined,
+    centerBoundsX: g.centerBoundsX,
+    centerBoundsY: [r2(stretchY(g.centerBoundsY[0])), r2(stretchY(g.centerBoundsY[1]))],
+  };
+}
+
+export const VECTOR_GLYPHS: Record<string, VectorGlyph> = Object.fromEntries(
+  Object.entries(RAW_GLYPHS).map(([ch, g]) => [ch, /[A-Z0-9]/.test(ch) ? stretchGlyph(g) : g]),
+);
 
 /** Convenience map of stroke-start dots per character (in normalized glyph units). */
 export const START_DOTS: Record<string, ReadonlyArray<readonly [number, number]>> = Object.fromEntries(
@@ -598,7 +651,7 @@ export function outlineGlyphGeometry(
 }
 
 /** Outer cap/ascender height of the vector trace glyphs, × H. */
-export const TRACE_CAP_HEIGHT_MULT = 1.1;
+export const TRACE_CAP_HEIGHT_MULT = 1.6;
 /** Outer x-height of the vector trace glyphs, × H. */
 export const TRACE_X_HEIGHT_MULT = 0.86;
 /** Box-row heights (layout engine): tall boxes reach 1.6 × H, x-height boxes 1.0 × H. */
@@ -622,8 +675,8 @@ export function guideLineHeightsIn(mode: 'trace' | 'copy' | 'boxes', xHeightIn: 
  * Each letter is the same vector glyph as the trace letters, drawn as a solid stroke and centred
  * over its own box, so the model word matches the boxes letter for letter.
  */
-/** Model glyph size relative to the trace glyph (× modelFontScale). Cap ≈ 0.77 H at 100%. */
-export const MODEL_GLYPH_SCALE = 0.7;
+/** Model glyph size relative to the trace glyph (× modelFontScale). Tall letters ≈ 0.85 H at 100% (fits the model zone). */
+export const MODEL_GLYPH_SCALE = 0.55;
 /** Solid model stroke width in glyph units (scales with the glyph). */
 export const MODEL_STROKE_UNITS = 13;
 /** Model letters may use at most this fraction of their box width. */
