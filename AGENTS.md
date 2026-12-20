@@ -209,7 +209,7 @@ did not happen.
     and sturdy capitals) and the inner white channel so a pencil fits comfortably inside. Exact
     letterforms and dot counts match Nick's 3 drawings + follow-up tweaks: serifless `I`/`1`,
     no-top-bar `J`, open-top 2-dot `4`, straight-stem `q` (no bottom kick), widened `f`/`j`/`r`/`t`/`A`/`G`/`J`
-    (with small `0.08 × H` optical overhang on Trace rows since no boxes are drawn), 2-dot straight
+    (with small `0.12 × H` optical overhang on Trace rows since no boxes are drawn), 2-dot straight
     `y`, 2-dot `Y` (top-left + fork), single-dot `G`/`R`, 2 o'clock dots on `o`/`O`/`Q`/`0`/`8`/`9`/`a`/`d`/`g`/`q`,
     and solid tittle + stem dots on `i`/`j`. Punctuation/unlisted symbols keep the hollow Andika
     `tests/traceGlyphs.test.ts` updated (61/61 tests pass). Visually verified in headless Edge

@@ -43,7 +43,7 @@ export const TUBE_HALF_WIDTH_UNITS = TUBE_OUTER_WIDTH_UNITS / 2;
 /** Outline border thickness as a multiple of H (with a 0.9 pt print floor in TraceGlyph). */
 export const TUBE_OUTLINE_MULT = 0.024;
 /** Small optical overhang allowed past a Trace-row column (no boxes are drawn on Trace rows). */
-export const TRACE_OVERHANG_MULT = 0.08;
+export const TRACE_OVERHANG_MULT = 0.12;
 /** Start-dot radius as a fraction of the inner white channel width (0.43 → 86% of channel). */
 export const START_DOT_CHANNEL_RATIO = 0.43;
 
@@ -266,9 +266,9 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, -12.5],
   },
   f: {
-    paths: ['M 17 -94.5 C 7 -101 -3 -98 -3 -84 L -3 -12.5', 'M -18 -72 L 15 -72'],
-    dots: [[17, -94.5], [-18, -72]],
-    centerBoundsX: [-18, 17],
+    paths: ['M 21 -93 C 10 -102 -6 -99 -6 -82 L -6 -12.5', 'M -23 -72 L 20 -72'],
+    dots: [[21, -93], [-23, -72]],
+    centerBoundsX: [-23, 21],
     centerBoundsY: [-97.5, -12.5],
   },
   g: {
@@ -294,10 +294,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-101, -12.5],
   },
   j: {
-    paths: ['M 9 -73.5 L 9 11 C 9 35 -18 35 -18 21'],
-    dots: [[9, -73.5], [9, -101]],
-    tittle: [9, -101],
-    centerBoundsX: [-18, 9],
+    paths: ['M 13 -73.5 L 13 10 C 13 36 -25 36 -25 19'],
+    dots: [[13, -73.5], [13, -101]],
+    tittle: [13, -101],
+    centerBoundsX: [-25, 13],
     centerBoundsY: [-101, 31.5],
   },
   k: {
