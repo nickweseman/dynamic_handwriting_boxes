@@ -30,15 +30,12 @@ did not happen.
   Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
   from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
   "Phase 3 — iPad test round 1" below.
-- **IN REVIEW — start-dot letters redesigned from Nick's drawings (2026-12-19).** Replaced the
-  Andika Bold outline stopgap with custom rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in
+- **Start-dot trace letters: APPROVED (Nick, 2026-12-19, commit `f91716a`).** Replaced the Andika
+  Bold outline stopgap with custom rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in
   `src/lib/traceGlyphs.ts` and `src/components/TraceGlyph.tsx`, modeled directly on Nick's 3
-  reference drawings (two-pass rounded centerline strokes: black outer tube + white inner channel +
-  solid black start dots, with Andika Bold outline fallback only for punctuation/unlisted symbols).
-  Visually verified via headless Edge screenshots of `/?startdots` and `/` (`npm test` 61/61,
-  typecheck + build pass). Awaiting Nick's review on screen and on paper (note: lowercase `a` was
-  not in his lowercase drawing, so it was matched to his single-story `d`/`g`/`q` with a 2 o'clock
-  bowl dot for him to confirm).
+  reference drawings + side-by-side width/channel/letterform refinements. Live across the whole
+  app (default Trace mode on `SheetSvg`, `CalibrationSvg`, and `/?startdots`; `npm test` 61/61,
+  typecheck + build pass).
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -212,8 +209,8 @@ did not happen.
     (with small `0.12 × H` optical overhang on Trace rows since no boxes are drawn), 2-dot straight
     `y`, 2-dot `Y` (top-left + fork), single-dot `G`/`R`, 2 o'clock dots on `o`/`O`/`Q`/`0`/`8`/`9`/`a`/`d`/`g`/`q`,
     and solid tittle + stem dots on `i`/`j`. Punctuation/unlisted symbols keep the hollow Andika
-    `tests/traceGlyphs.test.ts` updated (61/61 tests pass). Visually verified in headless Edge
-    screenshots of `/?startdots` and `/`; pending Nick's review and paper print.
+    Bold fallback. `tests/traceGlyphs.test.ts` updated (61/61 tests pass). Visually verified in
+    headless Edge screenshots of `/?startdots` and `/`; **APPROVED by Nick (2026-12-19, `f91716a`).**
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
@@ -351,33 +348,14 @@ did not happen.
 Phases 0–3 are approved (Phase 3 "for now", 2026-12-19). Phase 4/5 items stay unbuilt unless Nick
 asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
 
-**1. Start-dot letters — Nick is NOT happy with them; redesign together when he returns.**
-- What exists now (all live, default on): Trace rows show **no boxes**, only hollow **Andika Bold
-  outline** letters (white fill, black outline 0.06 × H drawn outside the glyph via
-  `paint-order: stroke` at 2× width) with **solid black start dots** (r 0.1 × H), one per stroke
-  start, from the hand-made table `START_DOTS` in `src/lib/traceGlyphs.ts` (Andika Bold 1/1000 em
-  coordinates, y up from baseline; stroke-order rules and the d / single-stroke decisions are in
-  that file's header comment). Straight-stem t and straight-tail y come from Andika's own `cv56` /
-  `cv67` alternates, turned on for all sheet SVG text in `src/index.css`.
-- Renderer: `src/components/TraceGlyph.tsx` (shared by `SheetSvg.tsx` and `CalibrationSvg.tsx`).
-  Geometry: `outlineGlyphGeometry()` (centres the ink in the box, horizontal squeeze ≤ 1 only).
-  Settings: `traceStyle` (`'outline'` | `'dotted'` = the Phase 1 Dot Trail letters) and
-  `startDotsOn` (default true), both in the Settings drawer. Review page: hidden **`/?startdots`**
-  chart (`src/components/StartDotChart.tsx`), printable.
-- History of Nick's feedback, in order: wanted the createprintables "Starting Dot Outline" look →
-  chose building our own over loading his personal-use font → outline "needs to be much bolder" and
-  dots not visible → "ditch the boxes for the trace" → specimen review (dots per stroke, T bar first,
-  o at 2 o'clock, d documented) → straight t/y → still not happy. Ask him what specifically is wrong
-  (letter shapes vs the specimen, outline weight, dot size/position, spacing) before changing code;
-  compare side by side against the KindergartenWorks Starting Dots specimen he referenced.
-- Hard constraint: the real Starting Dots / KG teacher fonts are **personal-use only** and must
-  never be committed or served from the public site. Nick previously declined the alternative of a
-  parent setting that loads his own downloaded font file locally in the browser (never uploaded);
-  it is still a legitimate option to re-offer if he wants the exact specimen look.
-- Measuring gotcha: canvas `measureText`/`fillText` ignore OpenType features, so glyphs that use
-  `cv56`/`cv67` (t, y) must be measured by rasterizing an SVG image with the font embedded as a
-  data URL (that is how t/y ink boxes and dots were measured). Any new start points should be
-  snapped to the stroke centre the same way and covered by `tests/traceGlyphs.test.ts`.
+**1. Start-dot letters — APPROVED (Nick, 2026-12-19, `f91716a`).**
+- Live as the default Trace style across `SheetSvg`, `CalibrationSvg`, and `/?startdots`: custom
+  rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in `src/lib/traceGlyphs.ts` + two-pass
+  rounded renderer in `src/components/TraceGlyph.tsx` (`0.25 × H` outer tube, `0.9 pt` floor
+  outline, `0.43 × innerW` solid start dots, hollow tittle fallback for `i`/`j` when dots are off,
+  hollow Andika Bold fallback for punctuation/unlisted symbols). Trace rows draw no boxes.
+- Hard constraint remains: never bundle personal-use KG/Starting Dots teacher fonts in this public
+  repo.
 
 **2. iPad checks Nick has not reported yet** (print geometry itself is locked in and verified):
 normal sheet print 1-page and 2-page (right sheet count, nothing cut off), one print from the Home

@@ -427,9 +427,6 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
 - **Phase 3 approved for now (Nick, Dec 19, 2026):** iPad enablement is accepted as it stands.
   The real iPad verified the Safari tab, the Home Screen app and offline launch, and the AirPrint
   calibration. A normal iPad sheet print and the formal exit run were not separately reported.
-  Exception: the outline start-dot trace letters are **not** accepted. They stay in the app as
-  the current default, but Nick will redesign them together with the agent later (details in
-  `AGENTS.md`).
 - **iPad AirPrint print geometry (Nick, Dec 19, 2026, Phase 3; verified on paper):** iOS Safari
   ignores `@page` size and rescales the printed page, so on iPad only each printed page is an SVG
   about 7.06 × 9.0 in showing a 7.5 × 9.5625 in region of the page drawn at 16/17. iOS enlarges it
@@ -446,14 +443,14 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   Above). Copy-row height is identical either way, so pagination does not change; below, the
   model baseline drops an extra 0.14 × H so ascenders clear the descender boxes. Applies to
   preview, print, and the calibration sample row.
-- **Outline trace letters and start dots (Nick, Dec 19, 2026, requested during Phase 3):** Trace
-  letters default to hollow Andika Bold outlines (Dot Trail dotted letters stay available as a
-  setting), with a bold outline. Start dots (one per stroke start) are drawn by the app from its
-  own table, not from a font; no start-dot font is bundled (the known ones are personal-use
-  only). Start dots default **on** (Nick, after seeing sheets without them); Nick reviewed
-  and approved the `/?startdots` chart on Dec 19, 2026 (SPEC: wrong start points teach wrong
-  habits); any dot found wrong later gets fixed in the table. Trace rows draw no boxes, only the
-  letters (Nick, Dec 19, 2026), each still placed over its Copy-row box.
+- **Outline trace letters and start dots (Nick, Dec 19, 2026 — redesigned & approved `f91716a`):**
+  Trace letters default to custom rounded-tube SVG vector outlines (`a–z`, `A–Z`, `0–9`) modeled
+  directly on Nick's reference drawings (`0.25 × H` wide pencil-friendly tube, crisp `0.9 pt`
+  floor border, solid black start dots per stroke, hollow Andika Bold fallback for punctuation;
+  Dot Trail dotted letters stay available as a setting). No third-party start-dot font is bundled
+  (known ones are personal-use only). Start dots default **on**. Trace rows draw no boxes, only the
+  letters (Nick, Dec 19, 2026), each still placed over its Copy-row box. Nick reviewed and approved
+  the final `/?startdots` chart on Dec 19, 2026 (`f91716a`).
 
 ## Open questions
 
