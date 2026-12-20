@@ -47,8 +47,8 @@ export function sanitizeSettings(raw: unknown): SheetSettings {
     lineGapMult:
       Math.round(clamp(s.lineGapMult, 0.3, 1.2, DEFAULT_SETTINGS.lineGapMult) * 100) / 100,
     showBaseline: typeof s.showBaseline === 'boolean' ? s.showBaseline : DEFAULT_SETTINGS.showBaseline,
-    showStartMarker:
-      typeof s.showStartMarker === 'boolean' ? s.showStartMarker : DEFAULT_SETTINGS.showStartMarker,
+    // Left row start-marker dots removed per Nick (2026-12-19); always off even for older saved state.
+    showStartMarker: false,
     showHeader: typeof s.showHeader === 'boolean' ? s.showHeader : DEFAULT_SETTINGS.showHeader,
     headerTitle: typeof s.headerTitle === 'string' ? s.headerTitle.slice(0, 120) : '',
     caseTransform: VALID_CASES.has(s.caseTransform as CaseTransform)

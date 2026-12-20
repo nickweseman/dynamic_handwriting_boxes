@@ -171,7 +171,7 @@ export const DEFAULT_SETTINGS: SheetSettings = {
   wordGapMult: 0.9,
   lineGapMult: 0.55,
   showBaseline: true,
-  showStartMarker: true,
+  showStartMarker: false,
   showHeader: false,
   headerTitle: '',
   caseTransform: 'as-typed',

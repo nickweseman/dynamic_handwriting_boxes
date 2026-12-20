@@ -36,7 +36,8 @@ did not happen.
   reference drawings + side-by-side width/channel/letterform refinements. Live across the whole
   app (default Trace mode on `SheetSvg`, `CalibrationSvg`, and `/?startdots`; linked directly from
   the main page utility row next to Calibration Page and from Settings; `npm test` 61/61,
-  typecheck + build pass).
+  typecheck + build pass). Left-of-line start marker dots removed from sheets (`showStartMarker`
+  default/sanitized off, removed from `SheetSvg` and `SettingsDrawer`, Nick 2026-12-19).
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 

@@ -435,15 +435,6 @@ export function SettingsDrawer({
               />
             </label>
             <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Left start marker dot</span>
-              <input
-                type="checkbox"
-                checked={settings.showStartMarker}
-                onChange={(e) => update({ showStartMarker: e.target.checked })}
-                className="h-5 w-5"
-              />
-            </label>
-            <label className="flex min-h-10 items-center justify-between gap-3">
               <span>Name / Date header on page 1</span>
               <input
                 type="checkbox"

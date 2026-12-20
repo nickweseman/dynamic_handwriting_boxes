@@ -168,8 +168,6 @@ function renderWord(
 export function SheetSvg({ page, settings, peekActive = false, className, cropIn }: SheetSvgProps) {
   const frame = cropIn ?? { x: 0, y: 0, width: page.widthIn, height: page.heightIn };
   const strokeWidthIn = settings.borderWeightPt / 72;
-  const H = settings.xHeightIn;
-  const dotRadiusIn = Math.max(0.035, Math.min(0.065, 0.11 * H));
 
   return (
     <svg
@@ -256,17 +254,6 @@ export function SheetSvg({ page, settings, peekActive = false, className, cropIn
                   strokeDasharray={`${u(0.06)} ${u(0.06)}`}
                 />
               )}
-
-              {settings.showStartMarker &&
-                row.startMarkerXIn !== null &&
-                row.startMarkerYIn !== null && (
-                  <circle
-                    cx={u(row.startMarkerXIn)}
-                    cy={u(row.startMarkerYIn)}
-                    r={u(dotRadiusIn)}
-                    fill="#000000"
-                  />
-                )}
 
               {row.words.map((word, wIdx) =>
                 renderWord(
