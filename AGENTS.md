@@ -30,11 +30,15 @@ did not happen.
   Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
   from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
   "Phase 3 — iPad test round 1" below.
-- **OPEN — start-dot letters NOT accepted (Nick, 2026-12-19: "i'm still not happy with the
-  starting dot font, i will have to work with you again on that at a later time").** The current
-  outline + start-dot trace letters (`src/lib/traceGlyphs.ts`, `src/components/TraceGlyph.tsx`) are
-  live as the default, but they are a stopgap, not signed off. Nick will come back to redesign them
-  together. See "Where work picks up next".
+- **IN REVIEW — start-dot letters redesigned from Nick's drawings (2026-12-19).** Replaced the
+  Andika Bold outline stopgap with custom rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in
+  `src/lib/traceGlyphs.ts` and `src/components/TraceGlyph.tsx`, modeled directly on Nick's 3
+  reference drawings (two-pass rounded centerline strokes: black outer tube + white inner channel +
+  solid black start dots, with Andika Bold outline fallback only for punctuation/unlisted symbols).
+  Visually verified via headless Edge screenshots of `/?startdots` and `/` (`npm test` 61/61,
+  typecheck + build pass). Awaiting Nick's review on screen and on paper (note: lowercase `a` was
+  not in his lowercase drawing, so it was matched to his single-story `d`/`g`/`q` with a 2 o'clock
+  bowl dot for him to confirm).
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -194,6 +198,18 @@ did not happen.
   - **No boxes on Trace rows (Nick, 2026-12-19: "ditch the boxes for the trace"):** `SheetSvg` and
     `CalibrationSvg` skip the box rectangles when `row.mode === 'trace'`; letters keep their box
     positions, so each trace letter sits over its Copy-row box. Copy rows and "Boxes only" unchanged.
+  - **Custom rounded-tube vector glyphs (Nick reference drawings, 2026-12-19):** Replaced the
+    Andika Bold outline text for `a–z`, `A–Z`, `0–9` with hand-authored SVG centerline paths in
+    `src/lib/traceGlyphs.ts` (`VECTOR_GLYPHS`, normalized 100 units = `1.0 × H`, y down, x=0
+    center) rendered in `src/components/TraceGlyph.tsx` via two-pass round-cap/round-join strokes
+    (black outer tube `0.21 × H`, white inner channel `outer - 2 × outline` with `1.1 pt` floor,
+    solid black start dots at `0.47 × innerW`, and hollow tittle fallback for `i`/`j` when
+    `startDotsOn` is off). Exact letterforms and dot counts match Nick's 3 drawings: serifless
+    `I`/`1`, no-top-bar `J`, open-top 2-dot `4`, kicked `q`, 2-dot straight `y`, 2-dot `Y`
+    (top-left + fork), single-dot `G`/`R`, 2 o'clock dots on `o`/`O`/`Q`/`0`/`8`/`9`/`a`/`d`/`g`/`q`,
+    and solid tittle + stem dots on `i`/`j`. Punctuation/unlisted symbols keep the hollow Andika
+    Bold fallback. `tests/traceGlyphs.test.ts` updated (61/61 tests pass). Visually verified in
+    headless Edge screenshots of `/?startdots` and `/`; pending Nick's review and paper print.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
@@ -399,7 +415,7 @@ needs a new paper measurement by Nick).
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`,
-    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: Andika Bold metrics + start-dot table.
+    `TraceGlyph.tsx` outline/dotted trace letter, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: custom rounded-tube vector glyphs (`a–z`, `A–Z`, `0–9`) + start-dot positions.
   - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
     Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
     `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`

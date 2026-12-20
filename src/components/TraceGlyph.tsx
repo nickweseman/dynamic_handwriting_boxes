@@ -21,7 +21,12 @@ export interface TraceGlyphProps {
   startDotsOn: boolean;
 }
 
-/** One trace letter inside its box: hollow Andika Bold outline (+ start dots) or Dot Trail. */
+/**
+ * One trace letter inside its box:
+ *   - 'dotted': Dot Trail dotted font (Phase 1 style).
+ *   - 'outline': Custom rounded-tube vector outline (+ optional start dots) for a-z, A-Z, 0-9,
+ *     with hollow Andika Bold fallback for punctuation/unlisted characters.
+ */
 export function TraceGlyph({
   char,
   boxXIn,
@@ -49,42 +54,89 @@ export function TraceGlyph({
   }
 
   const g = outlineGlyphGeometry(char, boxXIn, boxWidthIn, baselineYIn, xHeightIn);
-  // Bold outline: 0.06 × H (~1.7 pt at Medium), never thinner than 1.2 pt.
-  const outlineIn = Math.max(1.2 / 72, OUTLINE_STROKE_MULT * xHeightIn);
-  const textProps = {
-    fontFamily: "'Andika', sans-serif",
-    fontWeight: 700,
-    fontSize: u(g.fontSizeIn),
-    fill: '#ffffff',
-    stroke: '#000000',
-    // Stroke at 2× under the white fill: the visible outline is outlineIn wide and the internal
-    // lines where Andika contours overlap (k, K, M, N, R, X, Y, f, t) are hidden by the fill.
-    strokeWidth: u(outlineIn * 2),
-    paintOrder: 'stroke' as const,
-    strokeLinejoin: 'round' as const,
-    style: { userSelect: 'none' as const },
-  };
 
+  if (g.glyph) {
+    const scaleY = u(g.unitToIn);
+    const scaleX = scaleY * g.scaleX;
+    const outerStrokeUnits = g.outerWidthIn / g.unitToIn;
+    const innerStrokeUnits = g.innerWidthIn / g.unitToIn;
+    const outlineIn = (g.outerWidthIn - g.innerWidthIn) / 2;
+
+    return (
+      <g>
+        <g transform={`translate(${u(g.originXIn)} ${u(g.baselineYIn)}) scale(${scaleX} ${scaleY})`}>
+          {/* Pass 1: outer black tube */}
+          {g.glyph.paths.map((d, i) => (
+            <path
+              key={`o-${i}`}
+              d={d}
+              fill="none"
+              stroke="#000000"
+              strokeWidth={outerStrokeUnits}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
+          {/* Pass 2: inner white channel (merges overlapping strokes cleanly) */}
+          {g.glyph.paths.map((d, i) => (
+            <path
+              key={`i-${i}`}
+              d={d}
+              fill="none"
+              stroke="#ffffff"
+              strokeWidth={innerStrokeUnits}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
+        </g>
+
+        {/* For i/j when start dots are off, still render a hollow tittle matching the tube outline. */}
+        {!startDotsOn && g.tittle && (
+          <circle
+            cx={u(g.tittle.xIn)}
+            cy={u(g.tittle.yIn)}
+            r={u(g.outerWidthIn / 2 - outlineIn / 2)}
+            fill="#ffffff"
+            stroke="#000000"
+            strokeWidth={u(outlineIn)}
+          />
+        )}
+
+        {/* Pass 3: solid black start dots sitting inside the white channel */}
+        {startDotsOn &&
+          g.dots.map((d, i) => (
+            <circle
+              key={`d-${i}`}
+              cx={u(d.xIn)}
+              cy={u(d.yIn)}
+              r={u(g.dotRadiusIn)}
+              fill="#000000"
+              stroke="none"
+            />
+          ))}
+      </g>
+    );
+  }
+
+  // Fallback for punctuation / symbols: hollow Andika Bold outline
+  const outlineIn = Math.max(1.1 / 72, OUTLINE_STROKE_MULT * xHeightIn);
   return (
-    <g>
-      {g.measured ? (
-        <text
-          transform={`translate(${u(g.originXIn)} ${u(baselineYIn)}) scale(${g.scaleX} 1)`}
-          x={0}
-          y={0}
-          {...textProps}
-        >
-          {char}
-        </text>
-      ) : (
-        <text x={u(boxXIn + boxWidthIn / 2)} y={u(baselineYIn)} textAnchor="middle" {...textProps}>
-          {char}
-        </text>
-      )}
-      {startDotsOn &&
-        g.dots.map((d, i) => (
-          <circle key={i} cx={u(d.xIn)} cy={u(d.yIn)} r={u(g.dotRadiusIn)} fill="#000000" stroke="none" />
-        ))}
-    </g>
+    <text
+      x={u(boxXIn + boxWidthIn / 2)}
+      y={u(baselineYIn)}
+      textAnchor="middle"
+      fontFamily="'Andika', sans-serif"
+      fontWeight={700}
+      fontSize={u(g.fontSizeIn)}
+      fill="#ffffff"
+      stroke="#000000"
+      strokeWidth={u(outlineIn * 2)}
+      paintOrder="stroke"
+      strokeLinejoin="round"
+      style={{ userSelect: 'none' }}
+    >
+      {char}
+    </text>
   );
 }
