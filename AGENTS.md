@@ -30,6 +30,10 @@ did not happen.
   Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
   from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
   "Phase 3 — iPad test round 1" below.
+- **2026-12-20 round: t/f/h letterforms APPROVED; site outage FIXED (Nick: "site works now").**
+  Barred I, longer b/d stems, top/middle guide-line options and per-box model letters are live
+  but not explicitly approved; nothing from this round printed yet. Live build `1085421`+.
+  Details in "Letterform, guide-line, and model-word round" and the 2026-12-20 Gotcha below.
 - **Start-dot trace letters: APPROVED (Nick, 2026-12-19, commit `f91716a`).** Replaced the Andika
   Bold outline stopgap with custom rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in
   `src/lib/traceGlyphs.ts` and `src/components/TraceGlyph.tsx`, modeled directly on Nick's 3
@@ -39,42 +43,53 @@ did not happen.
   typecheck + build pass). Left-of-line start marker dots removed from sheets (`showStartMarker`
   default/sanitized off, removed from `SheetSvg` and `SettingsDrawer`, Nick 2026-12-19).
 
-### Letterform, guide-line, and model-word round (Nick request, 2026-12-20; not yet reviewed)
+### Letterform, guide-line, and model-word round (Nick, 2026-12-20) — final state
 
-- **Capital I** now has top and bottom bars (`VECTOR_GLYPHS.I`, bars ±27 units, 3 start dots:
-  stem, top bar, bottom bar). Serifless `1` unchanged.
-- **t and f wider and taller:** t crossbar ±27 (was ±18), t stem now full tall height (-97.5, was
-  -88.5); f bar -29..22, f hook apex at full tall height with a longer straight stem; both
-  crossbars on the x-height centerline (-73.5). Boxes for `t f I` moved from narrow 0.48 to
-  default 0.82 (`src/engine/widths.ts`): at 0.62 the wider t/f bars ran into their neighbours.
-- **b and d:** bowls lowered (bowl top ~0.77 H instead of ~0.84 H) for a longer stem above the
-  loop; d start dot moved with it.
-- **Top/middle dashed guide lines:** `showMidLine`, `showTopLine` in `SheetSettings` (default
-  off, sanitized), checkboxes under "Sheet guides & header". `GuideLines` (exported from
-  `SheetSvg.tsx`, also used by `CalibrationSvg`) + `guideLineHeightsIn()` in `traceGlyphs.ts`:
-  Copy/Boxes rows at 1.6 H / 1.0 H (box tops), Trace rows at 1.1 H / 0.86 H (trace letter
-  cap/x-height).
-- **Model words line up with boxes:** new `src/components/ModelLetters.tsx` +
-  `modelGlyphGeometry()`: each Copy-row model letter is the trace vector glyph drawn solid
-  (13-unit stroke, 0.7 × trace size × model size setting), centred on its own box, squeezed only
-  to fit 92% of the box; Andika Bold fallback for punctuation. Replaces the Andika word text
-  (`MODEL_FONT_SIZE_MULT` removed). Boxes-only Peek text unchanged.
-- **Verified:** `npm test` 66/66 (new `tests/modelGuides.test.ts` 3; new I and t/f tests),
-  typecheck, build; built-in browser preview of a Trace → Copy sheet with both new lines on
-  (model letters centred over boxes, t/f no longer collide). **Not printed; not yet reviewed by
-  Nick.**
-- **Tall trace letters stay at 1.1 H (Nick, 2026-12-20: tried and rejected).** Copy-row tall boxes
-  are 1.6 H. Commit `43c6612` stretched trace capitals/digits and raised b d f h k l t to 1.6 H
-  (model letters shrunk to fit); Nick: "yuck ... they look awful" — reverted. Do not re-propose
-  stretching trace letters to the tall-box height.
-- **t and f: "little of each" (Nick, 2026-12-20):** to lengthen the part above the crossbar, t's
-  stem top and f's hook apex rise to centerline -110 (outer ~1.23 H, a bit taller than l/h/caps
-  at 1.1 H) and both crossbars drop to centerline -66 (a bit below the x-height line). Stem above
-  the bar went from 24 to 44 units. Model t/f follow (same glyphs). **t and f APPROVED by Nick
-  (2026-12-20, `d23001e`).**
-- **h, same treatment (Nick, 2026-12-20):** stem top to centerline -110 (matches t/f), arch
-  lowered ~7 units (apex ~-65 instead of ~-72) for a longer stem above the arch. Tests 67/67;
-  checked in the preview. Not printed; not yet reviewed by Nick.
+Commits, in order: `5e40dec` (I bars, t/f wider, b/d, guide lines, model letters) → `43c6612`
+(tall letters to 1.6 H, **reverted** by `f270591`) → `d23001e` (t/f "little of each") →
+`f2f4372` (h) → `fbc62dd` + `1085421` (live-site cache outage fix, see Gotcha below).
+
+- **t, f, h — APPROVED (Nick, 2026-12-20: "f and t are approved", "h is approved").**
+  - t: crossbar ±27 units (was ±18); stem top at centerline -110 (outer ~1.23 H, a bit taller
+    than l / capitals at 1.1 H); crossbar at centerline -66 (a bit below the x-height line -73.5).
+  - f: bar -29..22 at -66; hook `M 27 -104.5 C 20 -111.5 -4 -113.5 -4 -100.5`, apex -110.
+    Stem above the bar is 44 units (was 24).
+  - h: stem top -110 (matches t/f); arch `M -25 -46 C -20 -70 25 -72 25 -46` (apex ~-65, was
+    ~-72) for a longer stem above the arch.
+  - Boxes for `t f I` moved from narrow 0.48 to default 0.82 (`src/engine/widths.ts`; SPEC
+    width table updated): at 0.62 the wider t/f bars ran into their neighbours on Trace rows.
+- **Built and shown to Nick, no explicit approval or objection yet:**
+  - **Capital I** has top and bottom bars (±27 units), 3 start dots: stem top, top-bar left end,
+    bottom-bar left end. Stem dot and top-bar dot sit close together; offered to drop one, Nick
+    has not answered. Serifless `1` unchanged.
+  - **b and d** bowls lowered (`M ∓25.5 -52 C … -71 … -40 C … -27`; bowl top ~0.77 H instead of
+    ~0.84 H) for a longer stem above the loop; d start dot `[21.5, -57]`.
+  - **Top / middle dashed guide lines** (Nick asked for "options"): `showTopLine`, `showMidLine`
+    in `SheetSettings` (default off, sanitized in `storage.ts`), checkboxes "Dashed middle line
+    (x-height)" and "Dashed top line (tall letters)" under Settings → "Sheet guides & header"
+    (baseline label now "Dashed baseline (bottom line)"). Drawn by `GuideLines` (exported from
+    `SheetSvg.tsx`, also used by `CalibrationSvg`, which always shows its baseline) using
+    `guideLineHeightsIn(mode, H)` in `traceGlyphs.ts`: Copy/Boxes rows at 1.6 H / 1.0 H (box
+    tops), Trace rows at 1.1 H / 0.86 H (trace letter cap/x-height). t/f/h poke slightly above the
+    Trace-row top line by design.
+  - **Model words line up with boxes** (Nick: Andika model text "doesn't really line up"): new
+    `src/components/ModelLetters.tsx` + `modelGlyphGeometry()` in `traceGlyphs.ts`. Each Copy
+    model letter is the trace vector glyph drawn as a solid stroke (`MODEL_STROKE_UNITS` 13,
+    `MODEL_GLYPH_SCALE` 0.7 × the Model word size setting), centred on its own box, squeezed only to
+    fit 92% of the box, shifted so the ink sits on the model baseline; Andika Bold fallback for
+    punctuation (still per box). Used by `SheetSvg` and `CalibrationSvg`;
+    `MODEL_FONT_SIZE_MULT` removed. Boxes-only "Hold to Peek" text unchanged (Andika).
+- **Rejected — do not re-propose:** stretching trace tall letters (capitals, digits, b d f h k l t)
+  to the 1.6 H tall-box height (`43c6612`; capitals became tall narrow ovals, model letters had to
+  shrink). Nick: "yuck … they look awful". Trace tall letters stay at 1.1 H except t/f/h at ~1.23 H.
+- **Verified:** `npm test` **67/67** (`tests/modelGuides.test.ts` 3: model letters centred and
+  inside their boxes at every preset × model size, guide-line defaults/sanitize/heights;
+  `tests/traceGlyphs.test.ts`: I bars + 3 dots, t/f width/height/bar, h); typecheck; build;
+  built-in browser preview screenshots at M and XL. **Nothing from this round has been printed on
+  paper yet.**
+- Tooling note: `git revert` here rewrote working files as CRLF (`core.autocrlf=true`); they were
+  normalized back to LF (index was never affected). Edit with node/editor tools, not `sed -i` on
+  CRLF files.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -181,7 +196,8 @@ did not happen.
   are network-first and browsers check `sw.js` bypassing the HTTP cache by default. Optional fix
   for Nick: Cloudflare zone → Caching → Configuration → Browser Cache TTL = "Respect Existing
   Headers". Not changed by the agent.
-- **Outage + fix (2026-12-20): blank page on `boxes.nickweseman.com` after deploy `f2f4372`.**
+- **Outage + fix (2026-12-20): blank page on `boxes.nickweseman.com` after deploy `f2f4372`.
+  Fixed in `fbc62dd`; Nick confirmed "site works now".**
   The custom domain's Cloudflare edge cache (DFW) held `index.html` under
   `/assets/index-CyTxPXUF.js` (`cf-cache-status: HIT`, `Content-Type: text/html`, and our
   `_headers` immutable 1-year Cache-Control), so the module script failed its MIME check;
@@ -425,6 +441,15 @@ asks. Do not redo or refactor finished work. Read SPEC.md and this whole file fi
 - Hard constraint remains: never bundle personal-use KG/Starting Dots teacher fonts in this public
   repo.
 
+**1b. 2026-12-20 round (see its section above).** t/f/h approved. Waiting on Nick: a look at the
+barred I (and whether to drop its stem-top or top-bar dot), b/d, the top/middle line options, and
+the per-box model letters; one paper print (PC Edge) of a Trace → Copy sheet with both new lines
+on. Cloudflare items for Nick (agent cannot change them): turn off Cloudflare Web Analytics (the
+injected `cloudflareinsights` beacon conflicts with the no-analytics rule); if the blank-page
+cache problem ever recurs, Caching → Purge Everything. Offline SW on the live domain is not yet
+re-verified in a real browser after `fbc62dd` (Edge DevTools → Application → Service workers
+should show `/sw.js` activated and a `dhb-shell-<sha>-…` cache).
+
 **2. iPad checks Nick has not reported yet** (print geometry itself is locked in and verified):
 normal sheet print 1-page and 2-page (right sheet count, nothing cut off), one print from the Home
 Screen app, one print with Model words Below, one print of the bold outline + start dots, and the
@@ -440,7 +465,8 @@ Settings export/import UI is Phase 4 (only the JSON shape is tested). `.claude/`
 **4. Keep intact:** `color-scheme: light only`, `darkreader-lock`, `forced-color-adjust: none`,
 theme-ready `:root` variables, `Build <sha>` footer, `public/_headers`, offline SW, verbatim
 transcript, PC print at 8.5 × 11 in, iPad print geometry in `src/lib/printArea.ts` (changing it
-needs a new paper measurement by Nick).
+needs a new paper measurement by Nick), the `index.html` head recovery script and the SW
+`isGoodResponse`/`fetchChecked` guard (blank-site fix, 2026-12-20).
 
 ### Phase 1 & Phase 0 reference summary (CLOSED)
 
