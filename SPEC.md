@@ -125,6 +125,7 @@ Notes that must hold:
 - Ascender height = 2.0 × H (updated from 1.6 × H on Dec 20, 2026 so the middle line sits at exact
   50% between baseline and top). Descender depth = 0.6 × H. Total line body = 2.6 × H.
 - Box widths are multiples of H by character: `m w M W` = 1.25; `N` = 1.10 (widened Dec 20, 2026);
+  other capitals `A–Z` (except `I`) = 0.94 (widened Dec 20, 2026);
   default = 0.82 (includes `t f I` since Dec 20, 2026);
   `r` = 0.62; narrow (`i j l . , ; : ! ? '`) = 0.48. The full width table lives in one module with tests;
   tuning it is a settings-level change, not scattered constants.
@@ -476,9 +477,10 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
     glyphs (`src/lib/traceGlyphs.ts`) re-proportioned to cap/ascender `1.40 × H` (`-130` centerline,
     outer `-140`) and x-height `0.70 × H` (`-60` centerline, outer `-70`, exact 50% of cap), with
     tube width `20` units (`R = 10`) and `MODEL_GLYPH_SCALE = 0.58` / `MODEL_STROKE_UNITS = 11`.
-  - **Wider capital `N`:** `N` widened to `centerBoundsX: [-44, 44]` (outer 108 vs `W`'s 124) and
-    given its own box width `WIDTH_MULT_N = 1.10` in `src/engine/widths.ts` (between default `0.82`
-    and wide `1.25`).
+  - **Wider capitals & capital `N`:** all capitals `A–Z` widened slightly (`~92–98` outer units,
+    `WIDTH_MULT_UPPER = 0.94` for standard capitals except `I` at `0.82`); `N` widened to
+    `centerBoundsX: [-46, 46]` (outer 112 vs `W`'s 128) with `WIDTH_MULT_N = 1.10` in
+    `src/engine/widths.ts`.
   - **Multi-line comparison calibration (`/?compare`):** new parent calibration page
     (`src/components/CompareCalibration.tsx`, `src/components/CompareCalibrationSvg.tsx`, pure
     layout in `src/lib/compareLayout.ts`) linked as **Compare Lines** from the main utility row and

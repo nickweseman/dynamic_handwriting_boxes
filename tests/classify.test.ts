@@ -4,8 +4,10 @@ import {
   getCharWidthMult,
   segmentGraphemes,
   WIDTH_MULT_DEFAULT,
+  WIDTH_MULT_N,
   WIDTH_MULT_NARROW,
   WIDTH_MULT_R,
+  WIDTH_MULT_UPPER,
   WIDTH_MULT_WIDE,
 } from '../src/engine/index.ts';
 
@@ -100,11 +102,15 @@ describe('getCharWidthMult', () => {
     for (const ch of 'mwMW') {
       expect(getCharWidthMult(ch)).toBe(WIDTH_MULT_WIDE);
     }
+    expect(getCharWidthMult('N')).toBe(WIDTH_MULT_N);
+    for (const ch of 'ABCDEFGHJKLOPQRSTUVXYZ') {
+      expect(getCharWidthMult(ch), `Expected ${ch} to be uppercase width`).toBe(WIDTH_MULT_UPPER);
+    }
     expect(getCharWidthMult('r')).toBe(WIDTH_MULT_R);
     for (const ch of "ijl.,;:!?'") {
       expect(getCharWidthMult(ch), `Expected ${ch} to be narrow`).toBe(WIDTH_MULT_NARROW);
     }
-    for (const ch of 'abcdeghknopqsuvxyzABtfI') {
+    for (const ch of 'abcdeghknopqsuvxyztfI') {
       expect(getCharWidthMult(ch), `Expected ${ch} to be default width`).toBe(WIDTH_MULT_DEFAULT);
     }
   });

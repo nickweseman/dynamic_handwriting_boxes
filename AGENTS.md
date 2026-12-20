@@ -41,8 +41,9 @@ deploying.
     re-proportioned to cap `-130` / x-height `-60` / baseline `-10` / descender `+38` so uppercase,
     ascenders (`b d f h k l t`), and lowercase align cleanly with the 0% / 50% / 100% lines without
     skinny stretched capitals.
-  - **Wider capital `N`:** `N` widened to `centerBoundsX: [-44, 44]` (outer 108 vs `W`'s 124) and
-    `WIDTH_MULT_N = 1.10` in `src/engine/widths.ts` (between default `0.82` and wide `1.25`).
+  - **Wider capitals & capital `N`:** all capitals `A–Z` widened ~12–15% (standard capitals outer
+    `~92–98`, `WIDTH_MULT_UPPER = 0.94` in `src/engine/widths.ts`, `I` at `0.82`); `N` widened to
+    `centerBoundsX: [-46, 46]` (outer 112 vs `M`/`W`'s 128) with `WIDTH_MULT_N = 1.10`.
   - **Multi-line comparison calibration (`/?compare`):** added `src/lib/compareLayout.ts`,
     `src/components/CompareCalibrationSvg.tsx`, `src/components/CompareCalibration.tsx`, routed in
     `src/main.tsx`, and linked as **Compare Lines** from `src/App.tsx` and `SettingsDrawer.tsx`.
