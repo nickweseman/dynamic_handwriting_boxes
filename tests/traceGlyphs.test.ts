@@ -5,6 +5,7 @@ import {
   outlineGlyphGeometry,
   START_DOT_CHARS,
   START_DOTS,
+  TRACE_OVERHANG_MULT,
   TUBE_HALF_WIDTH_UNITS,
   VECTOR_GLYPHS,
 } from '../src/lib/traceGlyphs.ts';
@@ -50,11 +51,12 @@ describe('outline trace geometry in real layout boxes', () => {
                 const g = outlineGlyphGeometry(box.char, box.xIn, box.widthIn, row.baselineYIn, xHeightIn);
                 expect(g.glyph, box.char).toBeDefined();
                 expect(g.scaleX, box.char).toBeLessThanOrEqual(1);
-                expect(g.inkLeftIn, box.char).toBeGreaterThanOrEqual(box.xIn - 1e-9);
-                expect(g.inkRightIn, box.char).toBeLessThanOrEqual(box.xIn + box.widthIn + 1e-9);
+                const overhangIn = TRACE_OVERHANG_MULT * xHeightIn;
+                expect(g.inkLeftIn, box.char).toBeGreaterThanOrEqual(box.xIn - overhangIn - 1e-9);
+                expect(g.inkRightIn, box.char).toBeLessThanOrEqual(box.xIn + box.widthIn + overhangIn + 1e-9);
                 for (const d of g.dots) {
-                  expect(d.xIn, box.char).toBeGreaterThan(box.xIn);
-                  expect(d.xIn, box.char).toBeLessThan(box.xIn + box.widthIn);
+                  expect(d.xIn, box.char).toBeGreaterThan(box.xIn - overhangIn);
+                  expect(d.xIn, box.char).toBeLessThan(box.xIn + box.widthIn + overhangIn);
                 }
               }
     }

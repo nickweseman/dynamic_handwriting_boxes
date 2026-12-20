@@ -42,8 +42,8 @@ export const TUBE_OUTER_WIDTH_UNITS = 25;
 export const TUBE_HALF_WIDTH_UNITS = TUBE_OUTER_WIDTH_UNITS / 2;
 /** Outline border thickness as a multiple of H (with a 0.9 pt print floor in TraceGlyph). */
 export const TUBE_OUTLINE_MULT = 0.024;
-/** Horizontal breathing room left on each side of the glyph inside its box, × H. */
-export const OUTLINE_SIDE_PAD_MULT = 0.01;
+/** Small optical overhang allowed past a Trace-row column (no boxes are drawn on Trace rows). */
+export const TRACE_OVERHANG_MULT = 0.08;
 /** Start-dot radius as a fraction of the inner white channel width (0.43 → 86% of channel). */
 export const START_DOT_CHANNEL_RATIO = 0.43;
 
@@ -54,9 +54,9 @@ export const OUTLINE_STROKE_MULT = 0.028;
 export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   // ── Uppercase A–Z (outer height 110, default outer width ~78–80) ──────────
   A: {
-    paths: ['M 0 -97.5 L -27.5 -12.5', 'M 0 -97.5 L 27.5 -12.5', 'M -17 -39 L 17 -39'],
-    dots: [[0, -97.5], [-17, -39]],
-    centerBoundsX: [-27.5, 27.5],
+    paths: ['M 0 -97.5 L -33 -12.5', 'M 0 -97.5 L 33 -12.5', 'M -21 -39 L 21 -39'],
+    dots: [[0, -97.5], [-21, -39]],
+    centerBoundsX: [-33, 33],
     centerBoundsY: [-97.5, -12.5],
   },
   B: {
@@ -99,9 +99,9 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-97.5, -12.5],
   },
   G: {
-    paths: ['M 25 -80 C 14 -103 -27.5 -103 -27.5 -55 C -27.5 -7 16 -7 27 -29 L 27 -53 L 5 -53'],
-    dots: [[25, -80]],
-    centerBoundsX: [-27.5, 27],
+    paths: ['M 29 -80 C 16 -104 -32 -104 -32 -55 C -32 -6 18 -6 31 -29 L 31 -53 L 2 -53'],
+    dots: [[29, -80]],
+    centerBoundsX: [-32, 31],
     centerBoundsY: [-97.5, -12.5],
   },
   H: {
@@ -117,9 +117,9 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-97.5, -12.5],
   },
   J: {
-    paths: ['M 17 -97.5 L 17 -37 C 17 -8 -22 -8 -22 -35'],
-    dots: [[17, -97.5]],
-    centerBoundsX: [-22, 17],
+    paths: ['M 22 -97.5 L 22 -37 C 22 -7 -28 -7 -28 -35'],
+    dots: [[22, -97.5]],
+    centerBoundsX: [-28, 22],
     centerBoundsY: [-97.5, -12.5],
   },
   K: {
@@ -266,9 +266,9 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, -12.5],
   },
   f: {
-    paths: ['M 10.5 -94.5 C 3 -100 -2 -98 -2 -86 L -2 -12.5', 'M -10.5 -72 L 10 -72'],
-    dots: [[10.5, -94.5], [-10.5, -72]],
-    centerBoundsX: [-10.5, 10.5],
+    paths: ['M 17 -94.5 C 7 -101 -3 -98 -3 -84 L -3 -12.5', 'M -18 -72 L 15 -72'],
+    dots: [[17, -94.5], [-18, -72]],
+    centerBoundsX: [-18, 17],
     centerBoundsY: [-97.5, -12.5],
   },
   g: {
@@ -294,10 +294,10 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-101, -12.5],
   },
   j: {
-    paths: ['M 5 -73.5 L 5 12 C 5 34 -10 34 -10.5 23'],
-    dots: [[5, -73.5], [5, -101]],
-    tittle: [5, -101],
-    centerBoundsX: [-10.5, 5],
+    paths: ['M 9 -73.5 L 9 11 C 9 35 -18 35 -18 21'],
+    dots: [[9, -73.5], [9, -101]],
+    tittle: [9, -101],
+    centerBoundsX: [-18, 9],
     centerBoundsY: [-101, 31.5],
   },
   k: {
@@ -345,17 +345,17 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   },
   q: {
     paths: [
-      'M 18 -58 C 8 -78 -27 -78 -27 -43 C -27 -8 8 -8 18 -28',
-      'M 18 -73.5 L 18 31.5 L 27.5 20',
+      'M 25.5 -58 C 15 -78 -26.5 -78 -26.5 -43 C -26.5 -8 15 -8 25.5 -28',
+      'M 25.5 -73.5 L 25.5 31.5',
     ],
-    dots: [[14, -60]],
-    centerBoundsX: [-27, 27.5],
+    dots: [[21.5, -60]],
+    centerBoundsX: [-26.5, 25.5],
     centerBoundsY: [-73.5, 31.5],
   },
   r: {
-    paths: ['M -14 -73.5 L -14 -12.5', 'M -14 -53 C -9 -76 7 -77 16 -67'],
-    dots: [[-14, -73.5]],
-    centerBoundsX: [-14, 16],
+    paths: ['M -19 -73.5 L -19 -12.5', 'M -19 -53 C -13 -77 10 -78 21 -66'],
+    dots: [[-19, -73.5]],
+    centerBoundsX: [-19, 21],
     centerBoundsY: [-73.5, -12.5],
   },
   s: {
@@ -365,9 +365,9 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, -12.5],
   },
   t: {
-    paths: ['M 0 -88.5 L 0 -12.5', 'M -10.5 -72 L 10.5 -72'],
-    dots: [[0, -88.5], [-10.5, -72]],
-    centerBoundsX: [-10.5, 10.5],
+    paths: ['M 0 -88.5 L 0 -12.5', 'M -18 -72 L 18 -72'],
+    dots: [[0, -88.5], [-18, -72]],
+    centerBoundsX: [-18, 18],
     centerBoundsY: [-88.5, -12.5],
   },
   u: {
@@ -553,7 +553,7 @@ export function outlineGlyphGeometry(
   const glyphCenterX = (cMinX + cMaxX) / 2;
   const outerSpanUnits = cMaxX - cMinX + TUBE_OUTER_WIDTH_UNITS;
   const outerSpanIn = outerSpanUnits * unitToIn;
-  const roomIn = Math.max(0.05, boxWidthIn - 2 * OUTLINE_SIDE_PAD_MULT * xHeightIn);
+  const roomIn = Math.max(0.05, boxWidthIn + 2 * TRACE_OVERHANG_MULT * xHeightIn);
   const scaleX = Math.min(1, roomIn / outerSpanIn);
   const originXIn = centerX - glyphCenterX * unitToIn * scaleX;
 
