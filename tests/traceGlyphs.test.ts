@@ -115,6 +115,12 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
     }
   });
 
+  it('h matches t/f: a bit taller than l, arch a bit lower (Nick, 2026-12-20)', () => {
+    const h = VECTOR_GLYPHS.h;
+    expect(h.centerBoundsY[0]).toBe(-110);
+    expect(h.paths[1].startsWith('M -25 -46 ')).toBe(true);
+  });
+
   it('T starts with the top bar (left end) before the stem', () => {
     const [bar, stem] = START_DOTS.T;
     expect(bar[0]).toBeLessThan(stem[0] - 15);

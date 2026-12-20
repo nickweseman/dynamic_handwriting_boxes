@@ -287,10 +287,12 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
     centerBoundsY: [-73.5, 31.5],
   },
   h: {
-    paths: ['M -25 -97.5 L -25 -12.5', 'M -25 -53 C -20 -77 25 -79 25 -53 L 25 -12.5'],
-    dots: [[-25, -97.5]],
+    // Same as t/f (Nick, 2026-12-20): stem a bit taller (-110), arch ~7 units lower, so the stem
+    // above the arch is longer.
+    paths: ['M -25 -110 L -25 -12.5', 'M -25 -46 C -20 -70 25 -72 25 -46 L 25 -12.5'],
+    dots: [[-25, -110]],
     centerBoundsX: [-25, 25],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-110, -12.5],
   },
   i: {
     paths: ['M 0 -73.5 L 0 -12.5'],

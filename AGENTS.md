@@ -70,8 +70,11 @@ did not happen.
 - **t and f: "little of each" (Nick, 2026-12-20):** to lengthen the part above the crossbar, t's
   stem top and f's hook apex rise to centerline -110 (outer ~1.23 H, a bit taller than l/h/caps
   at 1.1 H) and both crossbars drop to centerline -66 (a bit below the x-height line). Stem above
-  the bar went from 24 to 44 units. Model t/f follow (same glyphs). Tests 66/66; checked in the
-  preview. Not printed; not yet reviewed by Nick.
+  the bar went from 24 to 44 units. Model t/f follow (same glyphs). **t and f APPROVED by Nick
+  (2026-12-20, `d23001e`).**
+- **h, same treatment (Nick, 2026-12-20):** stem top to centerline -110 (matches t/f), arch
+  lowered ~7 units (apex ~-65 instead of ~-72) for a longer stem above the arch. Tests 67/67;
+  checked in the preview. Not printed; not yet reviewed by Nick.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
