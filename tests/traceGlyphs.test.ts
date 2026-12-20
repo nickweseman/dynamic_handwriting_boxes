@@ -108,7 +108,7 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
     for (const ch of ['t', 'f']) {
       const g = VECTOR_GLYPHS[ch];
       expect(g.centerBoundsX[1] - g.centerBoundsX[0], ch).toBeGreaterThanOrEqual(50);
-      expect(g.centerBoundsY[0], ch).toBe(-147.5);
+      expect(g.centerBoundsY[0], ch).toBe(-97.5);
       expect(g.dots[1][1], ch).toBe(-73.5);
     }
   });
@@ -138,16 +138,5 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
       expect(tittle[1]).toBeLessThan(stem[1] - 20);
       expect(VECTOR_GLYPHS[ch].tittle).toEqual(tittle);
     }
-  });
-});
-
-describe('tall trace letters reach the tall-box height (Nick, 2026-12-20)', () => {
-  it('every capital, digit and ascender tops out at 1.6 H outer ink; the I bars stay level', () => {
-    for (const ch of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789bdfhklt') {
-      const top = VECTOR_GLYPHS[ch].centerBoundsY[0] - TUBE_HALF_WIDTH_UNITS;
-      expect(top, ch).toBeCloseTo(-160, 6);
-    }
-    expect(VECTOR_GLYPHS.I.paths[1]).toBe('M -27 -147.5 L 27 -147.5');
-    expect(VECTOR_GLYPHS.O.paths[0]).toContain('A 27.5 67.5 ');
   });
 });

@@ -63,16 +63,10 @@ did not happen.
   typecheck, build; built-in browser preview of a Trace → Copy sheet with both new lines on
   (model letters centred over boxes, t/f no longer collide). **Not printed; not yet reviewed by
   Nick.**
-- **Tall trace letters now reach the tall-box height, 1.6 H (Nick, 2026-12-20: "Yes, make them
-  taller"):** before, trace capitals/ascenders stopped at 1.1 H while Copy tall boxes are 1.6 H.
-  Capitals and digits are still authored at the old -97.5 centerline in `RAW_GLYPHS` and
-  stretched vertically in code (`stretchGlyph`, baseline fixed, ×135/85, arcs' ry scaled);
-  lowercase ascenders `b d f h k l t` are written directly at -147.5. Width unchanged, so capitals
-  and round digits are taller and narrower. `TRACE_CAP_HEIGHT_MULT` = 1.6 (Trace-row top line now
-  matches the Copy-row top line); x-height (0.86 H), descenders, and i/j tittles unchanged.
-  Model letters shrunk to `MODEL_GLYPH_SCALE` 0.55 so tall model letters (~0.85 H) still fit the
-  unchanged model zone (lowercase model letters ~0.47 H; the Model word size slider still
-  applies). Tests 67/67; checked in the preview at M. Not printed; not yet reviewed by Nick.
+- **Tall trace letters stay at 1.1 H (Nick, 2026-12-20: tried and rejected).** Copy-row tall boxes
+  are 1.6 H. Commit `43c6612` stretched trace capitals/digits and raised b d f h k l t to 1.6 H
+  (model letters shrunk to fit); Nick: "yuck ... they look awful" — reverted. Do not re-propose
+  stretching trace letters to the tall-box height.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
@@ -452,7 +446,7 @@ needs a new paper measurement by Nick).
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
     `@media print` + dark-mode inversion locks).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    traceGlyphs, modelGuides — 67 tests).
+    traceGlyphs, modelGuides — 66 tests).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)

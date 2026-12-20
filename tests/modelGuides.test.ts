@@ -41,7 +41,7 @@ describe('top / middle guide lines (Nick, 2026-12-20)', () => {
     const H = 0.4;
     expect(guideLineHeightsIn('copy', H)).toEqual({ topIn: 1.6 * H, midIn: H });
     const t = guideLineHeightsIn('trace', H);
-    expect(t.topIn).toBeCloseTo(1.6 * H, 9);
+    expect(t.topIn).toBeCloseTo(1.1 * H, 9);
     expect(t.midIn).toBeCloseTo(0.86 * H, 9);
   });
 });

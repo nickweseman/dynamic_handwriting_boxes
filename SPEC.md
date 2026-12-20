@@ -462,9 +462,7 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   x-height and tall box tops, on Trace rows at the trace letters' x-height and cap height. Copy
   model words are no longer Andika text centred on the word: each letter is the same vector
   letterform as the trace letters, drawn solid and centred over its own box (Andika Bold only for
-  punctuation), so the model lines up with the boxes letter by letter. Tall trace letters
-  (capitals, digits, `b d f h k l t`) reach the full tall-box height, 1.6 × H, matching the Copy
-  row's tall boxes (they stopped at 1.1 × H before); x-height and descenders unchanged.
+  punctuation), so the model lines up with the boxes letter by letter.
 
 ## Open questions
 
