@@ -350,12 +350,18 @@ did not happen.
 Phases 0–3 are approved (Phase 3 "for now", 2026-12-19). Phase 4/5 items stay unbuilt unless Nick
 asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
 
-**1. Start-dot letters — APPROVED (Nick, 2026-12-19, `f91716a`).**
+**1. Start-dot letters & sheet polish — APPROVED (Nick, 2026-12-19, `f91716a`–`72bcc99`).**
 - Live as the default Trace style across `SheetSvg`, `CalibrationSvg`, and `/?startdots`: custom
   rounded-tube SVG vector glyphs (`a–z`, `A–Z`, `0–9`) in `src/lib/traceGlyphs.ts` + two-pass
   rounded renderer in `src/components/TraceGlyph.tsx` (`0.25 × H` outer tube, `0.9 pt` floor
-  outline, `0.43 × innerW` solid start dots, hollow tittle fallback for `i`/`j` when dots are off,
-  hollow Andika Bold fallback for punctuation/unlisted symbols). Trace rows draw no boxes.
+  outline, `0.43 × innerW` solid start dots, `0.12 × H` Trace-row optical overhang, hollow tittle
+  fallback for `i`/`j` when dots are off, hollow Andika Bold fallback for punctuation/unlisted
+  symbols). Trace rows draw no boxes.
+- **Start-Dot Chart** link (`/?startdots`) added to the main page utility row next to Calibration
+  Page (`42e5592`), alongside the link in Settings.
+- **Left-of-line start marker dots removed** (`72bcc99`): `showStartMarker` defaults to and is
+  sanitized to `false` (so older saved settings drop it too), dot rendering removed from
+  `SheetSvg.tsx`, and checkbox removed from `SettingsDrawer.tsx`.
 - Hard constraint remains: never bundle personal-use KG/Starting Dots teacher fonts in this public
   repo.
 

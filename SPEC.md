@@ -450,7 +450,9 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   Dot Trail dotted letters stay available as a setting). No third-party start-dot font is bundled
   (known ones are personal-use only). Start dots default **on**. Trace rows draw no boxes, only the
   letters (Nick, Dec 19, 2026), each still placed over its Copy-row box. Nick reviewed and approved
-  the final `/?startdots` chart on Dec 19, 2026 (`f91716a`).
+  the final `/?startdots` chart on Dec 19, 2026 (`f91716a`), added a **Start-Dot Chart** link to
+  the main page utility row (`42e5592`), and removed the left-of-line start marker dots from sheets
+  (`showStartMarker` forced off, removed from `SheetSvg` and `SettingsDrawer`, `72bcc99`).
 
 ## Open questions
 
