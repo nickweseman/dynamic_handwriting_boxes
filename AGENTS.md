@@ -195,7 +195,15 @@ did not happen.
   stops the stale entry being used. Verified with a local server that serves `index.html` for
   `/assets/*.js|css` without a query: first loads fail exactly as live, retries load, app renders
   styled. Manual cleanup if it ever recurs: Cloudflare dashboard → zone → Caching →
-  Configuration → Purge Everything (Nick's account; not done by the agent).
+  Configuration → Purge Everything (Nick's account; not done by the agent). **Live check
+  (2026-12-20, build `fbc62dd`):** site renders on both hostnames, new JS served as
+  `application/javascript`. SW registration fails on both live hostnames in the agent's built-in
+  browser only ("unknown error when fetching the script", while `sw.js` serves fine by curl); the
+  same build's SW installs and precaches on `localhost`, so not yet verified live on a real browser.
+- **Found 2026-12-20, not changed (needs Nick):** the live pages load Cloudflare Web Analytics
+  (`static.cloudflareinsights.com/beacon.min.js`), injected by Cloudflare, not by the app. That
+  conflicts with the "no analytics or tracking in v1" rule; turning it off is a Cloudflare
+  dashboard setting (Web Analytics for the Pages project/zone).
 - **Model words Above/Below setting (Nick request, 2026-12-19; recorded in SPEC Approved
   decisions):** `ModelPosition` type + `modelPosition` in `SheetSettings` (default `'above'`),
   `buildRowBlock` in `src/engine/layout.ts` (same row height; `MODEL_BELOW_EXTRA_DROP_MULT` 0.14),
