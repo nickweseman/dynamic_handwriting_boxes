@@ -202,14 +202,17 @@ did not happen.
     Andika Bold outline text for `a–z`, `A–Z`, `0–9` with hand-authored SVG centerline paths in
     `src/lib/traceGlyphs.ts` (`VECTOR_GLYPHS`, normalized 100 units = `1.0 × H`, y down, x=0
     center) rendered in `src/components/TraceGlyph.tsx` via two-pass round-cap/round-join strokes
-    (black outer tube `0.21 × H`, white inner channel `outer - 2 × outline` with `1.1 pt` floor,
+    (black outer tube `0.19 × H`, white inner channel `outer - 2 × outline` with `1.0 pt` floor,
     solid black start dots at `0.47 × innerW`, and hollow tittle fallback for `i`/`j` when
-    `startDotsOn` is off). Exact letterforms and dot counts match Nick's 3 drawings: serifless
-    `I`/`1`, no-top-bar `J`, open-top 2-dot `4`, kicked `q`, 2-dot straight `y`, 2-dot `Y`
-    (top-left + fork), single-dot `G`/`R`, 2 o'clock dots on `o`/`O`/`Q`/`0`/`8`/`9`/`a`/`d`/`g`/`q`,
-    and solid tittle + stem dots on `i`/`j`. Punctuation/unlisted symbols keep the hollow Andika
-    Bold fallback. `tests/traceGlyphs.test.ts` updated (61/61 tests pass). Visually verified in
-    headless Edge screenshots of `/?startdots` and `/`; pending Nick's review and paper print.
+    `startDotsOn` is off). Widened proportions after Nick's side-by-side feedback (cap height
+    `1.04 × H`, x-height `0.74 × H`, full round bowls and sturdy capitals ~`0.76–0.80` W/H,
+    `M`/`W` ~`1.13` W/H, lowercase `o`/`c`/`e`/`a`/`d`/`g`/`p`/`q` ~`1.0` W/H). Exact letterforms
+    and dot counts match Nick's 3 drawings: serifless `I`/`1`, no-top-bar `J`, open-top 2-dot `4`,
+    kicked `q`, 2-dot straight `y`, 2-dot `Y` (top-left + fork), single-dot `G`/`R`, 2 o'clock dots
+    on `o`/`O`/`Q`/`0`/`8`/`9`/`a`/`d`/`g`/`q`, and solid tittle + stem dots on `i`/`j`.
+    Punctuation/unlisted symbols keep the hollow Andika Bold fallback. `tests/traceGlyphs.test.ts`
+    updated (61/61 tests pass). Visually verified in headless Edge screenshots of `/?startdots` and
+    `/;` pending Nick's review and paper print.
 
 ### Phase 3 — batch 1 (2026-12-19): built and locally checked (real-iPad results above)
 
