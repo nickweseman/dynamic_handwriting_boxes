@@ -32,8 +32,10 @@ deploying.
   Not separately reported before approval: a normal 1-page/2-page sheet print on the iPad, a print
   from the Home Screen app, a Model-words-Below print, and the exit run by his son. Details in
   "Phase 3 — iPad test round 1" below.
-- **2026-12-20 round 2 (50% midline, wider N, multi-line comparison page — built, awaiting Nick's
-  review/print):**
+- **2026-12-20 round 2 (50% midline, wider capitals & N, multi-line comparison page — live at
+  `543a291`+, awaiting Nick's paper print/review):**
+  - Commits: `9247897` (50% midline, wider `N`, `/?compare`, build-number rule in `AGENTS.md`) →
+    `543a291` (all capitals `A–Z` widened ~12–15% + `WIDTH_MULT_UPPER = 0.94`).
   - **50% middle dotted line:** changed both Copy/Boxes rows (`ASCENDER_MULT` `1.6 → 2.0`, so x-height
     `1.0 H` is exact 50% of `2.0 H`; `PUNCT_HIGH_BOTTOM_MULT` `1.15 → 1.55`) and Trace rows
     (`TRACE_CAP_HEIGHT_MULT = 1.40`, `TRACE_X_HEIGHT_MULT = 0.70`, exact 50%; `TUBE_OUTER_WIDTH_UNITS = 20`,
@@ -52,9 +54,10 @@ deploying.
     model position/size, word gap, border weight), per-line printed labels, overflow warning (never
     auto-shrinks), and iPad AirPrint crop + in-tap `window.print()`.
   - **Verified:** `npm test` **72/72** (added `tests/compareLayout.test.ts` (4), 50% midline check in
-    `tests/modelGuides.test.ts`, wider-N check in `tests/traceGlyphs.test.ts`), `tsc --noEmit`,
-    `npm run build`, and built-in browser visual inspection of `/?compare` and `/?startdots`.
-    Committed and pushed to `master` for Cloudflare Pages deploy; not yet printed on paper.
+    `tests/modelGuides.test.ts`, wider-N check in `tests/traceGlyphs.test.ts`, uppercase width checks
+    in `tests/classify.test.ts`), `tsc --noEmit`, `npm run build`, and built-in browser visual
+    inspection of `/?compare` and `/?startdots`. Pushed to `master` for Cloudflare Pages deploy;
+    not yet printed on paper.
 - **2026-12-20 round: t/f/h letterforms APPROVED; site outage FIXED (Nick: "site works now").**
   Barred I, longer b/d stems, top/middle guide-line options and per-box model letters are live
   but not explicitly approved; nothing from this round printed yet. Live build `1085421`+.
