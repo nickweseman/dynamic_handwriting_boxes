@@ -17,7 +17,7 @@
  *   - Baseline:  y = 0     (centerline y = -12.5)
  *   - X-height:  y = -86   (centerline y = -73.5; lowercase o/c/e ~80×86, round and open)
  *   - Cap/Asc:   y = -110  (centerline y = -97.5; capitals ~80×110, M/W ~121×110)
- *   - t / f:     full cap/ascender height; crossbar centerline on the x-height line (-73.5)
+ *   - t / f:     centerline top -110 (taller than other ascenders); crossbar centerline -66
  *   - Descender: y = +44   (centerline y = +31.5)
  */
 
@@ -270,11 +270,12 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   },
   f: {
     // Widened again (Nick, 2026-12-20: "t and f are still too narrow").
-    // Taller too: hook apex at full tall height, longer straight stem above the x-height bar.
-    paths: ['M 27 -92 C 20 -99 -4 -101 -4 -88 L -4 -12.5', 'M -29 -73.5 L 22 -73.5'],
-    dots: [[27, -92], [-29, -73.5]],
+    // Taller than other ascenders (hook apex -110) with the bar a bit below the x-height line
+    // (-66), for more length above the bar (Nick, 2026-12-20: "little of each").
+    paths: ['M 27 -104.5 C 20 -111.5 -4 -113.5 -4 -100.5 L -4 -12.5', 'M -29 -66 L 22 -66'],
+    dots: [[27, -104.5], [-29, -66]],
     centerBoundsX: [-29, 27],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-110, -12.5],
   },
   g: {
     paths: [
@@ -371,11 +372,11 @@ export const VECTOR_GLYPHS: Record<string, VectorGlyph> = {
   },
   t: {
     // Widened crossbar (Nick, 2026-12-20).
-    // Stem now full tall height like l (Nick: more length above the bar); bar on the x-height line.
-    paths: ['M 0 -97.5 L 0 -12.5', 'M -27 -73.5 L 27 -73.5'],
-    dots: [[0, -97.5], [-27, -73.5]],
+    // Stem a bit taller than l and bar a bit below the x-height line (Nick, 2026-12-20).
+    paths: ['M 0 -110 L 0 -12.5', 'M -27 -66 L 27 -66'],
+    dots: [[0, -110], [-27, -66]],
     centerBoundsX: [-27, 27],
-    centerBoundsY: [-97.5, -12.5],
+    centerBoundsY: [-110, -12.5],
   },
   u: {
     paths: ['M -25 -73.5 L -25 -34 C -25 -9 20 -9 25 -34', 'M 25 -73.5 L 25 -12.5'],

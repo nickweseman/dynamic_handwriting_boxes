@@ -104,12 +104,14 @@ describe('start dots match Nick\'s reference drawings (2026-12-19)', () => {
     expect(I.centerBoundsX[1] - I.centerBoundsX[0]).toBeGreaterThanOrEqual(40);
   });
 
-  it('t and f are wide, reach full tall height, and cross on the x-height line (Nick, 2026-12-20)', () => {
+  it('t and f are wide, a bit taller than l, with the bar a bit below the x-height line (Nick, 2026-12-20)', () => {
     for (const ch of ['t', 'f']) {
       const g = VECTOR_GLYPHS[ch];
       expect(g.centerBoundsX[1] - g.centerBoundsX[0], ch).toBeGreaterThanOrEqual(50);
-      expect(g.centerBoundsY[0], ch).toBe(-97.5);
-      expect(g.dots[1][1], ch).toBe(-73.5);
+      expect(g.centerBoundsY[0], ch).toBe(-110);
+      expect(g.dots[1][1], ch).toBe(-66);
+      // at least 44 units of stem above the bar (was 24)
+      expect(g.dots[1][1] - g.centerBoundsY[0], ch).toBeGreaterThanOrEqual(44);
     }
   });
 

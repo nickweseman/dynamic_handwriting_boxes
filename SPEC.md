@@ -455,7 +455,8 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
   (`showStartMarker` forced off, removed from `SheetSvg` and `SettingsDrawer`, `72bcc99`).
 - **Letterform, guide-line and model-word changes (Nick, Dec 20, 2026):** capital `I` has top and
   bottom bars (3 start dots: stem, top bar, bottom bar); `t` and `f` are wider and taller (t stem
-  and f hook reach full tall-letter height, crossbars on the x-height line), and their boxes, with
+  and f hook rise a bit above the other tall letters and the crossbars sit a bit below the
+  x-height line, for a longer stroke above the bar), and their boxes, with
   `I`'s, moved from narrow (0.48) to default width (0.82); `b`/`d` bowls sit lower so the stem
   above the loop is longer. Optional dashed **middle** (x-height) and **top** guide lines join the
   baseline (settings `showMidLine`/`showTopLine`, default off); on Copy/Boxes rows they sit at the

@@ -67,6 +67,11 @@ did not happen.
   are 1.6 H. Commit `43c6612` stretched trace capitals/digits and raised b d f h k l t to 1.6 H
   (model letters shrunk to fit); Nick: "yuck ... they look awful" — reverted. Do not re-propose
   stretching trace letters to the tall-box height.
+- **t and f: "little of each" (Nick, 2026-12-20):** to lengthen the part above the crossbar, t's
+  stem top and f's hook apex rise to centerline -110 (outer ~1.23 H, a bit taller than l/h/caps
+  at 1.1 H) and both crossbars drop to centerline -66 (a bit below the x-height line). Stem above
+  the bar went from 24 to 44 units. Model t/f follow (same glyphs). Tests 66/66; checked in the
+  preview. Not printed; not yet reviewed by Nick.
 
 ### Phase 3 — iPad test round 1 (Nick, real iPad, 2026-12-19, build `6269fe3`)
 
