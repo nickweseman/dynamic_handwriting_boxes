@@ -17,17 +17,26 @@ deploying.
 
 ## Status (as of 2026-12-21)
 
-- **2026-12-21 iPad Home Screen PWA speech fix (awaiting Nick's iPad test):**
+- **2026-12-21 iPad Home Screen PWA speech fix (commit `1e87d6b`, awaiting Nick's iPad test):**
   - Reported by Nick on iPad Home Screen PWA: tapping Speak prompted for microphone permission, then
     Append/Replace flashed the red Listening button for a split second and snapped back to blue with
     no message.
-  - Fixed in `src/lib/speech.ts`: (1) only suppress `onerror: 'aborted'` when the user actually
-    stopped/cancelled (`cancelled || !wantListening`); browser-initiated aborts now show an error
-    banner (with the error code and an iPad Home Screen tip pointing to the keyboard mic or Safari);
-    (2) set `rec.continuous = false` on iPad (default `true` unchanged on PC/Edge; existing `onend`
-    restart loop handles continuous listening).
+  - Root causes: (1) iPadOS WebKit blocks or immediately aborts `webkitSpeechRecognition` in Home
+    Screen (`display: standalone`) web apps (WebKit Bug #225298) and often aborts on
+    `rec.continuous = true`; (2) `src/lib/speech.ts` previously swallowed all `onerror: 'aborted'`
+    events assuming they were user Cancel/Stop, so the UI optimistically flipped red then snapped
+    back to blue with no banner.
+  - Fixed in `src/lib/speech.ts` (Nick approved Option 1; Option 2 — replacing Speak with a
+    keyboard-mic prompt in iPad standalone mode — is deferred pending real-device test):
+    1. Only suppress `onerror: 'aborted'` when the user actually stopped/cancelled
+       (`cancelled || !wantListening`); browser-initiated aborts now show an error banner with the
+       error code (`aborted` / `service-not-allowed` / `not-allowed`) and, on iPad standalone PWA,
+       a tip pointing to the iPad keyboard mic key or Safari.
+    2. Added `SpeechOptions.continuous` defaulting to `detectDictationPlatform() !== 'ipad'`
+       (`false` on iPad, unchanged `true` on PC/Edge; existing `onend` restart loop handles
+       continuous listening).
   - Verified: `npm test` **75/75** (added 3 tests in `tests/speech.test.ts`), `tsc --noEmit`,
-    `npm run build`. Not yet tested on the real iPad.
+    `npm run build`. Pushed to `master` (`1e87d6b`). Not yet tested on the real iPad.
 - **Phase 1: CLOSED / PASS (Nick, 2026-12-19).** Physical print verified on Canon MF3010 in Edge
   at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start dots
   solid black after dark-mode inversion fix (`e6c216a`), Medium (`0.40 in`) default confirmed good
@@ -464,6 +473,16 @@ Commits, in order: `5e40dec` (I bars, t/f wider, b/d, guide lines, model letters
 
 Phases 0–3 are approved (Phase 3 "for now", 2026-12-19). Phase 4/5 items stay unbuilt unless Nick
 asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
+
+**0. 2026-12-21 iPad Home Screen PWA speech test (commit `1e87d6b`, waiting on Nick's real iPad):**
+- Nick needs to reopen the Home Screen PWA on iPad (confirm footer shows `Build 1e87d6b` or later)
+  and tap **Speak** (Append or Replace).
+- If `continuous = false` makes it work, verify multi-sentence dictation and close out.
+- If iPadOS WebKit still aborts/blocks in standalone mode, the new error banner will report the
+  exact WebKit error code (`aborted` / `service-not-allowed` / `not-allowed`). At that point,
+  revisit Option 2 with Nick: using `isStandaloneDisplay()` (`src/lib/platform.ts`) on iPad to
+  replace/adjust the Speak button in Home Screen mode so it focuses the textarea and guides to the
+  iPad keyboard mic key (or Safari).
 
 **1. Start-dot letters & sheet polish — APPROVED (Nick, 2026-12-19, `f91716a`–`72bcc99`).**
 - Live as the default Trace style across `SheetSvg`, `CalibrationSvg`, and `/?startdots`: custom
