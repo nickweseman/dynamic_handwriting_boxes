@@ -271,4 +271,79 @@ describe('createSpeechController (Phase 0 Edge findings & guards)', () => {
     expect(interims).toContain('Many peo');
     expect(finals).toEqual(['Many people']);
   });
+
+  it('surfaces browser-initiated aborted errors instead of silently returning to idle', () => {
+    const instances: MockRecognition[] = [];
+    const errors: string[] = [];
+    const states: string[] = [];
+
+    const ctrl = createSpeechController(
+      {
+        onStateChange: (s) => states.push(s),
+        onError: (e) => errors.push(e),
+      },
+      {
+        createRecognition: () => {
+          const m = new MockRecognition();
+          instances.push(m);
+          return m;
+        },
+      },
+    );
+
+    ctrl.start();
+    instances[0].onerror?.({ error: 'aborted' });
+    instances[0].onend?.();
+    vi.advanceTimersByTime(500);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(/aborted/i);
+    expect(states[states.length - 1]).toBe('idle');
+    expect(instances).toHaveLength(1);
+  });
+
+  it('suppresses aborted error when it fires during user-initiated stop', () => {
+    const instances: MockRecognition[] = [];
+    const errors: string[] = [];
+
+    const ctrl = createSpeechController(
+      { onError: (e) => errors.push(e) },
+      {
+        createRecognition: () => {
+          const m = new MockRecognition();
+          // Override stop so it emits aborted before onend, like some browsers do
+          m.stop = () => {
+            m.stopped = true;
+            m.onerror?.({ error: 'aborted' });
+            m.onend?.();
+          };
+          instances.push(m);
+          return m;
+        },
+      },
+    );
+
+    ctrl.start();
+    ctrl.stop();
+    expect(errors).toEqual([]);
+  });
+
+  it('respects continuous option (false on iPad workaround)', () => {
+    const instances: MockRecognition[] = [];
+    const ctrl = createSpeechController(
+      {},
+      {
+        continuous: false,
+        createRecognition: () => {
+          const m = new MockRecognition();
+          instances.push(m);
+          return m;
+        },
+      },
+    );
+
+    ctrl.start();
+    expect(instances[0].continuous).toBe(false);
+    ctrl.destroy();
+  });
 });

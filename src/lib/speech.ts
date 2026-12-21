@@ -1,4 +1,4 @@
-import { osDictationPhrase } from './platform.ts';
+import { detectDictationPlatform, isStandaloneDisplay, osDictationPhrase } from './platform.ts';
 
 /**
  * Web Speech API recognition wrapper behind a small internal interface.
@@ -73,6 +73,8 @@ export interface SpeechOptions {
   restartDelayMs?: number;
   /** Max consecutive empty `end` events before stopping the restart loop (default 3). */
   maxConsecutiveEmptyEnds?: number;
+  /** Whether to set `rec.continuous` (default `true`, except `false` on iPad where WebKit often aborts continuous mode). */
+  continuous?: boolean;
   /** Optional factory for dependency injection in tests. */
   createRecognition?: () => SpeechRecognitionLike | null;
 }
@@ -93,10 +95,20 @@ export function isSpeechRecognitionSupported(): boolean {
 }
 
 function formatSpeechError(code: string): string {
+  const isIpadStandalone = detectDictationPlatform() === 'ipad' && isStandaloneDisplay();
   switch (code) {
     case 'not-allowed':
+      return `Microphone permission was blocked (${code}). Allow the mic for this site in your browser settings, or type below / use ${osDictationPhrase()}.`;
     case 'service-not-allowed':
-      return `Microphone permission was blocked. Allow the mic for this site in your browser settings, or type below / use ${osDictationPhrase()}.`;
+      if (isIpadStandalone) {
+        return `In-app speech isn't available in iPad Home Screen apps (${code}). Tap the text box and use the microphone key on the iPad keyboard, or open this site in Safari.`;
+      }
+      return `Microphone permission was blocked (${code}). Allow the mic for this site in your browser settings, or type below / use ${osDictationPhrase()}.`;
+    case 'aborted':
+      if (isIpadStandalone) {
+        return `Speech recognition was stopped by the browser (aborted). In iPad Home Screen apps, Apple sometimes blocks in-app speech — tap the text box and use the microphone key on the iPad keyboard, or open this site in Safari.`;
+      }
+      return `Speech recognition was stopped by the browser (aborted). Try tapping Speak again, or type below / use ${osDictationPhrase()}.`;
     case 'audio-capture':
       return 'No microphone was found. Check your mic or type below.';
     case 'network':
@@ -117,6 +129,7 @@ export function createSpeechController(
   const noSpeechTimeoutMs = options.noSpeechTimeoutMs ?? 15000;
   const restartDelayMs = options.restartDelayMs ?? 120;
   const maxConsecutiveEmptyEnds = options.maxConsecutiveEmptyEnds ?? 3;
+  const continuous = options.continuous ?? detectDictationPlatform() !== 'ipad';
 
   const factory =
     options.createRecognition ??
@@ -231,7 +244,7 @@ export function createSpeechController(
 
     rec.lang = lang;
     rec.interimResults = true;
-    rec.continuous = true;
+    rec.continuous = continuous;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
@@ -296,7 +309,7 @@ export function createSpeechController(
       clearAllTimers();
       callbacks.onInterim?.('');
 
-      if (event.error === 'aborted') {
+      if (event.error === 'aborted' && (cancelled || !wantListening)) {
         // User-initiated cancel/stop
         wantListening = false;
         return;

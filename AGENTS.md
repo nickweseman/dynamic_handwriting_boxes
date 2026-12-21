@@ -15,8 +15,19 @@ did not happen. **For every new release/push, always report the 7-char build num
 to Nick** so he can verify the footer on `boxes.nickweseman.com` once Cloudflare Pages finishes
 deploying.
 
-## Status (as of 2026-12-20)
+## Status (as of 2026-12-21)
 
+- **2026-12-21 iPad Home Screen PWA speech fix (awaiting Nick's iPad test):**
+  - Reported by Nick on iPad Home Screen PWA: tapping Speak prompted for microphone permission, then
+    Append/Replace flashed the red Listening button for a split second and snapped back to blue with
+    no message.
+  - Fixed in `src/lib/speech.ts`: (1) only suppress `onerror: 'aborted'` when the user actually
+    stopped/cancelled (`cancelled || !wantListening`); browser-initiated aborts now show an error
+    banner (with the error code and an iPad Home Screen tip pointing to the keyboard mic or Safari);
+    (2) set `rec.continuous = false` on iPad (default `true` unchanged on PC/Edge; existing `onend`
+    restart loop handles continuous listening).
+  - Verified: `npm test` **75/75** (added 3 tests in `tests/speech.test.ts`), `tsc --noEmit`,
+    `npm run build`. Not yet tested on the real iPad.
 - **Phase 1: CLOSED / PASS (Nick, 2026-12-19).** Physical print verified on Canon MF3010 in Edge
   at Scale = Actual size: calibration square exact `1.00 × 1.00 in`, boxes/model words/start dots
   solid black after dark-mode inversion fix (`e6c216a`), Medium (`0.40 in`) default confirmed good
