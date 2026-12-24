@@ -9,6 +9,22 @@ import {
   type SheetSettings,
 } from './engine/index.ts';
 import { CalibrationSvg } from './components/CalibrationSvg.tsx';
+import {
+  AlertIcon,
+  AppMark,
+  ColumnsIcon,
+  DotsGridIcon,
+  EmptyBoxesIllustration,
+  EyeIcon,
+  MicIcon,
+  PrinterIcon,
+  RulerIcon,
+  SlidersIcon,
+  SpeakerIcon,
+  StopCircleIcon,
+  TrashIcon,
+  UndoIcon,
+} from './components/Icons.tsx';
 import { SettingsDrawer } from './components/SettingsDrawer.tsx';
 import { SheetSvg } from './components/SheetSvg.tsx';
 import {
@@ -283,96 +299,90 @@ export function App() {
         ? '11in 8.5in'
         : '8.5in 11in';
 
+  const modeSummary = sheet.settings.rowModes
+    .map((m) => m[0].toUpperCase() + m.slice(1))
+    .join(' → ');
+
   return (
     <>
       <style>{`@media print { @page { size: ${activePageSizeCss}; margin: 0; } }`}</style>
 
       {/* Screen UI */}
-      <div className="no-print min-h-screen pb-24 safe-top safe-bottom">
-        {/* Header */}
-        <header
-          className="sticky top-0 z-30 border-b"
-          style={{
-            backgroundColor: 'var(--surface)',
-            borderColor: 'var(--border)',
-          }}
-        >
+      <div className="no-print min-h-screen pb-20 safe-top safe-bottom">
+        {/* Frosted sticky header */}
+        <header className="ui-header sticky top-0 z-30">
           <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 py-3 safe-x">
-            <div>
-              <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Handwriting Boxes</h1>
-              <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
-                x-height {sheet.settings.xHeightIn.toFixed(2)} in ·{' '}
-                {sheet.settings.rowModes.map((m) => m[0].toUpperCase() + m.slice(1)).join(' → ')}
-              </p>
+            <div className="flex min-w-0 items-center gap-3">
+              <AppMark size={36} className="shrink-0" />
+              <div className="min-w-0">
+                <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+                  Handwriting Boxes
+                </h1>
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs">
+                  <span
+                    className="tabular-nums rounded-md px-1.5 py-0.5 font-medium"
+                    style={{
+                      backgroundColor: 'var(--surface-subtle)',
+                      color: 'var(--text-muted)',
+                      border: '1px solid var(--border)',
+                    }}
+                  >
+                    x-height {sheet.settings.xHeightIn.toFixed(2)} in
+                  </span>
+                  <span
+                    className="rounded-md px-1.5 py-0.5 font-medium"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-soft-text)',
+                    }}
+                  >
+                    {modeSummary}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSettingsOpen(true)}
-                className="min-h-12 min-w-12 rounded-xl px-4 text-sm font-semibold"
-                style={{
-                  backgroundColor: 'var(--surface-subtle)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text)',
-                }}
+                className="ui-btn ui-btn-secondary flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold sm:px-4"
               >
-                Settings
+                <SlidersIcon size={17} />
+                <span>Settings</span>
               </button>
               <button
                 type="button"
                 onClick={() => triggerPrint('sheet')}
-                className="min-h-12 min-w-12 rounded-xl px-5 text-base font-bold shadow-sm"
-                style={{
-                  backgroundColor: 'var(--accent)',
-                  color: 'var(--accent-text)',
-                }}
+                className="ui-btn ui-btn-primary flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-4 text-base font-bold sm:px-5"
               >
-                Print
+                <PrinterIcon size={18} />
+                <span>Print</span>
               </button>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-5xl flex-col gap-5 py-5 safe-x">
-          {/* Speech & Text input card */}
-          <section
-            className="rounded-2xl border p-4 shadow-sm sm:p-5"
-            style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            {/* Kid-facing Speech + Read-Back Bar */}
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <main className="mx-auto flex max-w-5xl flex-col gap-6 py-5 safe-x">
+          {/* Speech & Text Composer Card */}
+          <section className="ui-card rounded-2xl p-4 sm:p-6">
+            {/* Primary Voice + Read-Back Action Bar */}
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 {isListening ? (
                   <>
                     <button
                       type="button"
                       onClick={stopDictation}
-                      className="flex min-h-14 min-w-14 items-center gap-2.5 rounded-xl px-5 text-base font-bold shadow-sm"
-                      style={{
-                        backgroundColor: 'var(--recording)',
-                        color: 'var(--recording-text)',
-                      }}
+                      className="ui-btn ui-btn-recording flex min-h-14 min-w-14 items-center gap-2.5 rounded-xl px-5 text-base font-bold"
                     >
-                      <span
-                        className="inline-block h-3 w-3 animate-pulse rounded-full"
-                        style={{ backgroundColor: 'var(--recording-text)' }}
-                        aria-hidden="true"
-                      />
+                      <StopCircleIcon size={20} />
                       <span>Listening… Tap to Stop</span>
                     </button>
                     <button
                       type="button"
                       onClick={cancelDictation}
-                      className="min-h-14 min-w-12 rounded-xl px-4 text-sm font-bold"
-                      style={{
-                        backgroundColor: 'var(--surface-subtle)',
-                        border: '1px solid var(--border-strong)',
-                        color: 'var(--text)',
-                      }}
+                      className="ui-btn ui-btn-secondary min-h-14 min-w-12 rounded-xl px-4 text-sm font-semibold"
                     >
                       Cancel
                     </button>
@@ -383,50 +393,43 @@ export function App() {
                       <button
                         type="button"
                         onClick={() => startDictation('append')}
-                        className="min-h-14 min-w-14 rounded-xl px-5 text-base font-bold shadow-sm"
-                        style={{
-                          backgroundColor: 'var(--accent)',
-                          color: 'var(--accent-text)',
-                        }}
+                        className="ui-btn ui-btn-primary flex min-h-14 min-w-14 items-center gap-2 rounded-xl px-5 text-base font-bold"
                       >
-                        Speak (Append)
+                        <MicIcon size={19} />
+                        <span>Speak (Append)</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => startDictation('replace')}
-                        className="min-h-14 min-w-14 rounded-xl px-4 text-base font-bold"
-                        style={{
-                          backgroundColor: 'var(--accent-soft)',
-                          color: 'var(--accent-soft-text)',
-                          border: '1px solid var(--accent)',
-                        }}
+                        className="ui-btn ui-btn-soft flex min-h-14 min-w-14 items-center gap-2 rounded-xl px-4 text-base font-semibold"
                       >
-                        Speak (Replace)
+                        <MicIcon size={18} />
+                        <span>Replace</span>
                       </button>
                     </>
                   ) : (
                     <button
                       type="button"
                       onClick={() => startDictation('replace')}
-                      className="min-h-14 min-w-14 rounded-xl px-6 text-base font-bold shadow-sm"
-                      style={{
-                        backgroundColor: 'var(--accent)',
-                        color: 'var(--accent-text)',
-                      }}
+                      className="ui-btn ui-btn-primary flex min-h-14 min-w-14 items-center gap-2.5 rounded-xl px-6 text-base font-bold"
                     >
-                      Speak
+                      <MicIcon size={20} />
+                      <span>Speak</span>
                     </button>
                   )
                 ) : (
                   <span
-                    className="rounded-xl px-3 py-2 text-xs font-medium"
+                    className="flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium"
                     style={{
                       backgroundColor: 'var(--surface-subtle)',
                       border: '1px solid var(--border)',
                       color: 'var(--text-muted)',
                     }}
                   >
-                    Mic button unavailable here — type, paste, or use {osDictationPhrase()}.
+                    <MicIcon size={15} />
+                    <span>
+                      Mic button unavailable here — type, paste, or use {osDictationPhrase()}.
+                    </span>
                   </span>
                 )}
               </div>
@@ -437,17 +440,12 @@ export function App() {
                     type="button"
                     onClick={handleReadAll}
                     disabled={!sheet.text.trim()}
-                    className="min-h-12 min-w-12 rounded-xl px-4 text-sm font-bold disabled:opacity-40"
-                    style={{
-                      backgroundColor: isSpeakingAll
-                        ? 'var(--accent)'
-                        : 'var(--accent-soft)',
-                      color: isSpeakingAll
-                        ? 'var(--accent-text)'
-                        : 'var(--accent-soft-text)',
-                    }}
+                    className={`ui-btn flex min-h-12 min-w-12 items-center gap-2 rounded-xl px-4 text-sm font-semibold disabled:opacity-40 ${
+                      isSpeakingAll ? 'ui-btn-primary' : 'ui-btn-soft'
+                    }`}
                   >
-                    {isSpeakingAll ? 'Stop Reading' : 'Read Aloud'}
+                    {isSpeakingAll ? <StopCircleIcon size={17} /> : <SpeakerIcon size={17} />}
+                    <span>{isSpeakingAll ? 'Stop Reading' : 'Read Aloud'}</span>
                   </button>
                 )}
 
@@ -455,13 +453,10 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleUndo}
-                    className="min-h-12 rounded-xl px-3.5 text-sm font-semibold"
-                    style={{
-                      backgroundColor: 'var(--accent-soft)',
-                      color: 'var(--accent-soft-text)',
-                    }}
+                    className="ui-btn ui-btn-soft flex min-h-12 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold"
                   >
-                    {undoSnapshot.label}
+                    <UndoIcon size={16} />
+                    <span>{undoSnapshot.label}</span>
                   </button>
                 )}
 
@@ -469,14 +464,10 @@ export function App() {
                   type="button"
                   onClick={handleClear}
                   disabled={!sheet.text || isListening}
-                  className="min-h-12 rounded-xl px-3.5 text-sm font-semibold disabled:opacity-40"
-                  style={{
-                    backgroundColor: 'var(--surface-subtle)',
-                    border: '1px solid var(--border)',
-                    color: 'var(--text)',
-                  }}
+                  className="ui-btn ui-btn-secondary flex min-h-12 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold disabled:opacity-40"
                 >
-                  Clear
+                  <TrashIcon size={16} />
+                  <span>Clear</span>
                 </button>
               </div>
             </div>
@@ -486,20 +477,27 @@ export function App() {
               <div
                 role="status"
                 aria-live="polite"
-                className="mb-3 rounded-xl border px-3.5 py-2.5 text-sm"
+                className="mb-3.5 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm"
                 style={{
                   backgroundColor: 'var(--accent-soft)',
                   borderColor: 'var(--accent)',
                   color: 'var(--accent-soft-text)',
                 }}
               >
+                <span
+                  className="inline-block h-2.5 w-2.5 shrink-0 animate-pulse rounded-full"
+                  style={{ backgroundColor: 'var(--recording)' }}
+                  aria-hidden="true"
+                />
                 {interimText ? (
                   <span>
                     Hearing: <em>{interimText}</em>
                   </span>
                 ) : (
                   <span>
-                    Listening ({dictationModeRef.current === 'append' ? 'adding to text' : 'replacing text'}) — speak your sentence, then tap <strong>Stop</strong> when done.
+                    Listening (
+                    {dictationModeRef.current === 'append' ? 'adding to text' : 'replacing text'})
+                    — speak your sentence, then tap <strong>Stop</strong> when done.
                   </span>
                 )}
               </div>
@@ -509,7 +507,7 @@ export function App() {
             {speechBanner && (
               <div
                 role={speechBanner.kind === 'error' ? 'alert' : 'status'}
-                className="mb-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-sm"
+                className="mb-3.5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm"
                 style={{
                   backgroundColor:
                     speechBanner.kind === 'error' ? 'var(--warning-bg)' : 'var(--surface-subtle)',
@@ -519,16 +517,14 @@ export function App() {
                     speechBanner.kind === 'error' ? 'var(--warning-text)' : 'var(--text)',
                 }}
               >
-                <span>{speechBanner.message}</span>
+                <div className="flex items-start gap-2.5">
+                  <AlertIcon size={18} className="mt-0.5 shrink-0" />
+                  <span>{speechBanner.message}</span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSpeechBanner(null)}
-                  className="min-h-12 min-w-12 shrink-0 rounded-lg px-3 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'var(--surface)',
-                    border: '1px solid var(--border)',
-                    color: 'var(--text)',
-                  }}
+                  className="ui-btn ui-btn-secondary min-h-10 shrink-0 rounded-lg px-3 text-xs font-semibold"
                 >
                   Dismiss
                 </button>
@@ -549,28 +545,30 @@ export function App() {
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
-              className="w-full resize-y rounded-xl border p-3.5 text-xl leading-relaxed focus:outline-none focus:ring-2"
-              style={{
-                backgroundColor: 'var(--surface-subtle)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text)',
-                fontFamily: 'var(--font-model)',
-              }}
+              className="ui-input w-full resize-y rounded-xl p-4 text-xl leading-relaxed"
+              style={{ fontFamily: 'var(--font-model)' }}
             />
 
             {/* iPad: OS dictation is a first-class input path (works in Safari and Home Screen app) */}
             {isIpad && (
-              <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-                Tip: tap in the box, then tap the <strong>microphone key</strong> on the iPad keyboard
-                to dictate.
+              <p className="mt-2 text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+                Tip: tap in the box, then tap the <strong>microphone key</strong> on the iPad
+                keyboard to dictate.
               </p>
             )}
 
             {/* Tap-a-word read-back strip */}
             {ttsSupported && wordTokens.some((t) => t.speakable) && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5" aria-label="Tap a word to hear it">
-                <span className="mr-1 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-                  Tap a word to hear it:
+              <div
+                className="mt-3.5 flex flex-wrap items-center gap-1.5"
+                aria-label="Tap a word to hear it"
+              >
+                <span
+                  className="mr-1 inline-flex items-center gap-1 text-xs font-semibold"
+                  style={{ color: 'var(--text-muted)' }}
+                >
+                  <SpeakerIcon size={14} />
+                  <span>Tap a word:</span>
                 </span>
                 {wordTokens.map((token, idx) => {
                   if (!token.speakable) return null;
@@ -579,14 +577,10 @@ export function App() {
                     <button
                       key={`${idx}-${token.text}`}
                       type="button"
+                      data-active={active}
                       onClick={() => handleSpeakWord(token.text, idx)}
-                      className="min-h-12 min-w-12 rounded-lg px-3 py-1 text-lg font-medium"
-                      style={{
-                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                        color: active ? 'var(--accent-text)' : 'var(--text)',
-                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                        fontFamily: 'var(--font-model)',
-                      }}
+                      className="ui-btn ui-word-chip min-h-12 min-w-12 rounded-xl px-3 py-1 text-lg font-medium"
+                      style={{ fontFamily: 'var(--font-model)' }}
                     >
                       {token.text}
                     </button>
@@ -595,9 +589,13 @@ export function App() {
               </div>
             )}
 
-            {/* Kid-facing quick controls: Mode + Physical Size */}
-            <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Practice mode">
+            {/* Kid-facing quick controls: Mode + Physical Size segmented trays */}
+            <div className="mt-4 flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
+              <div
+                className="ui-tray flex w-full flex-wrap gap-1 rounded-xl p-1 sm:inline-flex sm:w-auto"
+                role="group"
+                aria-label="Practice mode"
+              >
                 {QUICK_MODES.map((m) => {
                   const active =
                     m.rowModes.length === sheet.settings.rowModes.length &&
@@ -606,13 +604,12 @@ export function App() {
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => updateSettings({ ...sheet.settings, rowModes: [...m.rowModes] })}
-                      className="min-h-12 min-w-12 rounded-xl px-4 text-sm font-bold"
-                      style={{
-                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                        color: active ? 'var(--accent-text)' : 'var(--text)',
-                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                      }}
+                      data-active={active}
+                      aria-pressed={active}
+                      onClick={() =>
+                        updateSettings({ ...sheet.settings, rowModes: [...m.rowModes] })
+                      }
+                      className="ui-btn ui-seg-item ui-seg-item-accent min-h-12 min-w-12 flex-1 rounded-lg px-3.5 text-sm font-semibold sm:flex-none"
                     >
                       {m.label}
                     </button>
@@ -620,42 +617,49 @@ export function App() {
                 })}
               </div>
 
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Box size presets">
+              <div
+                className="ui-tray flex w-full flex-wrap gap-1 rounded-xl p-1 sm:inline-flex sm:w-auto"
+                role="group"
+                aria-label="Box size presets"
+              >
                 {SIZE_PRESETS.map((p) => {
                   const active = Math.abs(sheet.settings.xHeightIn - p.xHeightIn) < 0.005;
                   return (
                     <button
                       key={p.id}
                       type="button"
+                      data-active={active}
+                      aria-pressed={active}
                       onClick={() => updateSettings({ ...sheet.settings, xHeightIn: p.xHeightIn })}
-                      className="min-h-12 min-w-12 rounded-xl px-3 text-sm font-semibold"
-                      style={{
-                        backgroundColor: active ? 'var(--accent-soft)' : 'var(--surface-subtle)',
-                        color: active ? 'var(--accent-soft-text)' : 'var(--text)',
-                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                      }}
+                      className="ui-btn ui-seg-item tabular-nums min-h-12 min-w-12 flex-1 rounded-lg px-3 text-sm font-semibold sm:flex-none"
                     >
-                      {p.shortLabel} {p.xHeightIn.toFixed(2)}&quot;
+                      <span>{p.shortLabel}</span>{' '}
+                      <span className="font-normal opacity-80">{p.xHeightIn.toFixed(2)}&quot;</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Stats + Calibration + Peek */}
+            {/* Secondary Utility Row: Stats + Peek + Parent Tools */}
             <div
-              className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3 text-sm"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-3.5 text-xs sm:text-sm"
               style={{ borderTop: '1px solid var(--border)', color: 'var(--text-muted)' }}
             >
-              <div>
-                <strong>{layout.sentenceCount}</strong>{' '}
-                {layout.sentenceCount === 1 ? 'sentence' : 'sentences'} ·{' '}
-                <strong>{layout.wordCount}</strong> {layout.wordCount === 1 ? 'word' : 'words'} ·{' '}
-                <strong>{layout.pages.length}</strong>{' '}
-                {layout.pages.length === 1 ? 'page' : 'pages'} ({sheet.settings.orientation})
+              <div className="tabular-nums flex flex-wrap items-center gap-1.5">
+                <strong style={{ color: 'var(--text)' }}>{layout.sentenceCount}</strong>
+                <span>{layout.sentenceCount === 1 ? 'sentence' : 'sentences'}</span>
+                <span aria-hidden="true">·</span>
+                <strong style={{ color: 'var(--text)' }}>{layout.wordCount}</strong>
+                <span>{layout.wordCount === 1 ? 'word' : 'words'}</span>
+                <span aria-hidden="true">·</span>
+                <strong style={{ color: 'var(--text)' }}>{layout.pages.length}</strong>
+                <span>
+                  {layout.pages.length === 1 ? 'page' : 'pages'} ({sheet.settings.orientation})
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {hasBoxesOnlyRow && (
                   <button
                     type="button"
@@ -668,68 +672,53 @@ export function App() {
                     }}
                     onKeyUp={() => setPeekActive(false)}
                     onContextMenu={(e) => e.preventDefault()}
-                    className="min-h-12 rounded-xl px-4 text-sm font-semibold select-none"
+                    className={`ui-btn flex min-h-12 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold select-none ${
+                      peekActive ? 'ui-btn-primary' : 'ui-btn-soft'
+                    }`}
                     style={{
                       WebkitTouchCallout: 'none',
                       WebkitUserSelect: 'none',
-                      backgroundColor: peekActive ? 'var(--accent)' : 'var(--accent-soft)',
-                      color: peekActive ? 'var(--accent-text)' : 'var(--accent-soft-text)',
                     }}
                   >
-                    Hold to Peek
+                    <EyeIcon size={16} />
+                    <span>Hold to Peek</span>
                   </button>
                 )}
 
                 <a
                   href="/?startdots"
-                  className="flex min-h-12 items-center rounded-xl px-3.5 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'var(--surface-subtle)',
-                    color: 'var(--text)',
-                    border: '1px solid var(--border)',
-                  }}
+                  className="ui-btn ui-btn-ghost flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold sm:text-sm"
                 >
-                  Start-Dot Chart
+                  <DotsGridIcon size={15} />
+                  <span>Start-Dot Chart</span>
                 </a>
 
                 <a
                   href="/?compare"
-                  className="flex min-h-12 items-center rounded-xl px-3.5 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'var(--surface-subtle)',
-                    color: 'var(--text)',
-                    border: '1px solid var(--border)',
-                  }}
+                  className="ui-btn ui-btn-ghost flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold sm:text-sm"
                 >
-                  Compare Lines
+                  <ColumnsIcon size={15} />
+                  <span>Compare Lines</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={() => setShowCalibrationPreview((v) => !v)}
-                  className="min-h-12 rounded-xl px-3.5 text-sm font-semibold"
-                  style={{
-                    backgroundColor: showCalibrationPreview
-                      ? 'var(--accent-soft)'
-                      : 'var(--surface-subtle)',
-                    color: showCalibrationPreview ? 'var(--accent-soft-text)' : 'var(--text)',
-                    border: '1px solid var(--border)',
-                  }}
+                  className={`ui-btn flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold sm:text-sm ${
+                    showCalibrationPreview ? 'ui-btn-soft' : 'ui-btn-ghost'
+                  }`}
                 >
-                  {showCalibrationPreview ? 'Back to Sheet' : 'Calibration Page'}
+                  <RulerIcon size={15} />
+                  <span>{showCalibrationPreview ? 'Back to Sheet' : 'Calibration'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => triggerPrint('calibration')}
-                  className="min-h-12 rounded-xl px-3.5 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'var(--surface-subtle)',
-                    color: 'var(--text)',
-                    border: '1px solid var(--border)',
-                  }}
+                  className="ui-btn ui-btn-secondary flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold sm:text-sm"
                 >
-                  Print Calibration
+                  <PrinterIcon size={15} />
+                  <span>Print Calibration</span>
                 </button>
               </div>
             </div>
@@ -739,62 +728,79 @@ export function App() {
           {layout.warnings.length > 0 && (
             <div
               role="alert"
-              className="rounded-xl border px-4 py-3 text-sm"
+              className="flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm shadow-xs"
               style={{
                 backgroundColor: 'var(--warning-bg)',
                 borderColor: 'var(--warning-border)',
                 color: 'var(--warning-text)',
               }}
             >
-              {layout.warnings.map((w, idx) => (
-                <div key={idx}>
-                  <strong>Note:</strong> {w.message} Box size was kept at{' '}
-                  {sheet.settings.xHeightIn.toFixed(2)} in (never auto-shrunk).
-                </div>
-              ))}
+              <AlertIcon size={18} className="mt-0.5 shrink-0" />
+              <div className="flex flex-col gap-1">
+                {layout.warnings.map((w, idx) => (
+                  <div key={idx}>
+                    <strong>Note:</strong> {w.message} Box size was kept at{' '}
+                    {sheet.settings.xHeightIn.toFixed(2)} in (never auto-shrunk).
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
-          {/* Live Paginated Preview (or Calibration Preview) */}
-          <section className="flex flex-col gap-6" aria-label="Sheet preview">
+          {/* Live Paginated Paper Preview (or Calibration Preview) */}
+          <section className="flex flex-col gap-7" aria-label="Sheet preview">
             {showCalibrationPreview ? (
-              <div className="flex flex-col items-center gap-2">
-                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                  Calibration Page Preview (US Letter · 100% Scale Check)
+              <div className="flex flex-col items-center gap-2.5">
+                <div
+                  className="rounded-full px-3 py-1 text-xs font-semibold tracking-wide"
+                  style={{
+                    backgroundColor: 'var(--surface)',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  Calibration Page Preview · US Letter · 100% Scale Check
                 </div>
                 <div
-                  className="w-full max-w-3xl overflow-hidden rounded-lg border"
-                  style={{
-                    borderColor: 'var(--border)',
-                    boxShadow: 'var(--paper-shadow)',
-                  }}
+                  className="w-full max-w-3xl overflow-hidden rounded-md"
+                  style={{ boxShadow: 'var(--paper-shadow)' }}
                 >
                   <CalibrationSvg settings={sheet.settings} className="preview-svg" />
                 </div>
               </div>
             ) : (
               layout.pages.map((page) => (
-                <div key={page.pageIndex} className="flex flex-col items-center gap-2">
+                <div key={page.pageIndex} className="flex flex-col items-center gap-2.5">
                   <div
-                    className="text-xs font-semibold uppercase tracking-wide"
-                    style={{ color: 'var(--text-muted)' }}
+                    className="tabular-nums rounded-full px-3 py-1 text-xs font-semibold tracking-wide"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      color: 'var(--text-muted)',
+                      border: '1px solid var(--border)',
+                    }}
                   >
                     Page {page.pageIndex + 1} of {layout.pages.length} · US Letter ({page.widthIn} ×{' '}
                     {page.heightIn} in)
                   </div>
                   <div
-                    className="w-full max-w-3xl overflow-hidden rounded-lg border"
-                    style={{
-                      borderColor: 'var(--border)',
-                      boxShadow: 'var(--paper-shadow)',
-                    }}
+                    className="w-full max-w-3xl overflow-hidden rounded-md"
+                    style={{ boxShadow: 'var(--paper-shadow)' }}
                   >
                     {layout.wordCount === 0 ? (
                       <div
-                        className="flex aspect-[8.5/11] items-center justify-center p-8 text-center text-lg"
-                        style={{ backgroundColor: '#ffffff', color: 'var(--text-muted)' }}
+                        className="flex aspect-[8.5/11] flex-col items-center justify-center gap-4 p-8 text-center"
+                        style={{ backgroundColor: '#ffffff' }}
                       >
-                        Speak above, or type / paste a sentence to generate your letter boxes.
+                        <EmptyBoxesIllustration />
+                        <div className="max-w-sm space-y-1.5">
+                          <p className="text-lg font-semibold" style={{ color: 'var(--text)' }}>
+                            Ready for your sentence
+                          </p>
+                          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                            Tap <strong>Speak</strong> above, or type or paste a sentence, to
+                            generate printable handwriting boxes.
+                          </p>
+                        </div>
                       </div>
                     ) : (
                       <SheetSvg
@@ -812,7 +818,7 @@ export function App() {
 
           <footer
             className="pt-2 text-center text-xs"
-            style={{ color: 'var(--text-muted)' }}
+            style={{ color: 'var(--text-subtle)' }}
           >
             Build {__BUILD_INFO__}
           </footer>
@@ -844,11 +850,7 @@ export function App() {
                 page={page}
                 settings={layoutSettings}
                 className="print-svg"
-                cropIn={
-                  isIpad
-                    ? sheetPrintCrop(page)
-                    : undefined
-                }
+                cropIn={isIpad ? sheetPrintCrop(page) : undefined}
               />
             </div>
           ))

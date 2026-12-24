@@ -7,12 +7,13 @@ import {
 } from '../engine/index.ts';
 import { detectDictationPlatform } from '../lib/platform.ts';
 import { iosLayoutOptions, iosLayoutSettings, sheetPrintCrop } from '../lib/printArea.ts';
+import { AppMark, ArrowLeftIcon, PrinterIcon } from './Icons.tsx';
 import { SheetSvg } from './SheetSvg.tsx';
 
 /**
- * Hidden review page (`/?startdots`): every letter and digit as an outline trace letter with its
- * start dots, rendered by the real layout engine and sheet renderer, so Nick can check each start
- * point against what his son's school teaches before start dots are turned on for real sheets.
+ * Review page (`/?startdots`): every letter and digit as an outline trace letter with its
+ * start dots, rendered by the real layout engine and sheet renderer, so parents can check each
+ * start point against what school teaches.
  */
 const CHART_TEXT = [
   'a b c d e f g h i j k l m',
@@ -51,42 +52,65 @@ export function StartDotChart() {
   return (
     <>
       <style>{`@media print { @page { size: 8.5in 11in; margin: 0; } }`}</style>
-      <div className="no-print mx-auto flex max-w-3xl flex-col gap-4 p-5 safe-top safe-x">
-        <h1 className="text-xl font-bold">Start-dot chart (for parent review)</h1>
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          Each dot marks where a pen stroke starts. Check every letter and number against how
-          school teaches it, and note any that start in the wrong place.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={print}
-            className="min-h-12 rounded-xl px-5 text-base font-bold"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
-          >
-            Print chart
-          </button>
-          <a
-            href="/"
-            className="flex min-h-12 items-center rounded-xl px-4 text-sm font-semibold"
-            style={{ border: '1px solid var(--border)', color: 'var(--text)' }}
-          >
-            Back to the app
-          </a>
-        </div>
-        {layout.pages.map((page) => (
-          <div
-            key={page.pageIndex}
-            className="overflow-hidden rounded-lg border"
-            style={{ borderColor: 'var(--border)', boxShadow: 'var(--paper-shadow)' }}
-          >
-            <SheetSvg page={page} settings={settings} className="preview-svg" />
+      <div className="no-print min-h-screen pb-16 safe-top safe-bottom">
+        <header className="ui-header sticky top-0 z-30">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 py-3 safe-x">
+            <div className="flex items-center gap-3">
+              <AppMark size={34} className="shrink-0" />
+              <div>
+                <h1 className="text-lg font-bold tracking-tight sm:text-xl">Start-Dot Chart</h1>
+                <p className="text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Each dot marks where a pen stroke begins.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="/"
+                className="ui-btn ui-btn-secondary flex min-h-12 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold"
+              >
+                <ArrowLeftIcon size={16} />
+                <span>Back to App</span>
+              </a>
+              <button
+                type="button"
+                onClick={print}
+                className="ui-btn ui-btn-primary flex min-h-12 items-center gap-2 rounded-xl px-5 text-base font-bold"
+              >
+                <PrinterIcon size={18} />
+                <span>Print Chart</span>
+              </button>
+            </div>
           </div>
-        ))}
-        <footer className="pt-2 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-          Build {__BUILD_INFO__}
-        </footer>
+        </header>
+
+        <main className="mx-auto flex max-w-4xl flex-col items-center gap-5 py-6 safe-x">
+          {layout.pages.map((page) => (
+            <div key={page.pageIndex} className="flex w-full flex-col items-center gap-2.5">
+              <div
+                className="tabular-nums rounded-full px-3 py-1 text-xs font-semibold tracking-wide"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  color: 'var(--text-muted)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                Page {page.pageIndex + 1} of {layout.pages.length} · US Letter (8.5 × 11 in)
+              </div>
+              <div
+                className="w-full max-w-3xl overflow-hidden rounded-md"
+                style={{ boxShadow: 'var(--paper-shadow)' }}
+              >
+                <SheetSvg page={page} settings={settings} className="preview-svg" />
+              </div>
+            </div>
+          ))}
+          <footer className="pt-2 text-center text-xs" style={{ color: 'var(--text-subtle)' }}>
+            Build {__BUILD_INFO__}
+          </footer>
+        </main>
       </div>
+
       <div className="print-only" aria-hidden="true">
         {layout.pages.map((page) => (
           <div key={page.pageIndex} className="print-page">

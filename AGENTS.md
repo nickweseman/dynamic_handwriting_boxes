@@ -15,7 +15,26 @@ did not happen. **For every new release/push, always report the 7-char build num
 to Nick** so he can verify the footer on `boxes.nickweseman.com` once Cloudflare Pages finishes
 deploying.
 
-## Status (as of 2026-12-21)
+## Status (as of 2026-12-24)
+
+- **2026-12-24 UI polish pass (pushed to `master`):**
+  - Polished the screen UI across the main app (`src/App.tsx`), Parent Settings drawer
+    (`src/components/SettingsDrawer.tsx`), Line Comparison page (`src/components/CompareCalibration.tsx`),
+    and Start-Dot Chart (`src/components/StartDotChart.tsx`) without changing any box-engine, SVG
+    sheet, or print/AirPrint behavior:
+    - Refined theme-ready CSS variable palette in `src/index.css` (warm paper-desk canvas `#f3f2ee`,
+      frosted sticky header, refined cobalt accent `#2350c4`, layered card/paper shadows, smooth
+      hover/active/focus-visible transitions, custom range sliders, iOS-style toggle switches,
+      recording pulse ring, and slide-in drawer animation; `index.html` and
+      `public/manifest.webmanifest` theme/background colors updated to match).
+    - Added cohesive SVG icon set (`src/components/Icons.tsx`) including `AppMark` (3-box motif),
+      `EmptyBoxesIllustration`, and action/utility icons.
+    - Upgraded Mode and Box Size controls to segmented trays (`ui-tray`), visually quieted secondary
+      parent-tool links in the composer footer, added pill page badges and an illustrated empty state,
+      and grouped Parent Settings into clean section cards with Escape-to-close support.
+  - Verified: `npm test` **75/75**, `tsc --noEmit`, `npm run build`, and visual inspection in the
+    built-in browser across desktop (`1280×900`: main app, Settings drawer, `/?compare`) and iPad
+    portrait (`768×1024`, zero horizontal overflow, zero console errors).
 
 - **2026-12-21 iPad Home Screen PWA speech fix (commit `1e87d6b`, awaiting Nick's iPad test):**
   - Reported by Nick on iPad Home Screen PWA: tapping Speak prompted for microphone permission, then

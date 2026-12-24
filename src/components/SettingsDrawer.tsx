@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { IOS_PRINT_MARGIN_Y_IN } from '../lib/printArea.ts';
 import {
   ASCENDER_MULT,
@@ -11,6 +12,7 @@ import {
   type RowMode,
   type SheetSettings,
 } from '../engine/index.ts';
+import { CloseIcon, InfoIcon } from './Icons.tsx';
 
 export interface SettingsDrawerProps {
   open: boolean;
@@ -27,6 +29,64 @@ const MODE_LABELS: Record<RowMode, string> = {
   boxes: 'Boxes only',
 };
 
+function ToggleRow({
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <label
+      className={`flex min-h-11 items-center justify-between gap-3 py-1 ${
+        disabled ? 'cursor-not-allowed opacity-55' : 'cursor-pointer'
+      }`}
+    >
+      <div className="min-w-0">
+        <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>
+          {label}
+        </div>
+        {hint && (
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+            {hint}
+          </div>
+        )}
+      </div>
+      <span
+        className="ui-switch-track"
+        data-checked={checked}
+        data-disabled={Boolean(disabled)}
+      >
+        <input
+          type="checkbox"
+          className="sr-only"
+          checked={checked}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked)}
+        />
+        <span className="ui-switch-thumb" aria-hidden="true" />
+      </span>
+    </label>
+  );
+}
+
+function SectionHeading({ children }: { children: string }) {
+  return (
+    <h3
+      className="text-[11px] font-bold uppercase tracking-wider"
+      style={{ color: 'var(--text-subtle)' }}
+    >
+      {children}
+    </h3>
+  );
+}
+
 export function SettingsDrawer({
   open,
   settings,
@@ -34,6 +94,15 @@ export function SettingsDrawer({
   onClose,
   minMarginIn,
 }: SettingsDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const update = (patch: Partial<SheetSettings>) => {
@@ -57,8 +126,7 @@ export function SettingsDrawer({
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex justify-end"
-      style={{ backgroundColor: 'var(--overlay)' }}
+      className="no-print ui-drawer-backdrop fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
       aria-label="Parent settings"
@@ -66,20 +134,17 @@ export function SettingsDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div
-        className="flex h-full w-full max-w-md flex-col overflow-y-auto overscroll-contain p-5 shadow-2xl safe-top safe-bottom"
-        style={{
-          backgroundColor: 'var(--surface)',
-          color: 'var(--text)',
-          borderLeft: '1px solid var(--border)',
-        }}
-      >
+      <div className="ui-drawer-panel flex h-full w-full max-w-md flex-col shadow-2xl safe-top safe-bottom">
+        {/* Sticky Drawer Header */}
         <div
-          className="mb-4 flex items-center justify-between pb-3"
-          style={{ borderBottom: '1px solid var(--border)' }}
+          className="flex shrink-0 items-center justify-between gap-3 px-5 py-4"
+          style={{
+            backgroundColor: 'var(--surface)',
+            borderBottom: '1px solid var(--border)',
+          }}
         >
           <div>
-            <h2 className="text-lg font-bold">Parent Settings</h2>
+            <h2 className="text-lg font-bold tracking-tight">Parent Settings</h2>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               All dimensions are physical inches on US Letter paper.
             </p>
@@ -87,64 +152,67 @@ export function SettingsDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-12 min-w-12 rounded-lg px-3 text-sm font-semibold"
-            style={{
-              backgroundColor: 'var(--surface-subtle)',
-              border: '1px solid var(--border)',
-              color: 'var(--text)',
-            }}
+            className="ui-btn ui-btn-secondary flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl px-3.5 text-sm font-semibold"
           >
-            Done
+            <span>Done</span>
+            <CloseIcon size={16} />
           </button>
         </div>
 
-        <div className="flex flex-col gap-5 text-sm">
-          {/* Box size */}
-          <section className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between">
-              <label htmlFor="slider-xheight" className="font-semibold">
-                Box size (x-height)
-              </label>
-              <span className="font-mono text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-                {settings.xHeightIn.toFixed(2)} in (tall {(settings.xHeightIn * ASCENDER_MULT).toFixed(2)} in)
+        {/* Scrollable Content */}
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-5 text-sm">
+          {/* Box Size */}
+          <section
+            className="flex flex-col gap-3 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <SectionHeading>Box size (x-height)</SectionHeading>
+              <span
+                className="tabular-nums rounded-md px-2 py-0.5 font-mono text-xs font-semibold"
+                style={{ backgroundColor: 'var(--accent-soft)', color: 'var(--accent-soft-text)' }}
+              >
+                {settings.xHeightIn.toFixed(2)}&quot; · tall{' '}
+                {(settings.xHeightIn * ASCENDER_MULT).toFixed(2)}&quot;
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="ui-tray grid grid-cols-4 gap-1 rounded-xl p-1">
               {SIZE_PRESETS.map((p) => {
                 const active = Math.abs(settings.xHeightIn - p.xHeightIn) < 0.005;
                 return (
                   <button
                     key={p.id}
                     type="button"
+                    data-active={active}
+                    aria-pressed={active}
                     onClick={() => update({ xHeightIn: p.xHeightIn })}
-                    className="min-h-11 rounded-lg px-2 py-1 text-center text-xs font-semibold"
-                    style={{
-                      backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                      color: active ? 'var(--accent-text)' : 'var(--text)',
-                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                    }}
+                    className="ui-btn ui-seg-item ui-seg-item-accent tabular-nums min-h-11 rounded-lg px-1.5 py-1 text-center text-xs font-semibold"
                   >
                     <div>{p.shortLabel}</div>
-                    <div className="font-normal opacity-90">{p.xHeightIn.toFixed(2)}&quot;</div>
+                    <div className="font-normal opacity-85">{p.xHeightIn.toFixed(2)}&quot;</div>
                   </button>
                 );
               })}
             </div>
             <input
               id="slider-xheight"
+              aria-label="Box size x-height in inches"
               type="range"
               min={0.25}
               max={0.7}
               step={0.01}
               value={settings.xHeightIn}
               onChange={(e) => update({ xHeightIn: Number(e.target.value) })}
-              className="w-full"
+              className="ui-range w-full"
             />
           </section>
 
-          {/* Repeat rows */}
-          <section className="flex flex-col gap-2">
-            <span className="font-semibold">Repeat rows per line</span>
+          {/* Repeat Rows */}
+          <section
+            className="flex flex-col gap-3 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Repeat rows per line</SectionHeading>
             <div className="flex flex-wrap gap-1.5">
               {REPEAT_PRESETS.map((preset) => {
                 const active =
@@ -154,127 +222,139 @@ export function SettingsDrawer({
                   <button
                     key={preset.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => update({ rowModes: [...preset.rowModes] })}
-                    className="min-h-10 rounded-lg px-2.5 py-1 text-xs font-semibold"
-                    style={{
-                      backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                      color: active ? 'var(--accent-text)' : 'var(--text)',
-                      border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                    }}
+                    className={`ui-btn min-h-10 rounded-lg px-3 py-1 text-xs font-semibold ${
+                      active ? 'ui-btn-primary' : 'ui-btn-secondary'
+                    }`}
                   >
                     {preset.label}
                   </button>
                 );
               })}
             </div>
-            <div className="mt-1 flex items-center gap-2">
-              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Rows:
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                Number of rows
               </span>
-              {[1, 2, 3].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setRowCount(n)}
-                  className="min-h-9 min-w-9 rounded-md px-2 text-xs font-semibold"
-                  style={{
-                    backgroundColor:
-                      settings.rowModes.length === n ? 'var(--accent-soft)' : 'var(--surface-subtle)',
-                    color:
-                      settings.rowModes.length === n ? 'var(--accent-soft-text)' : 'var(--text)',
-                    border: '1px solid var(--border)',
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
+              <div className="ui-tray inline-flex gap-1 rounded-lg p-0.5">
+                {[1, 2, 3].map((n) => {
+                  const active = settings.rowModes.length === n;
+                  return (
+                    <button
+                      key={n}
+                      type="button"
+                      data-active={active}
+                      onClick={() => setRowCount(n)}
+                      className="ui-btn ui-seg-item min-h-8 min-w-9 rounded-md px-2 text-xs font-semibold"
+                    >
+                      {n}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
+
+            <div className="flex flex-col gap-2">
               {settings.rowModes.map((mode, idx) => (
                 <div key={idx} className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
                     Row {idx + 1}
                   </span>
-                  <div className="flex gap-1">
-                    {(['trace', 'copy', 'boxes'] as RowMode[]).map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => setRowModeAt(idx, m)}
-                        className="min-h-9 rounded-md px-2.5 text-xs font-semibold"
-                        style={{
-                          backgroundColor: mode === m ? 'var(--accent)' : 'var(--surface-subtle)',
-                          color: mode === m ? 'var(--accent-text)' : 'var(--text)',
-                          border: `1px solid ${mode === m ? 'var(--accent)' : 'var(--border)'}`,
-                        }}
-                      >
-                        {MODE_LABELS[m]}
-                      </button>
-                    ))}
+                  <div className="ui-tray inline-flex gap-0.5 rounded-lg p-0.5">
+                    {(['trace', 'copy', 'boxes'] as RowMode[]).map((m) => {
+                      const active = mode === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          data-active={active}
+                          onClick={() => setRowModeAt(idx, m)}
+                          className="ui-btn ui-seg-item ui-seg-item-accent min-h-8 rounded-md px-2.5 text-xs font-semibold"
+                        >
+                          {MODE_LABELS[m]}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* Page orientation & margins */}
-          <section className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <span className="font-semibold">Orientation</span>
-              <div className="grid grid-cols-2 gap-1.5">
-                {(['portrait', 'landscape'] as PageOrientation[]).map((ori) => (
-                  <button
-                    key={ori}
-                    type="button"
-                    onClick={() => update({ orientation: ori })}
-                    className="min-h-10 rounded-lg px-2 text-xs font-semibold capitalize"
-                    style={{
-                      backgroundColor:
-                        settings.orientation === ori ? 'var(--accent)' : 'var(--surface-subtle)',
-                      color: settings.orientation === ori ? 'var(--accent-text)' : 'var(--text)',
-                      border: `1px solid ${settings.orientation === ori ? 'var(--accent)' : 'var(--border)'}`,
-                    }}
-                  >
-                    {ori}
-                  </button>
-                ))}
+          {/* Page Layout */}
+          <section
+            className="flex flex-col gap-3 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Page layout</SectionHeading>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold">Orientation</span>
+                <div className="ui-tray grid grid-cols-2 gap-1 rounded-xl p-1">
+                  {(['portrait', 'landscape'] as PageOrientation[]).map((ori) => {
+                    const active = settings.orientation === ori;
+                    return (
+                      <button
+                        key={ori}
+                        type="button"
+                        data-active={active}
+                        onClick={() => update({ orientation: ori })}
+                        className="ui-btn ui-seg-item ui-seg-item-accent min-h-9 rounded-lg px-2 text-xs font-semibold capitalize"
+                      >
+                        {ori}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between">
-                <label htmlFor="slider-margin" className="font-semibold">
-                  Margins
-                </label>
-                <span className="font-mono text-xs">{settings.marginIn.toFixed(2)} in</span>
+              <div className="flex flex-col gap-1">
+                <div className="flex justify-between text-xs">
+                  <label htmlFor="slider-margin" className="font-semibold">
+                    Margins
+                  </label>
+                  <span className="tabular-nums font-mono" style={{ color: 'var(--text-muted)' }}>
+                    {settings.marginIn.toFixed(2)} in
+                  </span>
+                </div>
+                <input
+                  id="slider-margin"
+                  type="range"
+                  min={0.4}
+                  max={0.75}
+                  step={0.05}
+                  value={settings.marginIn}
+                  onChange={(e) => update({ marginIn: Number(e.target.value) })}
+                  className="ui-range mt-1 w-full"
+                />
               </div>
-              <input
-                id="slider-margin"
-                type="range"
-                min={0.4}
-                max={0.75}
-                step={0.05}
-                value={settings.marginIn}
-                onChange={(e) => update({ marginIn: Number(e.target.value) })}
-                className="mt-2 w-full"
-              />
-              {minMarginIn !== undefined && (
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  On iPad, sheets use wider margins (at least {minMarginIn.toFixed(2)} in sides,{' '}
-                  {IOS_PRINT_MARGIN_Y_IN.toFixed(2)} in top and bottom) so AirPrint prints boxes at true size.
-                </p>
-              )}
             </div>
+            {minMarginIn !== undefined && (
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                On iPad, sheets use wider margins (at least {minMarginIn.toFixed(2)} in sides,{' '}
+                {IOS_PRINT_MARGIN_Y_IN.toFixed(2)} in top and bottom) so AirPrint prints boxes at
+                true size.
+              </p>
+            )}
           </section>
 
-          {/* Fine spacing & stroke controls */}
-          <section className="flex flex-col gap-3">
+          {/* Fine Spacing & Letter Style */}
+          <section
+            className="flex flex-col gap-3.5 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Spacing &amp; letters</SectionHeading>
+
             <div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-xs">
                 <label htmlFor="slider-border" className="font-semibold">
                   Border weight
                 </label>
-                <span className="font-mono text-xs">{settings.borderWeightPt.toFixed(2)} pt</span>
+                <span className="tabular-nums font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {settings.borderWeightPt.toFixed(2)} pt
+                </span>
               </div>
               <input
                 id="slider-border"
@@ -284,16 +364,18 @@ export function SettingsDrawer({
                 step={0.25}
                 value={settings.borderWeightPt}
                 onChange={(e) => update({ borderWeightPt: Number(e.target.value) })}
-                className="w-full"
+                className="ui-range w-full"
               />
             </div>
 
             <div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-xs">
                 <label htmlFor="slider-wordgap" className="font-semibold">
                   Word gap
                 </label>
-                <span className="font-mono text-xs">{settings.wordGapMult.toFixed(2)} × H</span>
+                <span className="tabular-nums font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {settings.wordGapMult.toFixed(2)} × H
+                </span>
               </div>
               <input
                 id="slider-wordgap"
@@ -303,16 +385,18 @@ export function SettingsDrawer({
                 step={0.05}
                 value={settings.wordGapMult}
                 onChange={(e) => update({ wordGapMult: Number(e.target.value) })}
-                className="w-full"
+                className="ui-range w-full"
               />
             </div>
 
             <div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-xs">
                 <label htmlFor="slider-linegap" className="font-semibold">
                   Line gap
                 </label>
-                <span className="font-mono text-xs">{settings.lineGapMult.toFixed(2)} × H</span>
+                <span className="tabular-nums font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {settings.lineGapMult.toFixed(2)} × H
+                </span>
               </div>
               <input
                 id="slider-linegap"
@@ -322,16 +406,18 @@ export function SettingsDrawer({
                 step={0.05}
                 value={settings.lineGapMult}
                 onChange={(e) => update({ lineGapMult: Number(e.target.value) })}
-                className="w-full"
+                className="ui-range w-full"
               />
             </div>
 
             <div>
-              <div className="flex justify-between">
+              <div className="flex justify-between text-xs">
                 <label htmlFor="slider-modelfont" className="font-semibold">
                   Model word size (Copy mode)
                 </label>
-                <span className="font-mono text-xs">{Math.round(settings.modelFontScale * 100)}%</span>
+                <span className="tabular-nums font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {Math.round(settings.modelFontScale * 100)}%
+                </span>
               </div>
               <input
                 id="slider-modelfont"
@@ -341,13 +427,17 @@ export function SettingsDrawer({
                 step={0.05}
                 value={settings.modelFontScale}
                 onChange={(e) => update({ modelFontScale: Number(e.target.value) })}
-                className="w-full"
+                className="ui-range w-full"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold">Model words (Copy mode)</span>
-              <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Model word position">
+              <span className="text-xs font-semibold">Model words (Copy mode)</span>
+              <div
+                className="ui-tray grid grid-cols-2 gap-1 rounded-xl p-1"
+                role="group"
+                aria-label="Model word position"
+              >
                 {(
                   [
                     { id: 'above', label: 'Above the boxes' },
@@ -359,14 +449,10 @@ export function SettingsDrawer({
                     <button
                       key={p.id}
                       type="button"
+                      data-active={active}
                       aria-pressed={active}
                       onClick={() => update({ modelPosition: p.id })}
-                      className="min-h-11 rounded-lg px-2 text-xs font-semibold"
-                      style={{
-                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                        color: active ? 'var(--accent-text)' : 'var(--text)',
-                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                      }}
+                      className="ui-btn ui-seg-item ui-seg-item-accent min-h-10 rounded-lg px-2 text-xs font-semibold"
                     >
                       {p.label}
                     </button>
@@ -375,9 +461,13 @@ export function SettingsDrawer({
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <span className="font-semibold">Trace letters (Trace mode)</span>
-              <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Trace letter style">
+            <div className="flex flex-col gap-2 pt-1">
+              <span className="text-xs font-semibold">Trace letters (Trace mode)</span>
+              <div
+                className="ui-tray grid grid-cols-2 gap-1 rounded-xl p-1"
+                role="group"
+                aria-label="Trace letter style"
+              >
                 {(
                   [
                     { id: 'outline', label: 'Outline letters' },
@@ -389,37 +479,32 @@ export function SettingsDrawer({
                     <button
                       key={t.id}
                       type="button"
+                      data-active={active}
                       aria-pressed={active}
                       onClick={() => update({ traceStyle: t.id })}
-                      className="min-h-11 rounded-lg px-2 text-xs font-semibold"
-                      style={{
-                        backgroundColor: active ? 'var(--accent)' : 'var(--surface-subtle)',
-                        color: active ? 'var(--accent-text)' : 'var(--text)',
-                        border: `1px solid ${active ? 'var(--accent)' : 'var(--border)'}`,
-                      }}
+                      className="ui-btn ui-seg-item ui-seg-item-accent min-h-10 rounded-lg px-2 text-xs font-semibold"
                     >
                       {t.label}
                     </button>
                   );
                 })}
               </div>
-              <label className="flex min-h-10 items-center justify-between gap-3">
-                <span>Start dots (where each stroke begins)</span>
-                <input
-                  type="checkbox"
-                  checked={settings.startDotsOn}
-                  disabled={settings.traceStyle !== 'outline'}
-                  onChange={(e) => update({ startDotsOn: e.target.checked })}
-                  className="h-5 w-5"
-                />
-              </label>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Start dots work with outline letters. Check them first on the{' '}
-                <a href="/?startdots" className="underline" style={{ color: 'var(--accent)' }}>
+
+              <ToggleRow
+                label="Start dots"
+                hint="Show where each stroke begins (outline letters)"
+                checked={settings.startDotsOn}
+                disabled={settings.traceStyle !== 'outline'}
+                onChange={(checked) => update({ startDotsOn: checked })}
+              />
+
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                Check letterforms on the{' '}
+                <a href="/?startdots" className="font-medium underline" style={{ color: 'var(--accent)' }}>
                   start-dot chart
                 </a>
-                , or print 3 different sizes/styles side by side on the{' '}
-                <a href="/?compare" className="underline" style={{ color: 'var(--accent)' }}>
+                , or print 3 sizes side by side on the{' '}
+                <a href="/?compare" className="font-medium underline" style={{ color: 'var(--accent)' }}>
                   line comparison page
                 </a>
                 .
@@ -427,48 +512,46 @@ export function SettingsDrawer({
             </div>
           </section>
 
-          {/* Visual cues & header */}
-          <section className="flex flex-col gap-2.5">
-            <span className="font-semibold">Sheet guides &amp; header</span>
-            <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Dashed baseline (bottom line)</span>
-              <input
-                type="checkbox"
+          {/* Visual Cues & Header */}
+          <section
+            className="flex flex-col gap-2 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Sheet guides &amp; header</SectionHeading>
+            <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
+              <ToggleRow
+                label="Dashed baseline"
+                hint="Bottom writing line"
                 checked={settings.showBaseline}
-                onChange={(e) => update({ showBaseline: e.target.checked })}
-                className="h-5 w-5"
+                onChange={(checked) => update({ showBaseline: checked })}
               />
-            </label>
-            <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Dashed middle line (x-height)</span>
-              <input
-                type="checkbox"
+              <ToggleRow
+                label="Dashed middle line"
+                hint="50% x-height guide"
                 checked={settings.showMidLine}
-                onChange={(e) => update({ showMidLine: e.target.checked })}
-                className="h-5 w-5"
+                onChange={(checked) => update({ showMidLine: checked })}
               />
-            </label>
-            <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Dashed top line (tall letters)</span>
-              <input
-                type="checkbox"
+              <ToggleRow
+                label="Dashed top line"
+                hint="Tall letter guide"
                 checked={settings.showTopLine}
-                onChange={(e) => update({ showTopLine: e.target.checked })}
-                className="h-5 w-5"
+                onChange={(checked) => update({ showTopLine: checked })}
               />
-            </label>
-            <label className="flex min-h-10 items-center justify-between gap-3">
-              <span>Name / Date header on page 1</span>
-              <input
-                type="checkbox"
+              <ToggleRow
+                label="Name / Date header"
+                hint="Printed at top of page 1"
                 checked={settings.showHeader}
-                onChange={(e) => update({ showHeader: e.target.checked })}
-                className="h-5 w-5"
+                onChange={(checked) => update({ showHeader: checked })}
               />
-            </label>
-            <div className="flex flex-col gap-1">
-              <label htmlFor="input-sheet-title" className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                Optional sheet title (printed at top of page 1)
+            </div>
+
+            <div className="flex flex-col gap-1.5 pt-2">
+              <label
+                htmlFor="input-sheet-title"
+                className="text-xs font-medium"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Optional sheet title (page 1)
               </label>
               <input
                 id="input-sheet-title"
@@ -476,66 +559,65 @@ export function SettingsDrawer({
                 value={settings.headerTitle}
                 onChange={(e) => update({ headerTitle: e.target.value })}
                 placeholder="Leave blank for clean sheet"
-                className="min-h-11 rounded-lg px-3 text-base"
-                style={{
-                  backgroundColor: 'var(--surface-subtle)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text)',
-                }}
+                className="ui-input min-h-11 rounded-xl px-3.5 text-sm"
               />
             </div>
           </section>
 
-          {/* Case handling */}
-          <section className="flex flex-col gap-2">
-            <span className="font-semibold">Case on printed sheet</span>
-            <div className="grid grid-cols-3 gap-1.5">
+          {/* Case Handling */}
+          <section
+            className="flex flex-col gap-2.5 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Case on printed sheet</SectionHeading>
+            <div className="ui-tray grid grid-cols-3 gap-1 rounded-xl p-1">
               {(
                 [
                   { id: 'as-typed', label: 'As typed' },
                   { id: 'lowercase', label: 'lowercase' },
                   { id: 'sentence-case', label: 'Sentence' },
                 ] as Array<{ id: CaseTransform; label: string }>
-              ).map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => update({ caseTransform: c.id })}
-                  className="min-h-10 rounded-lg px-2 text-xs font-semibold"
-                  style={{
-                    backgroundColor:
-                      settings.caseTransform === c.id ? 'var(--accent)' : 'var(--surface-subtle)',
-                    color: settings.caseTransform === c.id ? 'var(--accent-text)' : 'var(--text)',
-                    border: `1px solid ${settings.caseTransform === c.id ? 'var(--accent)' : 'var(--border)'}`,
-                  }}
-                >
-                  {c.label}
-                </button>
-              ))}
+              ).map((c) => {
+                const active = settings.caseTransform === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    data-active={active}
+                    onClick={() => update({ caseTransform: c.id })}
+                    className="ui-btn ui-seg-item ui-seg-item-accent min-h-10 rounded-lg px-2 text-xs font-semibold"
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
             </div>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               Applies to the sheet only — your original text is never modified.
             </p>
           </section>
 
-          {/* Privacy & dictation note */}
+          {/* Privacy & Dictation Note */}
           <section
-            className="rounded-lg p-3 text-xs leading-relaxed"
+            className="flex items-start gap-2.5 rounded-2xl border p-3.5 text-xs leading-relaxed"
             style={{
-              backgroundColor: 'var(--surface-subtle)',
-              border: '1px solid var(--border)',
+              backgroundColor: 'var(--surface)',
+              borderColor: 'var(--border)',
               color: 'var(--text-muted)',
             }}
           >
-            <strong style={{ color: 'var(--text)' }}>Privacy &amp; dictation:</strong> Settings and
-            text stay in this browser only (no server, account, or tracking). When browser speech
-            recognition is used, audio is processed by the browser vendor
-            (Microsoft/Google/Apple), not by this app; this app stores no audio and sends nothing
-            anywhere else. Typing always works. OS dictation into the text box is also fully
-            supported: on Windows, <strong>Win + H</strong> voice typing; on iPad, tap the text box
-            and use the <strong>microphone key</strong> on the keyboard (Apple processes that
-            audio). On iPad, the Safari tab and the Home Screen app keep separate saved text and
-            settings.
+            <InfoIcon size={16} className="mt-0.5 shrink-0" />
+            <div>
+              <strong style={{ color: 'var(--text)' }}>Privacy &amp; dictation:</strong> Settings
+              and text stay in this browser only (no server, account, or tracking). When browser
+              speech recognition is used, audio is processed by the browser vendor
+              (Microsoft/Google/Apple), not by this app; this app stores no audio and sends nothing
+              anywhere else. Typing always works. OS dictation into the text box is also fully
+              supported: on Windows, <strong>Win + H</strong> voice typing; on iPad, tap the text
+              box and use the <strong>microphone key</strong> on the keyboard (Apple processes that
+              audio). On iPad, the Safari tab and the Home Screen app keep separate saved text and
+              settings.
+            </div>
           </section>
 
           {/* Reset */}
@@ -544,12 +626,7 @@ export function SettingsDrawer({
             onClick={() =>
               onChange({ ...DEFAULT_SETTINGS, rowModes: [...DEFAULT_SETTINGS.rowModes] })
             }
-            className="min-h-11 rounded-lg px-4 text-sm font-semibold"
-            style={{
-              backgroundColor: 'var(--danger-bg)',
-              color: 'var(--danger)',
-              border: '1px solid var(--border)',
-            }}
+            className="ui-btn ui-btn-danger min-h-11 rounded-xl px-4 text-sm font-semibold"
           >
             Reset all settings to defaults
           </button>
