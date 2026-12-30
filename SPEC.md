@@ -489,6 +489,12 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
     model position/size, word gap, border weight), preview them stacked on one US Letter page with
     per-line settings labels, and print them all on one sheet at exact physical size (including
     iPad AirPrint crop support). Never auto-shrinks; warns if the 3 lines overflow one page.
+- **Kid Mode main screen + 4 kid-selectable themes (Nick, Dec 30, 2026):** Main screen redesigned
+  as a clean, tactile Kid Mode studio (giant Speak button, big Andika text box, Read to Me +
+  tap-a-word chips, 1-tap theme picker with Ocean/Space/Dino/Sunshine themes, and big Print!
+  button — still no mascots or gamification). Mode, Box Size, and all parent tools (Print
+  Calibration, Preview Calibration, Compare Lines, Start-Dot Chart) now live inside the Parents
+  drawer so the main screen stays uncluttered and inviting for a 7-year-old.
 
 ## Open questions
 

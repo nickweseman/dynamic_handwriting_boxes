@@ -12,7 +12,14 @@ import {
   type RowMode,
   type SheetSettings,
 } from '../engine/index.ts';
-import { CloseIcon, InfoIcon } from './Icons.tsx';
+import {
+  CloseIcon,
+  ColumnsIcon,
+  DotsGridIcon,
+  InfoIcon,
+  PrinterIcon,
+  RulerIcon,
+} from './Icons.tsx';
 
 export interface SettingsDrawerProps {
   open: boolean;
@@ -21,6 +28,15 @@ export interface SettingsDrawerProps {
   onClose: () => void;
   /** iPad only: layout margin floor for true-size AirPrint (see src/lib/printArea.ts). */
   minMarginIn?: number;
+  /** Parent utility actions tucked inside the drawer to keep the main screen kid-focused. */
+  showCalibrationPreview: boolean;
+  onToggleCalibrationPreview: () => void;
+  onPrintCalibration: () => void;
+  sheetStats: {
+    sentences: number;
+    words: number;
+    pages: number;
+  };
 }
 
 const MODE_LABELS: Record<RowMode, string> = {
@@ -93,6 +109,10 @@ export function SettingsDrawer({
   onChange,
   onClose,
   minMarginIn,
+  showCalibrationPreview,
+  onToggleCalibrationPreview,
+  onPrintCalibration,
+  sheetStats,
 }: SettingsDrawerProps) {
   useEffect(() => {
     if (!open) return;
@@ -161,6 +181,68 @@ export function SettingsDrawer({
 
         {/* Scrollable Content */}
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-5 text-sm">
+          {/* Current Sheet Summary & Parent Tools */}
+          <section
+            className="flex flex-col gap-3 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SectionHeading>Parent tools</SectionHeading>
+              <span
+                className="tabular-nums text-xs font-medium"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                {sheetStats.sentences} {sheetStats.sentences === 1 ? 'sentence' : 'sentences'} ·{' '}
+                {sheetStats.words} {sheetStats.words === 1 ? 'word' : 'words'} · {sheetStats.pages}{' '}
+                {sheetStats.pages === 1 ? 'page' : 'pages'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onPrintCalibration();
+                }}
+                className="ui-btn ui-btn-primary flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
+              >
+                <PrinterIcon size={15} />
+                <span>Print Calibration</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onToggleCalibrationPreview();
+                  onClose();
+                }}
+                className={`ui-btn flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold ${
+                  showCalibrationPreview ? 'ui-btn-soft' : 'ui-btn-secondary'
+                }`}
+              >
+                <RulerIcon size={15} />
+                <span>{showCalibrationPreview ? 'Back to Sheet' : 'Preview Calibration'}</span>
+              </button>
+
+              <a
+                href="/?compare"
+                className="ui-btn ui-btn-secondary flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
+              >
+                <ColumnsIcon size={15} />
+                <span>Compare Lines</span>
+              </a>
+
+              <a
+                href="/?startdots"
+                className="ui-btn ui-btn-secondary flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
+              >
+                <DotsGridIcon size={15} />
+                <span>Start-Dot Chart</span>
+              </a>
+            </div>
+          </section>
+
           {/* Box Size */}
           <section
             className="flex flex-col gap-3 rounded-2xl border p-4"

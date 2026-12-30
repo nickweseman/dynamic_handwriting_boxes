@@ -15,7 +15,30 @@ did not happen. **For every new release/push, always report the 7-char build num
 to Nick** so he can verify the footer on `boxes.nickweseman.com` once Cloudflare Pages finishes
 deploying.
 
-## Status (as of 2026-12-24)
+## Status (as of 2026-12-30)
+
+- **2026-12-30 Kid Mode redesign + 4 kid-selectable themes (pushed to `master`):**
+  - Redesigned the main screen (`src/App.tsx`) to be an inviting, playful Kid Mode studio for a
+    7-year-old while keeping all box-engine, SVG sheet, and print/AirPrint behavior untouched:
+    - **4 kid-selectable CSS-variable themes** (`src/lib/themes.ts`, `src/index.css`, persisted in
+      `localStorage` under `dhb:v1:theme`, applied early in `src/main.tsx`, updates
+      `<meta name="theme-color">`): **Ocean** (default), **Space**, **Dino**, and **Sunshine**,
+      each with custom SVG icons (`WaveIcon`, `RocketIcon`, `LeafIcon`, `SunIcon`) in
+      `src/components/Icons.tsx` and subtle polka-dot studio backgrounds (never printed).
+    - **Chunky tactile 3D-press buttons & micro-animations:** oversized `Tap to Speak!` /
+      `Add More Words` / `New Sentence` buttons, pulsing recording state with animated sound-wave
+      bars, large Andika sentence box, `Read to Me`, bouncy tap-a-word chips, `Hold to Peek` (when
+      Boxes-only is active), `Undo`, `Clear`, and a big green `Print!` button. No mascots, points,
+      or gamification.
+    - **Parent tools tucked into the Parents drawer** (`src/components/SettingsDrawer.tsx`): moved
+      Mode & Box Size controls out of the main kid view and added a top **Parent tools** card in
+      the drawer with sheet stats, **Print Calibration**, **Preview Calibration**,
+      **Compare Lines**, and **Start-Dot Chart**.
+  - Verified: `npm test` **79/79** (added 4 tests in `tests/themes.test.ts`), `tsc --noEmit`,
+    `npm run build`, and visual/layout check in the built-in Chromium browser across desktop
+    (`1280×900`: all 4 themes + Parents drawer) and iPad portrait (`768×1024`: empty state,
+    Undo Clear, zero horizontal overflow, zero console errors). Not yet verified in Nick's Edge
+    or real iPad Safari.
 
 - **2026-12-24 UI polish pass (pushed to `master`):**
   - Polished the screen UI across the main app (`src/App.tsx`), Parent Settings drawer

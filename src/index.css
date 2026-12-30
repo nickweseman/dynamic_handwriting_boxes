@@ -24,46 +24,189 @@
   font-display: block;
 }
 
-/* Theme-ready tokens: all UI colors and fonts flow through CSS variables */
-:root {
+/* Theme-ready tokens: all UI colors and fonts flow through CSS variables.
+ * Default theme = Ocean; kids can switch between Ocean, Space, Dino, and Sunshine. */
+:root,
+:root[data-theme='ocean'] {
   color-scheme: light only;
-  --bg: #f3f2ee;
+  --bg: #eaf5ff;
+  --bg-dot: rgba(2, 132, 199, 0.12);
   --surface: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.88);
-  --surface-subtle: #f7f6f2;
-  --surface-hover: #efede7;
-  --tray-bg: #eeece6;
-  --text: #151922;
-  --text-muted: #566070;
-  --text-subtle: #7a8494;
-  --border: #e3e0d8;
-  --border-strong: #cbc6bc;
-  --accent: #2350c4;
-  --accent-hover: #1b41a6;
-  --accent-active: #153488;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-subtle: #f2f8ff;
+  --surface-hover: #e1f1ff;
+  --tray-bg: #e2effb;
+  --text: #0f2438;
+  --text-muted: #4b657d;
+  --text-subtle: #70889e;
+  --border: #cde2f5;
+  --border-strong: #a7cce9;
+  --accent: #0284c7;
+  --accent-hover: #0369a1;
+  --accent-active: #075985;
+  --accent-edge: #0369a1;
   --accent-text: #ffffff;
-  --accent-soft: #e8effd;
-  --accent-soft-hover: #dae6fc;
-  --accent-soft-text: #1a3b91;
-  --accent-ring: rgba(35, 80, 196, 0.28);
+  --accent-soft: #dff1ff;
+  --accent-soft-hover: #cae6ff;
+  --accent-soft-text: #075985;
+  --accent-ring: rgba(2, 132, 199, 0.32);
+
+  /* Signature Kid-Mode tactile button roles */
+  --speak-bg: #f97316;
+  --speak-hover: #ea580c;
+  --speak-edge: #c2410c;
+  --speak-text: #ffffff;
+  --speak-soft: #fff1e6;
+  --speak-soft-hover: #ffe2cc;
+  --speak-soft-text: #9a3412;
+  --speak-soft-border: #fdba74;
+
+  --print-bg: #10b981;
+  --print-hover: #059669;
+  --print-edge: #047857;
+  --print-text: #ffffff;
+  --print-soft: #e6fbf2;
+
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #fecaca;
   --danger-hover: #fee2e2;
-  --recording: #dc2626;
-  --recording-hover: #b91c1c;
+  --recording: #ef4444;
+  --recording-hover: #dc2626;
+  --recording-edge: #b91c1c;
   --recording-text: #ffffff;
-  --recording-ring: rgba(220, 38, 38, 0.28);
+  --recording-ring: rgba(239, 68, 68, 0.34);
   --warning-bg: #fefce8;
   --warning-border: #facc15;
   --warning-text: #713f12;
-  --card-shadow: 0 1px 2px rgba(21, 25, 34, 0.04), 0 4px 12px rgba(21, 25, 34, 0.04);
-  --btn-shadow: 0 1px 2px rgba(21, 25, 34, 0.08);
-  --paper-shadow: 0 1px 3px rgba(21, 25, 34, 0.06), 0 14px 34px -6px rgba(21, 25, 34, 0.13), 0 0 0 1px rgba(21, 25, 34, 0.05);
-  --overlay: rgba(21, 25, 34, 0.42);
+  --card-shadow: 0 3px 0 rgba(2, 132, 199, 0.08), 0 12px 28px -8px rgba(15, 36, 56, 0.1);
+  --btn-shadow: 0 2px 6px rgba(15, 36, 56, 0.1);
+  --paper-shadow: 0 2px 6px rgba(15, 36, 56, 0.07), 0 18px 38px -8px rgba(15, 36, 56, 0.16), 0 0 0 1px rgba(15, 36, 56, 0.05);
+  --overlay: rgba(15, 36, 56, 0.42);
   --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-kid: 'Andika', ui-rounded, 'SF Pro Rounded', 'Segoe UI', sans-serif;
   --font-model: 'Andika', sans-serif;
   --font-trace: 'Dot Trail', sans-serif;
+}
+
+:root[data-theme='space'] {
+  --bg: #eef0ff;
+  --bg-dot: rgba(99, 102, 241, 0.13);
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-subtle: #f5f5ff;
+  --surface-hover: #e7e8ff;
+  --tray-bg: #e5e7fc;
+  --text: #1c1b3a;
+  --text-muted: #55537a;
+  --text-subtle: #78769c;
+  --border: #d5d7fa;
+  --border-strong: #b4b7f5;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-active: #4338ca;
+  --accent-edge: #4338ca;
+  --accent-text: #ffffff;
+  --accent-soft: #e8e9ff;
+  --accent-soft-hover: #d8daff;
+  --accent-soft-text: #3730a3;
+  --accent-ring: rgba(99, 102, 241, 0.32);
+
+  --speak-bg: #ec4899;
+  --speak-hover: #db2777;
+  --speak-edge: #be185d;
+  --speak-text: #ffffff;
+  --speak-soft: #fdf0f7;
+  --speak-soft-hover: #fce0ef;
+  --speak-soft-text: #9d174d;
+  --speak-soft-border: #f9a8d4;
+
+  --print-bg: #10b981;
+  --print-hover: #059669;
+  --print-edge: #047857;
+  --print-text: #ffffff;
+  --print-soft: #e6fbf2;
+  --card-shadow: 0 3px 0 rgba(99, 102, 241, 0.09), 0 12px 28px -8px rgba(28, 27, 58, 0.11);
+}
+
+:root[data-theme='dino'] {
+  --bg: #ebfaf0;
+  --bg-dot: rgba(22, 163, 74, 0.12);
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-subtle: #f3fcf6;
+  --surface-hover: #e1f7e8;
+  --tray-bg: #dcf4e4;
+  --text: #122a1b;
+  --text-muted: #466652;
+  --text-subtle: #6b8a76;
+  --border: #c5ebd2;
+  --border-strong: #99d9af;
+  --accent: #16a34a;
+  --accent-hover: #15803d;
+  --accent-active: #166534;
+  --accent-edge: #15803d;
+  --accent-text: #ffffff;
+  --accent-soft: #dcfce7;
+  --accent-soft-hover: #c5f7d7;
+  --accent-soft-text: #166534;
+  --accent-ring: rgba(22, 163, 74, 0.3);
+
+  --speak-bg: #ea580c;
+  --speak-hover: #c2410c;
+  --speak-edge: #9a3412;
+  --speak-text: #ffffff;
+  --speak-soft: #fff2e8;
+  --speak-soft-hover: #ffe4d0;
+  --speak-soft-text: #9a3412;
+  --speak-soft-border: #fdba74;
+
+  --print-bg: #0284c7;
+  --print-hover: #0369a1;
+  --print-edge: #075985;
+  --print-text: #ffffff;
+  --print-soft: #e0f2fe;
+  --card-shadow: 0 3px 0 rgba(22, 163, 74, 0.09), 0 12px 28px -8px rgba(18, 42, 27, 0.1);
+}
+
+:root[data-theme='sunshine'] {
+  --bg: #fff8e1;
+  --bg-dot: rgba(245, 158, 11, 0.16);
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-subtle: #fffbeb;
+  --surface-hover: #fef3c7;
+  --tray-bg: #fdeec0;
+  --text: #2c1f08;
+  --text-muted: #705832;
+  --text-subtle: #967d53;
+  --border: #f7dfa0;
+  --border-strong: #ecc468;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --accent-active: #92400e;
+  --accent-edge: #b45309;
+  --accent-text: #ffffff;
+  --accent-soft: #fef3c7;
+  --accent-soft-hover: #fde68a;
+  --accent-soft-text: #92400e;
+  --accent-ring: rgba(217, 119, 6, 0.32);
+
+  --speak-bg: #9333ea;
+  --speak-hover: #7e22ce;
+  --speak-edge: #6b21a8;
+  --speak-text: #ffffff;
+  --speak-soft: #f5ecff;
+  --speak-soft-hover: #ead9ff;
+  --speak-soft-text: #6b21a8;
+  --speak-soft-border: #d8b4fe;
+
+  --print-bg: #16a34a;
+  --print-hover: #15803d;
+  --print-edge: #166534;
+  --print-text: #ffffff;
+  --print-soft: #dcfce7;
+  --card-shadow: 0 3px 0 rgba(217, 119, 6, 0.1), 0 12px 28px -8px rgba(44, 31, 8, 0.1);
 }
 
 html,
@@ -71,12 +214,15 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
   color: var(--text);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
   overflow-x: hidden;
+  transition: background-color 220ms ease;
 }
 
 /* Touch: no double-tap-zoom delay or grey tap flash on buttons (iPad) */
@@ -268,6 +414,237 @@ input[type='range']:focus-visible {
   color: var(--accent-text);
 }
 
+/* Tactile chunky 3D-press buttons for Kid Mode */
+.kid-font {
+  font-family: var(--font-kid);
+}
+
+.kid-card {
+  background-color: var(--surface);
+  border: 2px solid var(--border);
+  box-shadow: var(--card-shadow);
+}
+
+.kid-btn {
+  font-family: var(--font-kid);
+  border-style: solid;
+  border-width: 2px 2px 5px 2px;
+  transition:
+    transform 90ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.kid-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.kid-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 2px;
+}
+
+.kid-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+.kid-btn-speak {
+  background-color: var(--speak-bg);
+  color: var(--speak-text);
+  border-color: var(--speak-edge);
+}
+
+.kid-btn-speak:hover:not(:disabled) {
+  background-color: var(--speak-hover);
+}
+
+.kid-btn-speak-soft {
+  background-color: var(--speak-soft);
+  color: var(--speak-soft-text);
+  border-color: var(--speak-soft-border);
+}
+
+.kid-btn-speak-soft:hover:not(:disabled) {
+  background-color: var(--speak-soft-hover);
+}
+
+.kid-btn-print {
+  background-color: var(--print-bg);
+  color: var(--print-text);
+  border-color: var(--print-edge);
+}
+
+.kid-btn-print:hover:not(:disabled) {
+  background-color: var(--print-hover);
+}
+
+.kid-btn-listen {
+  background-color: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-edge);
+}
+
+.kid-btn-listen:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.kid-btn-soft {
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
+  border-color: var(--border-strong);
+}
+
+.kid-btn-soft:hover:not(:disabled) {
+  background-color: var(--accent-soft-hover);
+}
+
+.kid-btn-neutral {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.kid-btn-neutral:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+}
+
+.kid-btn-recording {
+  background-color: var(--recording);
+  color: var(--recording-text);
+  border-color: var(--recording-edge);
+  animation: mic-pulse 1.6s ease-out infinite;
+}
+
+.kid-btn-recording:hover:not(:disabled) {
+  background-color: var(--recording-hover);
+}
+
+.kid-word-chip {
+  font-family: var(--font-model);
+  background-color: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  transition:
+    transform 110ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.kid-word-chip:hover:not(:disabled) {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-soft-text);
+  transform: translateY(-2px);
+}
+
+.kid-word-chip:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.kid-word-chip[data-active='true'] {
+  background-color: var(--accent);
+  border-color: var(--accent-edge);
+  color: var(--accent-text);
+  animation: chip-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kid-theme-pill {
+  border: 2px solid var(--border);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  transition:
+    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.kid-theme-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+
+.kid-theme-pill[data-active='true'] {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.kid-input {
+  background-color: var(--surface-subtle);
+  border: 2.5px solid var(--border-strong);
+  color: var(--text);
+  font-family: var(--font-model);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.kid-input:focus {
+  background-color: var(--surface);
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 4px var(--accent-ring);
+}
+
+/* Animated equalizer bars while recording */
+.sound-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+
+.sound-wave span {
+  display: block;
+  width: 3.5px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  animation: wave-bounce 0.9s ease-in-out infinite;
+}
+
+.sound-wave span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.sound-wave span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.sound-wave span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+@keyframes wave-bounce {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 18px;
+  }
+}
+
+@keyframes chip-pop {
+  0% {
+    transform: scale(0.95);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 /* Sleek custom range slider */
 input[type='range'].ui-range {
   -webkit-appearance: none;
@@ -412,6 +789,9 @@ input[type='range'].ui-range::-moz-range-thumb {
 
 @media (prefers-reduced-motion: reduce) {
   .ui-btn-recording,
+  .kid-btn-recording,
+  .kid-word-chip[data-active='true'],
+  .sound-wave span,
   .ui-drawer-backdrop,
   .ui-drawer-panel {
     animation: none;
@@ -463,6 +843,7 @@ input[type='range'].ui-range::-moz-range-thumb {
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
+    background-image: none !important;
     overflow: visible !important;
   }
 

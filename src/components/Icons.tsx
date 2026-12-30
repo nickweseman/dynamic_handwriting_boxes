@@ -49,59 +49,118 @@ export function AppMark({ size = 34, className }: { size?: number; className?: s
   );
 }
 
-/** Empty-state minimal letter-box diagram. */
+/** Empty-state colorful letter-box diagram. */
 export function EmptyBoxesIllustration() {
   return (
-    <svg width="112" height="64" viewBox="0 0 112 64" fill="none" aria-hidden="true">
+    <svg width="144" height="82" viewBox="0 0 144 82" fill="none" aria-hidden="true">
       <line
-        x1="8"
-        y1="44"
-        x2="104"
-        y2="44"
-        stroke="var(--border-strong)"
-        strokeWidth="1.5"
-        strokeDasharray="4 4"
-      />
-      <rect
-        x="18"
-        y="8"
-        width="22"
-        height="36"
-        rx="2"
-        fill="var(--surface-subtle)"
+        x1="10"
+        y1="56"
+        x2="134"
+        y2="56"
         stroke="var(--border-strong)"
         strokeWidth="2"
+        strokeDasharray="5 5"
       />
+      {/* Tall box */}
       <rect
-        x="40"
-        y="24"
-        width="22"
-        height="20"
-        rx="2"
-        fill="var(--surface-subtle)"
-        stroke="var(--border-strong)"
-        strokeWidth="2"
+        x="22"
+        y="10"
+        width="28"
+        height="46"
+        rx="5"
+        fill="var(--accent-soft)"
+        stroke="var(--accent)"
+        strokeWidth="2.5"
       />
+      {/* X-height box */}
       <rect
-        x="62"
-        y="24"
-        width="22"
-        height="32"
-        rx="2"
-        fill="var(--surface-subtle)"
-        stroke="var(--border-strong)"
-        strokeWidth="2"
+        x="50"
+        y="30"
+        width="28"
+        height="26"
+        rx="5"
+        fill="var(--speak-soft)"
+        stroke="var(--speak-bg)"
+        strokeWidth="2.5"
       />
+      {/* Descender box */}
       <rect
-        x="84"
-        y="34"
-        width="10"
-        height="10"
-        rx="1.5"
-        fill="var(--surface-subtle)"
-        stroke="var(--border-strong)"
-        strokeWidth="2"
+        x="78"
+        y="30"
+        width="28"
+        height="42"
+        rx="5"
+        fill="var(--print-soft)"
+        stroke="var(--print-bg)"
+        strokeWidth="2.5"
       />
+      {/* Period box */}
+      <rect
+        x="106"
+        y="43"
+        width="13"
+        height="13"
+        rx="3.5"
+        fill="var(--accent-soft)"
+        stroke="var(--accent)"
+        strokeWidth="2.5"
+      />
+    </svg>
+  );
+}
+
+export function WaveIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0" />
+      <path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" />
+      <path d="M6 7c1.5-2 3-2 4.5 0s3 2 4.5 0" />
+    </svg>
+  );
+}
+
+export function RocketIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+      <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </svg>
+  );
+}
+
+export function LeafIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" />
+      <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+    </svg>
+  );
+}
+
+export function SunIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <circle cx="12" cy="12" r="4" />
+      <line x1="12" y1="2.5" x2="12" y2="5" />
+      <line x1="12" y1="19" x2="12" y2="21.5" />
+      <line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+      <line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+      <line x1="2.5" y1="12" x2="5" y2="12" />
+      <line x1="19" y1="12" x2="21.5" y2="12" />
+      <line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+      <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+    </svg>
+  );
+}
+
+export function SparklePlusIcon({ size = 18, ...props }: IconProps) {
+  return (
+    <svg {...baseProps(size, props)}>
+      <line x1="12" y1="5" x2="12" y2="19" />
+      <line x1="5" y1="12" x2="19" y2="12" />
     </svg>
   );
 }
