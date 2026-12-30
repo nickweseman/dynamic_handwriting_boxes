@@ -17,7 +17,7 @@ deploying.
 
 ## Status (as of 2026-12-30)
 
-- **2026-12-30 Kid Mode redesign + 4 kid-selectable themes (pushed to `master`):**
+- **2026-12-30 Kid Mode redesign + 4 kid-selectable themes — APPROVED (Nick, 2026-12-30; commits `4db8d2e`, `815c3d5`):**
   - Redesigned the main screen (`src/App.tsx`) to be an inviting, playful Kid Mode studio for a
     7-year-old while keeping all box-engine, SVG sheet, and print/AirPrint behavior untouched:
     - **4 kid-selectable CSS-variable themes** (`src/lib/themes.ts`, `src/index.css`, persisted in
