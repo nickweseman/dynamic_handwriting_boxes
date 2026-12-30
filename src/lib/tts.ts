@@ -7,6 +7,7 @@ export interface SpeakCallbacks {
   onStart?: () => void;
   onEnd?: () => void;
   onError?: (message: string) => void;
+  onBoundary?: (charIndex: number) => void;
 }
 
 export interface WordToken {
@@ -53,6 +54,11 @@ export function speakText(text: string, callbacks: SpeakCallbacks = {}): boolean
 
     utterance.onstart = () => callbacks.onStart?.();
     utterance.onend = () => callbacks.onEnd?.();
+    utterance.onboundary = (event) => {
+      if (event.name === 'word' || typeof event.charIndex === 'number') {
+        callbacks.onBoundary?.(event.charIndex);
+      }
+    };
     utterance.onerror = (event) => {
       if (event.error === 'canceled' || event.error === 'interrupted') {
         callbacks.onEnd?.();

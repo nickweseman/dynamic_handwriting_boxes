@@ -37,6 +37,11 @@ export interface SettingsDrawerProps {
     words: number;
     pages: number;
   };
+  soundEnabled: boolean;
+  onToggleSound: (next: boolean) => void;
+  earnedStickerCount: number;
+  totalStickerCount: number;
+  onResetStickers: () => void;
 }
 
 const MODE_LABELS: Record<RowMode, string> = {
@@ -113,6 +118,11 @@ export function SettingsDrawer({
   onToggleCalibrationPreview,
   onPrintCalibration,
   sheetStats,
+  soundEnabled,
+  onToggleSound,
+  earnedStickerCount,
+  totalStickerCount,
+  onResetStickers,
 }: SettingsDrawerProps) {
   useEffect(() => {
     if (!open) return;
@@ -702,6 +712,41 @@ export function SettingsDrawer({
             </div>
           </section>
 
+          {/* Kid Studio: Sound effects & Sticker collection */}
+          <section
+            className="flex flex-col gap-3 rounded-2xl border p-4"
+            style={{ backgroundColor: 'var(--surface-subtle)', borderColor: 'var(--border)' }}
+          >
+            <SectionHeading>Sound &amp; stickers</SectionHeading>
+            <ToggleRow
+              label="Sound effects"
+              hint="Play chimes for world switches, dice, and stickers"
+              checked={soundEnabled}
+              onChange={onToggleSound}
+            />
+            <div
+              className="flex items-center justify-between gap-3 pt-2"
+              style={{ borderTop: '1px solid var(--border)' }}
+            >
+              <div>
+                <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>
+                  Sticker collection
+                </div>
+                <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  {earnedStickerCount} of {totalStickerCount} stickers earned
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onResetStickers}
+                disabled={earnedStickerCount === 0}
+                className="ui-btn ui-btn-secondary min-h-11 rounded-xl px-3.5 text-xs font-semibold disabled:opacity-45"
+              >
+                Reset stickers
+              </button>
+            </div>
+          </section>
+
           {/* Reset */}
           <button
             type="button"
@@ -712,6 +757,15 @@ export function SettingsDrawer({
           >
             Reset all settings to defaults
           </button>
+
+          {/* Build stamp lives inside Parents drawer only */}
+          <div
+            data-build-stamp="true"
+            className="pt-1 text-center text-xs"
+            style={{ color: 'var(--text-subtle)' }}
+          >
+            Build {__BUILD_INFO__}
+          </div>
         </div>
       </div>
     </div>

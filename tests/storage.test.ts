@@ -25,6 +25,10 @@ describe('settings persistence (versioned, export-ready JSON shape)', () => {
     delete (globalThis as unknown as { window?: unknown }).window;
   });
 
+  it('starts empty on fresh load (no pre-filled sentence)', () => {
+    expect(loadSheet().text).toBe('');
+  });
+
   it('round-trips text verbatim and every setting through plain JSON', () => {
     const sheet = loadSheet();
     const text = "  My dog, Spot, has 3 balls!\n\nI don't like it.  ";

@@ -489,12 +489,35 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
     model position/size, word gap, border weight), preview them stacked on one US Letter page with
     per-line settings labels, and print them all on one sheet at exact physical size (including
     iPad AirPrint crop support). Never auto-shrinks; warns if the 3 lines overflow one page.
-- **Kid Mode main screen + 4 kid-selectable themes (Nick, Dec 30, 2026):** Main screen redesigned
-  as a clean, tactile Kid Mode studio (giant Speak button, big Andika text box, Read to Me +
-  tap-a-word chips, 1-tap theme picker with Ocean/Space/Dino/Sunshine themes, and big Print!
-  button — still no mascots or gamification). Mode, Box Size, and all parent tools (Print
-  Calibration, Preview Calibration, Compare Lines, Start-Dot Chart) now live inside the Parents
-  drawer so the main screen stays uncluttered and inviting for a 7-year-old.
+- **Kid Mode main screen + 4 kid-selectable themes (Nick, Dec 30, 2026 — superseded same day by
+  World redesign below):** Replaced by the 4-World redesign below.
+- **World redesign for Kid Mode (Nick, Dec 30, 2026 — approved, supersedes the old 4-theme spec):**
+  Replaces the palette-only themes (Ocean/Space/Dino/Sunshine) with 4 original interactive Worlds
+  (**Dino Dig**, **Space Mission**, **Ocean Dive**, **Builder Blocks**; saved `sunshine` migrates
+  automatically to `builder`) featuring original inline SVG mascots, scenic backdrops, screen-only
+  decorated letter-box frames, world-specific print celebrations, and 6 inline SVG stickers per
+  world (24 total, persisted in `dhb:v1:stickers`, awarded once per unique normalized
+  `sentence + world` on print invocation, resettable in Parents). No third-party IP, no external
+  assets, no new dependencies.
+  - **Frozen print output:** All world art, mascots, decorated frames, stars, celebrations, and
+    stickers are screen-only (`.no-print`); printed SVG geometry, inch sizing, calibration square,
+    and pure-black protections are untouched.
+  - **Fixed action button colors across all 4 worlds:** Speak = orange (`#f97316`), Read to Me =
+    blue (`#2563eb`), Print = green (`#16a34a`), New Sentence = pale neutral (`#f1f5f9`).
+  - **Picture-first 1-2-3 layout & empty fresh load:** Fresh load always starts empty (`Tap to
+    Speak!`, mascot pointing at the mic; only settings/world/stickers/sound persist across loads).
+    At `1024×768`+ controls sit on the left and decorated on-screen letter boxes immediately on the
+    right above the fold (stacked in narrow/portrait). Numbered step badges (`1 Say it`, `2 Hear
+    it`, `3 Print it`), speaker icons on every word chip with staggered pop-in (`~80ms`) and
+    karaoke highlighting during Read to Me, purely celebratory word stars near the mascot, and a
+    Silly-Sentence Dice button (`28` original short decodable sentences, no repeats until
+    exhausted, no auto-mic/auto-read). `"New Sentence"` clears to empty with Undo without starting
+    listening; bottom row slots stay fixed.
+  - **Parents gate & controls:** Parents button requires a `1.5s` hold (pointer or keyboard
+    `Enter`/`Space`) with a visible progress ring; the `Build <sha>` stamp lives inside the Parents
+    drawer only. Parents drawer adds a **Sound effects** toggle (`dhb:v1:sound`, respected by all
+    synthesized Web Audio chimes) and **Reset stickers**. All animations respect
+    `prefers-reduced-motion: reduce`.
 
 ## Open questions
 

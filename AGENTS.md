@@ -17,28 +17,54 @@ deploying.
 
 ## Status (as of 2026-12-30)
 
-- **2026-12-30 Kid Mode redesign + 4 kid-selectable themes — APPROVED (Nick, 2026-12-30; commits `4db8d2e`, `815c3d5`):**
-  - Redesigned the main screen (`src/App.tsx`) to be an inviting, playful Kid Mode studio for a
-    7-year-old while keeping all box-engine, SVG sheet, and print/AirPrint behavior untouched:
-    - **4 kid-selectable CSS-variable themes** (`src/lib/themes.ts`, `src/index.css`, persisted in
-      `localStorage` under `dhb:v1:theme`, applied early in `src/main.tsx`, updates
-      `<meta name="theme-color">`): **Ocean** (default), **Space**, **Dino**, and **Sunshine**,
-      each with custom SVG icons (`WaveIcon`, `RocketIcon`, `LeafIcon`, `SunIcon`) in
-      `src/components/Icons.tsx` and subtle polka-dot studio backgrounds (never printed).
-    - **Chunky tactile 3D-press buttons & micro-animations:** oversized `Tap to Speak!` /
-      `Add More Words` / `New Sentence` buttons, pulsing recording state with animated sound-wave
-      bars, large Andika sentence box, `Read to Me`, bouncy tap-a-word chips, `Hold to Peek` (when
-      Boxes-only is active), `Undo`, `Clear`, and a big green `Print!` button. No mascots, points,
-      or gamification.
-    - **Parent tools tucked into the Parents drawer** (`src/components/SettingsDrawer.tsx`): moved
-      Mode & Box Size controls out of the main kid view and added a top **Parent tools** card in
-      the drawer with sheet stats, **Print Calibration**, **Preview Calibration**,
-      **Compare Lines**, and **Start-Dot Chart**.
-  - Verified: `npm test` **79/79** (added 4 tests in `tests/themes.test.ts`), `tsc --noEmit`,
-    `npm run build`, and visual/layout check in the built-in Chromium browser across desktop
-    (`1280×900`: all 4 themes + Parents drawer) and iPad portrait (`768×1024`: empty state,
-    Undo Clear, zero horizontal overflow, zero console errors). Not yet verified in Nick's Edge
-    or real iPad Safari.
+- **2026-12-30 World redesign for Letter Boxes — APPROVED (Nick, 2026-12-30; supersedes old 4-theme spec):**
+  - Replaced the 4 palette-only themes (`Ocean`/`Space`/`Dino`/`Sunshine`) with **4 original
+    interactive Worlds** (inline SVG/CSS only, zero external assets, zero new dependencies, no IP):
+    - **Dino Dig (`dino`, default):** jungle/volcano scene strip, baby triceratops mascot, speckled
+      eggs + footprint trail box frame, hop + leaves burst print celebration, 6 dino stickers.
+    - **Space Mission (`space`):** starfield/ringed-planet scene, round robot mascot, planet window
+      + rivets box frame, launching rocket celebration, 6 space stickers.
+    - **Ocean Dive (`ocean`):** waves/coral/bubbles scene, octopus mascot, glossy bubble box frame,
+      bubble burst + spin celebration, 6 ocean stickers.
+    - **Builder Blocks (`builder`):** blocky hills scene, block-bot mascot, studded building-block
+      box frame, stacking block tower celebration, 6 builder stickers. Saved `sunshine` in
+      `dhb:v1:theme` migrates automatically to `builder`.
+  - **Fixed button colors in every world** (`src/index.css` `:root` only, never overridden per
+    world): Speak `#f97316`, Read to Me `#2563eb`, Print `#16a34a`, New Sentence `#f1f5f9`.
+  - **Mascot states & delight loop** (`src/components/WorldArt.tsx`, `src/lib/sillySentences.ts`,
+    `src/lib/stickers.ts`, `src/lib/sounds.ts`):
+    - Mascot poses for `idle` (pointing at mic), `listening` (perked up/leaning in), `landed`
+      (cheering + staggered ~80ms chip pop-in + 1 star per word), `reading` (talking mouth +
+      karaoke word-chip highlight with `onboundary` + timed sequential fallback), `printing` (world
+      celebration + sticker earned), and `reacting` (wave/spin on world switch).
+    - **Silly-Sentence Dice:** 28 short decodable original sentences in a non-repeating shuffled
+      deck (`createSentenceDeck`), no auto-mic or auto-read.
+    - **Stickers:** 24 original inline SVG stickers (6/world), persisted in `dhb:v1:stickers`,
+      awarded once per unique normalized `sentence + world` on print invocation, resettable in
+      Parents.
+    - **Sound effects** (`src/lib/sounds.ts`, Web Audio API synth, `dhb:v1:sound`, toggled in
+      Parents) and full `prefers-reduced-motion: reduce` support.
+  - **Picture-first 1-2-3 layout & Parents gate** (`src/App.tsx`, `src/components/HoldToOpenButton.tsx`,
+    `src/components/SettingsDrawer.tsx`):
+    - Fresh load always starts empty (`Tap to Speak!`, no pre-filled sentence; settings, world,
+      stickers, and sound persist across loads).
+    - Landscape (`>= 1024px`) puts controls left and decorated letter boxes immediately right above
+      the fold; portrait (`768×1024`) stacks cleanly with zero horizontal overflow.
+    - `"New Sentence"` clears to empty with Undo available and never starts listening; bottom row
+      slots stay fixed (`New Sentence`, `Undo`, `Clear`, all `>= 44px`).
+    - Parents button requires a `1.5s` hold (pointer or keyboard `Enter`/`Space`) with a visible
+      progress ring; `Build <sha>` lives inside the Parents drawer only.
+  - **Print invariance verified (headless Chromium):** before (`062cce1`) vs after headless
+    print-to-PDF for `"Many people help me write."` with default settings matched at **21,234
+    bytes** both before and after, 1 page, MediaBox `0 0 612 792` (exact `8.5 × 11 in`), zero world
+    art/mascots/stickers in `.print-only`.
+  - **Verified:** `npm test` **90/90** (14 test files; added `tests/sillySentences.test.ts`,
+    `tests/stickers.test.ts`, `tests/sounds.test.ts`, updated `tests/themes.test.ts` and
+    `tests/storage.test.ts`), `npm run typecheck`, `npm run build`, and headless Chromium visual +
+    DOM verification across all 4 worlds, `1024×768`, `768×1024`, Parents hold-to-open, and print
+    PDF comparison. Not yet verified in Nick's Edge or real iPad Safari/AirPrint.
+
+- **2026-12-30 Kid Mode redesign + 4 kid-selectable themes (superseded by World redesign above; commits `4db8d2e`, `815c3d5`, `062cce1`).**
 
 - **2026-12-24 UI polish pass (pushed to `master`):**
   - Polished the screen UI across the main app (`src/App.tsx`), Parent Settings drawer

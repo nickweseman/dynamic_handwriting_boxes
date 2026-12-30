@@ -71,7 +71,7 @@ export function createDefaultSheet(): Sheet {
     createdAt: now,
     updatedAt: now,
     title: '',
-    text: 'Many people help me write.',
+    text: '',
     settings: { ...DEFAULT_SETTINGS, rowModes: [...DEFAULT_SETTINGS.rowModes] },
   };
 }
