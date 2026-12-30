@@ -17,7 +17,7 @@ deploying.
 
 ## Status (as of 2026-12-30)
 
-- **2026-12-30 World redesign delta polish — COMPLETE & PUSHED (Nick, 2026-12-30; polish pass on `c201074`):**
+- **2026-12-30 World redesign delta polish — COMPLETE & LIVE (Nick, 2026-12-30; commit `0806786`, polish pass on `c201074`):**
   - Applied the 7 audit polish fixes without touching frozen print geometry (`src/engine/*`,
     `SheetSvg.tsx`, `CalibrationSvg.tsx`, `TraceGlyph.tsx`, `ModelLetters.tsx`, `printArea.ts`,
     `traceGlyphs.ts`, `speech.ts`, and `@media print` untouched):
@@ -58,8 +58,9 @@ deploying.
     headless Chromium screenshots + DOM assertions at `1024×768`, `1366×768`, `1920×879`, and
     `768×1024` portrait (`needsPageScroll: false`, `hasHorizontalOverflow: false`,
     `previewHasInnerScroll: false` on all 4), `New Sentence` → `Undo`, sticker strip tap, and
-    Parents hold-to-open `"Show paper preview"` toggle. Not yet verified in Nick's real Edge or
-    real iPad Safari/AirPrint.
+    Parents hold-to-open `"Show paper preview"` toggle. Live deploy verified on
+    `https://boxes.nickweseman.com` serving **`Build 0806786`** (replaced `c201074`). Not yet
+    verified in Nick's real Edge or real iPad Safari/AirPrint.
 
 - **2026-12-30 World redesign for Letter Boxes — APPROVED & LIVE (Nick, 2026-12-30; commits `a7d9f21`, `c201074`; supersedes old 4-theme spec):**
   - Replaced the 4 palette-only themes (`Ocean`/`Space`/`Dino`/`Sunshine`) with **4 original
@@ -709,8 +710,8 @@ recovery script and the SW `isGoodResponse`/`fetchChecked` guard (blank-site fix
   - `src/App.tsx`, `src/main.tsx`, `src/index.css` (fixed `:root` button tokens + 4 world themes +
     `@font-face` + `@media print` + dark-mode inversion locks + `prefers-reduced-motion`).
   - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea`,
-    `traceGlyphs`, `modelGuides`, `compareLayout`, `themes`, `sillySentences`, `stickers`, `sounds`
-    — 90 tests across 14 files).
+    `traceGlyphs`, `modelGuides`, `compareLayout`, `themes`, `sillySentences`, `stickers`, `sounds`,
+    `previewCrop` — 92 tests across 15 files).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)
