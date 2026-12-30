@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import type { PageLayout, SheetSettings } from '../engine/index.ts';
+import type { CropRectIn } from '../lib/printArea.ts';
 import type { WorldId } from '../lib/themes.ts';
 import { SheetSvg } from './SheetSvg.tsx';
 
@@ -8,7 +10,32 @@ export type MascotState =
   | 'landed'
   | 'reading'
   | 'printing'
-  | 'reacting';
+  | 'reacting'
+  | 'point-print';
+
+/**
+ * Compute a tight screen-preview crop around the actual box rows on a page.
+ * Screen preview only — never used for printing.
+ */
+export function computePreviewCrop(page: PageLayout): CropRectIn {
+  const padX = Math.min(page.marginIn, 0.22);
+  const x = Math.max(0, page.marginIn - padX);
+  const width = Math.max(1, page.widthIn - x * 2);
+
+  const firstTop = page.header
+    ? page.header.topYIn
+    : (page.blocks[0]?.topYIn ?? page.marginIn);
+  const lastBottom =
+    page.blocks.length > 0
+      ? page.blocks[page.blocks.length - 1].bottomYIn
+      : page.marginIn + 2.0;
+
+  const y = Math.max(0, firstTop - 0.16);
+  const bottom = Math.min(page.heightIn, lastBottom + 0.24);
+  const height = Math.max(1.8, bottom - y);
+
+  return { x, y, width, height };
+}
 
 /** Compact original mascot portrait for the World Picker (no external images, no IP). */
 export function WorldPortrait({ world, size = 32 }: { world: WorldId; size?: number }) {
@@ -117,18 +144,21 @@ export function WorldMascot({
         ? world === 'ocean'
           ? 'mascot-spin'
           : 'mascot-wave'
-        : state === 'landed'
-          ? 'mascot-hop'
-          : state === 'listening'
-            ? 'mascot-listen'
-            : state === 'reading'
-              ? 'mascot-talk'
-              : 'mascot-idle';
+        : state === 'point-print'
+          ? 'mascot-point-print'
+          : state === 'landed'
+            ? 'mascot-hop'
+            : state === 'listening'
+              ? 'mascot-listen'
+              : state === 'reading'
+                ? 'mascot-talk'
+                : 'mascot-idle';
 
   const isHappy = state === 'landed' || state === 'printing' || state === 'reacting';
   const isListening = state === 'listening';
   const isReading = state === 'reading';
   const isIdle = state === 'idle';
+  const isPointPrint = state === 'point-print';
 
   return (
     <div
@@ -137,7 +167,7 @@ export function WorldMascot({
       data-mascot-state={state}
     >
       {world === 'dino' && (
-        <svg width="96" height="86" viewBox="0 0 110 98" fill="none" aria-hidden="true">
+        <svg width="82" height="72" viewBox="0 0 110 98" fill="none" aria-hidden="true">
           {/* Shadow */}
           <ellipse cx="52" cy="91" rx="28" ry="5" fill="rgba(20,83,45,0.18)" />
           {/* Tail */}
@@ -150,12 +180,15 @@ export function WorldMascot({
           <rect x="33" y="79" width="11" height="11" rx="4" fill="#16a34a" stroke="#14532d" strokeWidth="2" />
           <rect x="54" y="79" width="11" height="11" rx="4" fill="#16a34a" stroke="#14532d" strokeWidth="2" />
           {/* Pointing / cheering / listening arm */}
-          {isIdle ? (
-            /* Pointing down-left toward the mic button */
+          {isIdle || isPointPrint ? (
+            /* Pointing down toward the action bar (mic or print) */
             <g>
-              <path d="M32 64 L13 76" stroke="#16a34a" strokeWidth="9" strokeLinecap="round" />
-              <path d="M32 64 L13 76" stroke="#14532d" strokeWidth="2" strokeLinecap="round" />
-              <circle cx="11" cy="77" r="4.5" fill="#4ade80" stroke="#14532d" strokeWidth="1.8" />
+              <path d="M32 64 L13 78" stroke="#16a34a" strokeWidth="9" strokeLinecap="round" />
+              <path d="M32 64 L13 78" stroke="#14532d" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="11" cy="79" r="4.5" fill={isPointPrint ? '#16a34a' : '#4ade80'} stroke="#14532d" strokeWidth="1.8" />
+              {isPointPrint && (
+                <path d="M68 62 L88 80 M82 80 L89 81 L88 74" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              )}
             </g>
           ) : isHappy ? (
             <g>
@@ -207,7 +240,7 @@ export function WorldMascot({
       )}
 
       {world === 'space' && (
-        <svg width="96" height="86" viewBox="0 0 110 98" fill="none" aria-hidden="true">
+        <svg width="82" height="72" viewBox="0 0 110 98" fill="none" aria-hidden="true">
           <ellipse cx="55" cy="91" rx="24" ry="4.5" fill="rgba(49,46,129,0.2)" />
           {/* Hover glow */}
           <ellipse cx="55" cy="83" rx="14" ry="4" fill="#38bdf8" opacity="0.65" />
@@ -240,11 +273,14 @@ export function WorldMascot({
           <circle cx="55" cy="69" r="2" fill="#f97316" />
           <circle cx="61" cy="69" r="2" fill="#22c55e" />
           {/* Arms */}
-          {isIdle ? (
+          {isIdle || isPointPrint ? (
             <g>
               <path d="M29 56 L11 72" stroke="#6366f1" strokeWidth="7" strokeLinecap="round" />
-              <circle cx="10" cy="73" r="4.5" fill="#22d3ee" stroke="#312e81" strokeWidth="1.8" />
-              <path d="M81 56 L92 60" stroke="#6366f1" strokeWidth="7" strokeLinecap="round" />
+              <circle cx="10" cy="73" r="4.5" fill={isPointPrint ? '#16a34a' : '#22d3ee'} stroke="#312e81" strokeWidth="1.8" />
+              <path d="M81 56 L92 68" stroke="#6366f1" strokeWidth="7" strokeLinecap="round" />
+              {isPointPrint && (
+                <path d="M84 66 L96 80 M89 80 L97 81 L96 73" stroke="#22c55e" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              )}
             </g>
           ) : isHappy ? (
             <g>
@@ -287,17 +323,20 @@ export function WorldMascot({
       )}
 
       {world === 'ocean' && (
-        <svg width="96" height="86" viewBox="0 0 110 98" fill="none" aria-hidden="true">
+        <svg width="82" height="72" viewBox="0 0 110 98" fill="none" aria-hidden="true">
           <ellipse cx="55" cy="91" rx="26" ry="4.5" fill="rgba(2,132,199,0.18)" />
           {/* Tentacles */}
-          {isIdle ? (
+          {isIdle || isPointPrint ? (
             <g stroke="#ec4899" strokeWidth="7.5" strokeLinecap="round" fill="none">
-              {/* Pointing tentacle toward mic */}
+              {/* Pointing tentacle toward action bar */}
               <path d="M35 62 Q20 68 11 77" />
               <path d="M44 67 Q40 82 32 82" />
               <path d="M55 68 Q55 83 62 84" />
               <path d="M66 67 Q74 82 82 80" />
-              <path d="M75 62 Q88 68 92 60" />
+              <path d="M75 62 Q88 70 94 78" />
+              {isPointPrint && (
+                <path d="M84 66 L96 80 M89 80 L97 81 L96 73" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              )}
             </g>
           ) : isListening || isHappy ? (
             <g stroke="#ec4899" strokeWidth="7.5" strokeLinecap="round" fill="none">
@@ -346,7 +385,7 @@ export function WorldMascot({
       )}
 
       {world === 'builder' && (
-        <svg width="96" height="86" viewBox="0 0 110 98" fill="none" aria-hidden="true">
+        <svg width="82" height="72" viewBox="0 0 110 98" fill="none" aria-hidden="true">
           <ellipse cx="55" cy="91" rx="26" ry="4.5" fill="rgba(133,77,14,0.18)" />
           {/* Top studs (perk up on listening) */}
           <g transform={isListening ? 'translate(0,-3)' : undefined}>
@@ -375,11 +414,14 @@ export function WorldMascot({
           <rect x="39" y="78" width="12" height="11" rx="2.5" fill="#2563eb" stroke="#1e3a8a" strokeWidth="2" />
           <rect x="59" y="78" width="12" height="11" rx="2.5" fill="#2563eb" stroke="#1e3a8a" strokeWidth="2" />
           {/* Arms */}
-          {isIdle ? (
+          {isIdle || isPointPrint ? (
             <g>
               <path d="M35 61 L13 75" stroke="#22c55e" strokeWidth="9" strokeLinecap="round" />
               <rect x="7" y="71" width="9" height="9" rx="2" fill="#facc15" stroke="#854d0e" strokeWidth="1.8" />
-              <path d="M75 61 L88 65" stroke="#22c55e" strokeWidth="9" strokeLinecap="round" />
+              <path d="M75 61 L90 73" stroke="#22c55e" strokeWidth="9" strokeLinecap="round" />
+              {isPointPrint && (
+                <path d="M84 66 L96 80 M89 80 L97 81 L96 73" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              )}
             </g>
           ) : isHappy ? (
             <g>
@@ -408,7 +450,7 @@ export function WorldMascot({
 export function StickerIcon({
   stickerId,
   earned,
-  size = 34,
+  size = 38,
 }: {
   stickerId: string;
   earned: boolean;
@@ -418,23 +460,29 @@ export function StickerIcon({
     <svg
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 40 40"
       fill="none"
       aria-hidden="true"
-      style={{
-        opacity: earned ? 1 : 0.28,
-        filter: earned ? 'none' : 'grayscale(1)',
-      }}
+      className={earned ? 'sticker-earned' : 'sticker-unearned'}
     >
+      {/* Collectible medallion base */}
       <circle
-        cx="18"
-        cy="18"
-        r="16.5"
-        fill={earned ? '#ffffff' : 'rgba(255,255,255,0.55)'}
+        cx="19"
+        cy="21"
+        r="16"
+        fill={earned ? '#ffffff' : 'var(--accent-soft)'}
         stroke={earned ? 'var(--accent)' : 'var(--border-strong)'}
-        strokeWidth="2"
-        strokeDasharray={earned ? undefined : '3 2.5'}
+        strokeWidth={earned ? '2.4' : '2'}
+        strokeDasharray={earned ? undefined : '4 2.5'}
       />
+      {/* Artwork group: full vibrant color when earned, soft silhouette when unearned */}
+      <g
+        transform="translate(1, 3)"
+        style={{
+          opacity: earned ? 1 : 0.42,
+          filter: earned ? 'none' : 'grayscale(0.75)',
+        }}
+      >
       {stickerId === 'dino-egg' && (
         <g>
           <path d="M18 7 C12 7, 10 15, 10 21 C10 26, 13.5 29, 18 29 C22.5 29, 26 26, 26 21 C26 15, 24 7, 18 7 Z" fill="#fef3c7" stroke="#b45309" strokeWidth="1.6" />
@@ -605,6 +653,31 @@ export function StickerIcon({
           stroke="#a16207"
           strokeWidth="1.6"
         />
+      )}
+      </g>
+      {/* Unearned collectible badge: sparkle + '?' so kids see it's unlockable, not broken */}
+      {!earned && (
+        <g data-sticker-badge="mystery">
+          <circle cx="31" cy="10" r="7.5" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.6" />
+          <text
+            x="31"
+            y="13.5"
+            textAnchor="middle"
+            fontSize="10.5"
+            fontWeight="800"
+            fill="#854d0e"
+            fontFamily="var(--font-kid), sans-serif"
+          >
+            ?
+          </text>
+          {/* Tiny 4-point sparkle */}
+          <path
+            d="M8 7 L9.2 9.8 L12 11 L9.2 12.2 L8 15 L6.8 12.2 L4 11 L6.8 9.8 Z"
+            fill="#facc15"
+            stroke="#ca8a04"
+            strokeWidth="0.7"
+          />
+        </g>
       )}
     </svg>
   );
@@ -811,11 +884,25 @@ export function WorldSceneStrip({
         </div>
       )}
 
-      {/* Foreground: Mascot + Word Stars */}
+      {/* Foreground: Mascot + Word Stars + Point-to-Print Bubble */}
       <div className="relative z-10 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <WorldMascot world={world} state={mascotState} />
           <div className="flex flex-col gap-1">
+            {mascotState === 'point-print' && (
+              <div
+                role="status"
+                data-mascot-callout="point-print"
+                className="kid-font inline-flex items-center gap-1.5 rounded-2xl border-2 px-3 py-1 text-sm font-bold shadow-xs"
+                style={{
+                  backgroundColor: '#ffffff',
+                  borderColor: 'var(--print-bg)',
+                  color: 'var(--print-edge)',
+                }}
+              >
+                <span>Tap Print My Boxes to earn a sticker!</span>
+              </div>
+            )}
             {starCount > 0 && (
               <div
                 className="flex flex-wrap items-center gap-1"
@@ -827,8 +914,8 @@ export function WorldSceneStrip({
                     key={idx}
                     className="word-star-pop"
                     style={{ animationDelay: `${Math.min(idx * 65, 650)}ms` }}
-                    width="22"
-                    height="22"
+                    width="20"
+                    height="20"
                     viewBox="0 0 24 24"
                     fill="#facc15"
                     stroke="#b45309"
@@ -849,11 +936,8 @@ export function WorldSceneStrip({
 
 /**
  * Decorated on-screen letter-box showcase (screen-only, never prints!).
- * Frames the live letter boxes in world-themed decorations:
- * - Dino Dig: speckled eggs + footprint trail
- * - Space Mission: planet viewport windows with rivets
- * - Ocean Dive: glossy underwater bubbles
- * - Builder Blocks: chunky studded building blocks
+ * Frames the live letter boxes in world-themed decorations and auto-fits
+ * typical 5-8 word sentences with zero inner scrollbar or clipped rows.
  */
 export function WorldBoxesPreview({
   world,
@@ -861,85 +945,118 @@ export function WorldBoxesPreview({
   settings,
   peekActive,
   hasText,
+  scrollResetKey,
+  totalPages = 1,
 }: {
   world: WorldId;
   page: PageLayout | undefined;
   settings: SheetSettings;
   peekActive: boolean;
   hasText: boolean;
+  scrollResetKey: number;
+  totalPages?: number;
 }) {
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // Reset preview scroll to top on every sentence change, dice roll, world switch, and Undo.
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [scrollResetKey, world, hasText]);
+
+  const previewCrop = page ? computePreviewCrop(page) : undefined;
+  // Auto-fit typical 1-2 line sentences (5-8+ words) with zero inner scrollbar.
+  // Longer multi-line paragraphs scroll smoothly inside a kid-styled scrollbar.
+  const isLongSentence = Boolean(page && page.blocks.length > 2);
+  const headingTextColor = world === 'space' ? '#f8fafc' : 'var(--text)';
+
   return (
     <div
-      className={`world-boxes-frame world-boxes-frame--${world} relative overflow-hidden rounded-3xl p-3.5 sm:p-4`}
+      className={`world-boxes-frame world-boxes-frame--${world} relative overflow-hidden rounded-3xl p-3 sm:p-3.5`}
       data-world-boxes={world}
     >
-      {/* World-specific decorative corner/rail art (screen-only) */}
-      {world === 'dino' && (
-        <div className="pointer-events-none flex items-center justify-between px-1 pb-2" aria-hidden="true">
-          <div className="flex items-center gap-1.5">
-            {[0, 1, 2].map((i) => (
-              <svg key={i} width="20" height="24" viewBox="0 0 20 24" fill="none">
-                <path d="M10 2 C5 2 3 9 3 14 C3 19 6 22 10 22 C14 22 17 19 17 14 C17 9 15 2 10 2 Z" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
-                <circle cx="8" cy="11" r="1.5" fill="#16a34a" />
-                <circle cx="12.5" cy="15" r="1.8" fill="#ea580c" />
-              </svg>
-            ))}
-          </div>
-          <div className="flex items-center gap-2 opacity-60">
-            {[0, 1, 2, 3].map((i) => (
-              <svg key={i} width="16" height="16" viewBox="0 0 24 24" fill="#15803d">
-                <ellipse cx="12" cy="16" rx="4.5" ry="4" />
-                <circle cx="7" cy="9" r="2" />
-                <circle cx="12" cy="7.5" r="2" />
-                <circle cx="17" cy="9" r="2" />
-              </svg>
-            ))}
-          </div>
+      {/* Non-scrolling top header rail: My Boxes + world-specific decorative art */}
+      <div className="flex items-center justify-between gap-2 px-1 pb-2">
+        <div className="flex items-center gap-2">
+          <span
+            data-boxes-heading="true"
+            className="kid-font text-base font-bold tracking-tight"
+            style={{ color: headingTextColor }}
+          >
+            My Boxes
+          </span>
+          {hasText && totalPages > 1 && (
+            <span
+              className="kid-font rounded-full px-2.5 py-0.5 text-xs font-bold"
+              style={{
+                backgroundColor: 'rgba(255,255,255,0.88)',
+                color: 'var(--text-muted)',
+              }}
+            >
+              Page 1 of {totalPages}
+            </span>
+          )}
         </div>
-      )}
 
-      {world === 'space' && (
-        <div className="pointer-events-none flex items-center justify-between px-1 pb-2" aria-hidden="true">
-          <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full border-2 border-indigo-400 bg-slate-300" />
+        {/* World-specific decorative rail art (screen-only) */}
+        {world === 'dino' && (
+          <div className="pointer-events-none flex items-center gap-2" aria-hidden="true">
+            <div className="flex items-center gap-1">
+              {[0, 1, 2].map((i) => (
+                <svg key={i} width="18" height="21" viewBox="0 0 20 24" fill="none">
+                  <path d="M10 2 C5 2 3 9 3 14 C3 19 6 22 10 22 C14 22 17 19 17 14 C17 9 15 2 10 2 Z" fill="#fef3c7" stroke="#b45309" strokeWidth="1.5" />
+                  <circle cx="8" cy="11" r="1.5" fill="#16a34a" />
+                  <circle cx="12.5" cy="15" r="1.8" fill="#ea580c" />
+                </svg>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 opacity-60">
+              {[0, 1, 2].map((i) => (
+                <svg key={i} width="15" height="15" viewBox="0 0 24 24" fill="#15803d">
+                  <ellipse cx="12" cy="16" rx="4.5" ry="4" />
+                  <circle cx="7" cy="9" r="2" />
+                  <circle cx="12" cy="7.5" r="2" />
+                  <circle cx="17" cy="9" r="2" />
+                </svg>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {world === 'space' && (
+          <div className="pointer-events-none flex items-center gap-2" aria-hidden="true">
+            <span className="h-3 w-3 rounded-full border-2 border-indigo-300 bg-slate-200" />
             <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
-            <span className="h-2.5 w-2.5 rounded-full bg-indigo-400" />
-          </div>
-          <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-            <span className="h-3 w-3 rounded-full border-2 border-indigo-400 bg-slate-300" />
+            <span className="h-3 w-3 rounded-full border-2 border-indigo-300 bg-slate-200" />
           </div>
-        </div>
-      )}
+        )}
 
-      {world === 'ocean' && (
-        <div className="pointer-events-none flex items-center justify-between px-1 pb-2" aria-hidden="true">
-          <div className="flex items-center gap-1.5">
+        {world === 'ocean' && (
+          <div className="pointer-events-none flex items-center gap-1.5" aria-hidden="true">
             <span className="h-4 w-4 rounded-full border-2 border-white bg-sky-200/70" />
             <span className="h-3 w-3 rounded-full border-2 border-white bg-sky-100/80" />
             <span className="h-2.5 w-2.5 rounded-full border border-white bg-white/75" />
+            <span className="h-3.5 w-3.5 rounded-full border-2 border-white bg-sky-200/70" />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full border border-white bg-white/75" />
-            <span className="h-4 w-4 rounded-full border-2 border-white bg-sky-200/70" />
-          </div>
-        </div>
-      )}
+        )}
 
-      {world === 'builder' && (
-        <div className="pointer-events-none mb-2 flex items-center justify-around gap-2 px-2" aria-hidden="true">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <span
-              key={i}
-              className="h-2.5 w-9 rounded-t-md border-2 border-b-0"
-              style={{
-                backgroundColor: i % 3 === 0 ? '#ef4444' : i % 3 === 1 ? '#facc15' : '#3b82f6',
-                borderColor: 'rgba(15,23,42,0.22)',
-              }}
-            />
-          ))}
-        </div>
-      )}
+        {world === 'builder' && (
+          <div className="pointer-events-none flex items-center gap-1.5" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className="h-2.5 w-7 rounded-t-md border-2 border-b-0"
+                style={{
+                  backgroundColor: i % 3 === 0 ? '#ef4444' : i % 3 === 1 ? '#facc15' : '#3b82f6',
+                  borderColor: 'rgba(15,23,42,0.22)',
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Inner framed box viewport */}
       <div
@@ -950,9 +1067,9 @@ export function WorldBoxesPreview({
         }}
       >
         {!hasText || !page ? (
-          <div className="flex min-h-[260px] flex-col items-center justify-center gap-4 p-6 text-center">
+          <div className="flex min-h-[210px] flex-col items-center justify-center gap-3 p-5 text-center">
             {/* World-themed empty box shapes (picture-first, never naming button colors) */}
-            <svg width="168" height="86" viewBox="0 0 168 86" fill="none" aria-hidden="true">
+            <svg width="160" height="80" viewBox="0 0 168 86" fill="none" aria-hidden="true">
               <line
                 x1="10"
                 y1="58"
@@ -967,17 +1084,26 @@ export function WorldBoxesPreview({
               <rect x="84" y="31" width="32" height="43" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2.6" />
               <rect x="116" y="44" width="16" height="14" rx="4" fill="var(--surface-subtle)" stroke="var(--accent)" strokeWidth="2.6" />
             </svg>
-            <p className="kid-font text-xl font-bold" style={{ color: 'var(--text)' }}>
+            <p className="kid-font text-lg font-bold" style={{ color: 'var(--text)' }}>
               Your letter boxes pop up right here!
             </p>
           </div>
         ) : (
-          <div className="max-h-[420px] overflow-y-auto">
+          <div
+            ref={scrollContainerRef}
+            data-preview-scroll="true"
+            className={
+              isLongSentence
+                ? 'preview-viewport-scroll kid-scroll overflow-y-auto px-1 pb-2'
+                : 'preview-viewport-fit overflow-hidden px-1 py-1'
+            }
+          >
             <SheetSvg
               page={page}
               settings={settings}
               peekActive={peekActive}
-              className="preview-svg"
+              cropIn={previewCrop}
+              className={isLongSentence ? 'preview-svg' : 'preview-svg-fit'}
             />
           </div>
         )}

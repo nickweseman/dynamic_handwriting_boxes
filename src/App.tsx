@@ -10,7 +10,6 @@ import { CalibrationSvg } from './components/CalibrationSvg.tsx';
 import { HoldToOpenButton } from './components/HoldToOpenButton.tsx';
 import {
   AlertIcon,
-  AppMark,
   DiceIcon,
   EyeIcon,
   MicIcon,
@@ -18,7 +17,6 @@ import {
   SparklePlusIcon,
   SpeakerIcon,
   StopCircleIcon,
-  TrashIcon,
   UndoIcon,
 } from './components/Icons.tsx';
 import { SettingsDrawer } from './components/SettingsDrawer.tsx';
@@ -97,15 +95,18 @@ export function App() {
   const [peekActive, setPeekActive] = useState(false);
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
   const [printTarget, setPrintTarget] = useState<PrintTarget>('sheet');
+  const [showPaperPreview, setShowPaperPreview] = useState(false);
   const [showCalibrationPreview, setShowCalibrationPreview] = useState(false);
 
   // Delight & mascot transient states
   const [transientMascot, setTransientMascot] = useState<
-    null | 'landed' | 'printing' | 'reacting'
+    null | 'landed' | 'printing' | 'reacting' | 'point-print'
   >(null);
   const [celebratingPrint, setCelebratingPrint] = useState(false);
+  const [printNudge, setPrintNudge] = useState(false);
   const [diceShaking, setDiceShaking] = useState(false);
   const [chipGeneration, setChipGeneration] = useState(0);
+  const [scrollResetKey, setScrollResetKey] = useState(0);
 
   // Speech recognition state
   const speechSupported = useMemo(() => isSpeechRecognitionSupported(), []);
@@ -127,6 +128,7 @@ export function App() {
   const soundEnabledRef = useRef(soundEnabled);
   const mascotTimerRef = useRef<number | null>(null);
   const celebrateTimerRef = useRef<number | null>(null);
+  const printNudgeTimerRef = useRef<number | null>(null);
   const diceTimerRef = useRef<number | null>(null);
   const stickerToastTimerRef = useRef<number | null>(null);
   const karaokeTimerRef = useRef<number | null>(null);
@@ -164,16 +166,19 @@ export function App() {
     return () => window.removeEventListener('afterprint', handleAfterPrint);
   }, []);
 
-  const flashMascot = useCallback((state: 'landed' | 'printing' | 'reacting', durationMs: number) => {
-    if (mascotTimerRef.current !== null) {
-      window.clearTimeout(mascotTimerRef.current);
-    }
-    setTransientMascot(state);
-    mascotTimerRef.current = window.setTimeout(() => {
-      setTransientMascot(null);
-      mascotTimerRef.current = null;
-    }, durationMs);
-  }, []);
+  const flashMascot = useCallback(
+    (state: 'landed' | 'printing' | 'reacting' | 'point-print', durationMs: number) => {
+      if (mascotTimerRef.current !== null) {
+        window.clearTimeout(mascotTimerRef.current);
+      }
+      setTransientMascot(state);
+      mascotTimerRef.current = window.setTimeout(() => {
+        setTransientMascot(null);
+        mascotTimerRef.current = null;
+      }, durationMs);
+    },
+    [],
+  );
 
   const stopKaraokeTimer = useCallback(() => {
     if (karaokeTimerRef.current !== null) {
@@ -187,6 +192,7 @@ export function App() {
     return () => {
       if (mascotTimerRef.current !== null) window.clearTimeout(mascotTimerRef.current);
       if (celebrateTimerRef.current !== null) window.clearTimeout(celebrateTimerRef.current);
+      if (printNudgeTimerRef.current !== null) window.clearTimeout(printNudgeTimerRef.current);
       if (diceTimerRef.current !== null) window.clearTimeout(diceTimerRef.current);
       if (stickerToastTimerRef.current !== null) window.clearTimeout(stickerToastTimerRef.current);
       stopKaraokeTimer();
@@ -219,6 +225,7 @@ export function App() {
           return { ...prev, text: nextText };
         });
         setChipGeneration((g) => g + 1);
+        setScrollResetKey((k) => k + 1);
         flashMascot('landed', 1400);
         playSoundEffect('landed', soundEnabledRef.current);
       },
@@ -282,6 +289,7 @@ export function App() {
   const updateText = (nextText: string) => {
     setUndoSnapshot(null);
     setSheet((prev) => ({ ...prev, text: nextText }));
+    setScrollResetKey((k) => k + 1);
   };
 
   const updateSettings = (nextSettings: SheetSettings) => {
@@ -289,6 +297,7 @@ export function App() {
   };
 
   const handleSelectWorld = (nextWorld: WorldId) => {
+    setScrollResetKey((k) => k + 1);
     if (nextWorld === world) {
       flashMascot('reacting', 900);
       playSoundEffect('world', soundEnabled);
@@ -296,6 +305,17 @@ export function App() {
     }
     setWorld(nextWorld);
     flashMascot('reacting', 900);
+    playSoundEffect('world', soundEnabled);
+  };
+
+  const handleStickerStripTap = () => {
+    flashMascot('point-print', 2400);
+    setPrintNudge(true);
+    if (printNudgeTimerRef.current !== null) window.clearTimeout(printNudgeTimerRef.current);
+    printNudgeTimerRef.current = window.setTimeout(() => {
+      setPrintNudge(false);
+      printNudgeTimerRef.current = null;
+    }, 2200);
     playSoundEffect('world', soundEnabled);
   };
 
@@ -349,6 +369,7 @@ export function App() {
     }
     setSheet((prev) => ({ ...prev, text: sentence }));
     setChipGeneration((g) => g + 1);
+    setScrollResetKey((k) => k + 1);
     setDiceShaking(true);
     if (diceTimerRef.current !== null) window.clearTimeout(diceTimerRef.current);
     diceTimerRef.current = window.setTimeout(() => {
@@ -361,7 +382,7 @@ export function App() {
   };
 
   /**
-   * "New Sentence" clears to the empty state with Undo available.
+   * "New Sentence" is the single clear path: clears to empty with Undo available.
    * Never surprise-starts listening!
    */
   const handleNewSentence = () => {
@@ -372,20 +393,7 @@ export function App() {
     setActiveWordIdx(null);
     setUndoSnapshot({ text: sheet.text, label: 'Undo' });
     setSheet((prev) => ({ ...prev, text: '' }));
-  };
-
-  const handleClear = () => {
-    if (!sheet.text || isListening) return;
-    if (sheet.text.length >= 40) {
-      const ok = window.confirm('Clear all text from your sheet?');
-      if (!ok) return;
-    }
-    stopSpeaking();
-    stopKaraokeTimer();
-    setIsSpeakingAll(false);
-    setActiveWordIdx(null);
-    setUndoSnapshot({ text: sheet.text, label: 'Undo' });
-    setSheet((prev) => ({ ...prev, text: '' }));
+    setScrollResetKey((k) => k + 1);
   };
 
   const handleUndo = () => {
@@ -393,6 +401,7 @@ export function App() {
     setSheet((prev) => ({ ...prev, text: undoSnapshot.text }));
     setUndoSnapshot(null);
     setChipGeneration((g) => g + 1);
+    setScrollResetKey((k) => k + 1);
   };
 
   const handleReadAll = () => {
@@ -534,6 +543,7 @@ export function App() {
         ? '11in 8.5in'
         : '8.5in 11in';
 
+  const activeWorldDef = KID_THEMES.find((w) => w.id === world) ?? KID_THEMES[0];
   const currentWorldStickers = WORLD_STICKERS[world];
   const totalStickerCount = Object.values(WORLD_STICKERS).reduce((sum, list) => sum + list.length, 0);
 
@@ -542,20 +552,29 @@ export function App() {
       <style>{`@media print { @page { size: ${activePageSizeCss}; margin: 0; } }`}</style>
 
       {/* Kid World Studio Screen UI (never prints) */}
-      <div className="no-print min-h-screen pb-14 safe-top safe-bottom">
-        {/* Compact Header: App Mark + 4-World Picture Picker + Hold-to-Open Parents */}
+      <div className="no-print min-h-[100dvh] pb-[74px] safe-top">
+        {/* Header: Current World Mascot + Name, 4 Big World Picture Cards, Hold-to-Open Parents */}
         <header className="ui-header sticky top-0 z-30">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 py-2 safe-x">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <AppMark size={36} className="shrink-0 drop-shadow-xs" />
-              <h1 className="kid-font truncate text-lg font-bold tracking-tight sm:text-xl">
-                Handwriting Boxes
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 py-1.5 safe-x lg:flex-nowrap">
+            {/* Current World Title + Mascot */}
+            <div className="flex min-w-0 items-center gap-2">
+              <WorldPortrait world={world} size={42} />
+              <h1
+                data-world-header="true"
+                className="kid-font truncate text-xl font-bold tracking-tight sm:text-2xl"
+              >
+                {activeWorldDef.label}
               </h1>
             </div>
 
-            {/* 4-World Picker: mascot picture + world name, no "Pick a theme:" label */}
+            {/* Hold-to-Open Parents on right in portrait, far right in desktop */}
+            <div className="lg:order-3">
+              <HoldToOpenButton onUnlock={() => setSettingsOpen(true)} />
+            </div>
+
+            {/* 4-World Picture Cards (>=64px tall, icons >=40px, obvious selected state) */}
             <div
-              className="flex flex-wrap items-center justify-center gap-1.5"
+              className="grid w-full grid-cols-4 gap-2 lg:order-2 lg:w-auto lg:flex lg:items-center"
               role="radiogroup"
               aria-label="Choose a world"
             >
@@ -570,20 +589,32 @@ export function App() {
                     data-world-option={w.id}
                     data-active={active}
                     onClick={() => handleSelectWorld(w.id)}
-                    className="world-picker-btn kid-font flex min-h-11 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold sm:px-3 sm:text-sm"
+                    className="world-card-btn kid-font flex min-h-[66px] items-center justify-center gap-2 rounded-2xl px-2.5 py-1.5 text-left text-xs font-bold sm:px-3 sm:text-sm"
                   >
-                    <WorldPortrait world={w.id} size={28} />
-                    <span>{w.label}</span>
+                    <span className={active ? 'world-card-mascot-wave shrink-0' : 'shrink-0'}>
+                      <WorldPortrait world={w.id} size={44} />
+                    </span>
+                    <span className="leading-tight">{w.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold shadow-xs"
+                        style={{
+                          backgroundColor: 'var(--accent)',
+                          color: 'var(--accent-text)',
+                        }}
+                      >
+                        ★
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
-
-            <HoldToOpenButton onUnlock={() => setSettingsOpen(true)} />
           </div>
         </header>
 
-        <main className="mx-auto flex max-w-6xl flex-col gap-4 py-3.5 safe-x">
+        <main className="mx-auto flex max-w-6xl flex-col gap-2 py-2 safe-x">
           {/* Scenic World Strip with Mascot, Word Stars, and Print Celebration */}
           <WorldSceneStrip
             world={world}
@@ -593,105 +624,72 @@ export function App() {
           />
 
           {/* Above-the-Fold 2-Column Studio (Landscape >=1024px: Controls Left, Decorated Boxes Right; Portrait: Stacked) */}
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(360px,430px)_1fr]">
-            {/* LEFT COLUMN: Picture-first 1-2-3 Controls */}
-            <section className="kid-card flex flex-col gap-3.5 rounded-3xl p-4 sm:p-5">
-              {/* STEP 1: Say it (Mic + Silly-Sentence Dice) */}
+          <div className="grid grid-cols-1 items-start gap-2.5 lg:grid-cols-[minmax(350px,415px)_1fr]">
+            {/* LEFT COLUMN: Picture-first 1-2-3 Studio Card (no resize handle, enlarged step labels) */}
+            <section className="kid-card flex flex-col gap-2 rounded-3xl p-3 lg:p-3.5">
+              {/* STEP 1: Say it (Sentence input + Big Silly sentence Dice) */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
                   <span className="step-badge" aria-hidden="true">1</span>
-                  <MicIcon size={17} style={{ color: 'var(--accent)' }} />
-                  <span className="kid-font text-sm font-bold" style={{ color: 'var(--text-muted)' }}>
+                  <MicIcon size={20} style={{ color: 'var(--accent)' }} />
+                  <span
+                    data-step-label="1"
+                    className="kid-font text-lg font-bold"
+                    style={{ color: 'var(--text)' }}
+                  >
                     Say it
                   </span>
                 </div>
 
-                <div className="flex items-stretch gap-2.5">
-                  {isListening ? (
-                    <>
-                      <button
-                        type="button"
-                        data-action="stop-listening"
-                        onClick={stopDictation}
-                        className="kid-btn kid-btn-recording flex min-h-[60px] flex-1 items-center justify-center gap-2.5 rounded-2xl px-4 text-lg font-bold"
-                      >
-                        <span className="sound-wave" aria-hidden="true">
-                          <span />
-                          <span />
-                          <span />
-                          <span />
-                        </span>
-                        <span>Listening… Stop!</span>
-                        <StopCircleIcon size={22} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={cancelDictation}
-                        className="kid-btn kid-btn-neutral min-h-[60px] min-w-12 rounded-2xl px-3.5 text-sm font-bold"
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : speechSupported ? (
-                    <>
-                      <button
-                        type="button"
-                        data-action="speak"
-                        onClick={() => startDictation(hasText ? 'append' : 'replace')}
-                        className="kid-btn kid-btn-speak flex min-h-[60px] flex-1 items-center justify-center gap-2.5 rounded-2xl px-4 text-lg font-bold sm:text-xl"
-                      >
-                        <MicIcon size={24} />
-                        <span>{hasText ? 'Add More Words' : 'Tap to Speak!'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        data-action="dice"
-                        onClick={handleRollDice}
-                        aria-label="Roll a silly sentence"
-                        title="Roll a silly sentence"
-                        className={`kid-btn kid-btn-dice flex min-h-[60px] min-w-[68px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-xs font-bold ${
-                          diceShaking ? 'dice-shaking' : ''
-                        }`}
-                      >
-                        <DiceIcon size={24} />
-                        <span>Silly!</span>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <div
-                        className="flex flex-1 items-center gap-2 rounded-2xl px-3 py-2 text-xs font-medium"
-                        style={{
-                          backgroundColor: 'var(--surface-subtle)',
-                          border: '2px solid var(--border)',
-                          color: 'var(--text-muted)',
-                        }}
-                      >
-                        <MicIcon size={16} />
-                        <span>Type below or use {osDictationPhrase()}.</span>
-                      </div>
-                      <button
-                        type="button"
-                        data-action="dice"
-                        onClick={handleRollDice}
-                        aria-label="Roll a silly sentence"
-                        className={`kid-btn kid-btn-dice flex min-h-[56px] min-w-[64px] flex-col items-center justify-center gap-0.5 rounded-2xl px-3 text-xs font-bold ${
-                          diceShaking ? 'dice-shaking' : ''
-                        }`}
-                      >
-                        <DiceIcon size={22} />
-                        <span>Silly!</span>
-                      </button>
-                    </>
-                  )}
+                {/* Textarea (no resize handle) + Silly sentence Dice (>=56px tall, prominent icon) */}
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  <div className="flex-1">
+                    <label htmlFor="sheet-text" className="sr-only">
+                      Your sentence
+                    </label>
+                    <textarea
+                      ref={textareaRef}
+                      id="sheet-text"
+                      rows={2}
+                      value={sheet.text}
+                      onChange={(e) => updateText(e.target.value)}
+                      placeholder="Tap Speak below, roll the dice, or type here!"
+                      autoCorrect="off"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      className="kid-input w-full resize-none rounded-2xl px-2.5 py-2 text-lg leading-snug sm:text-xl"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    data-action="dice"
+                    onClick={handleRollDice}
+                    disabled={isListening}
+                    aria-label="Silly sentence"
+                    title="Roll a silly sentence"
+                    className={`kid-btn kid-btn-dice flex min-h-[58px] items-center justify-center gap-2 rounded-2xl px-4 text-base font-bold disabled:opacity-45 sm:min-w-[170px] lg:w-full ${
+                      diceShaking ? 'dice-shaking' : ''
+                    }`}
+                  >
+                    <DiceIcon size={28} className="shrink-0" />
+                    <span>Silly sentence</span>
+                  </button>
                 </div>
 
-                {/* Live listening banner (kept for parents; mascot carries it for kids) */}
+                {isIpad && (
+                  <p className="kid-font text-xs" style={{ color: 'var(--text-muted)' }}>
+                    Tip: tap the box, then tap the <strong>microphone key</strong> on the iPad keyboard.
+                  </p>
+                )}
+
+                {/* Live listening banner */}
                 {isListening && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className="flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-sm font-medium"
+                    className="flex items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-sm font-medium"
                     style={{
                       backgroundColor: 'var(--accent-soft)',
                       borderColor: 'var(--accent)',
@@ -717,7 +715,7 @@ export function App() {
                 {speechBanner && (
                   <div
                     role={speechBanner.kind === 'error' ? 'alert' : 'status'}
-                    className="flex items-center justify-between gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-xs"
+                    className="flex items-center justify-between gap-2.5 rounded-2xl border-2 px-3 py-2 text-xs"
                     style={{
                       backgroundColor:
                         speechBanner.kind === 'error' ? 'var(--warning-bg)' : 'var(--surface-subtle)',
@@ -742,56 +740,23 @@ export function App() {
                 )}
               </div>
 
-              {/* Compact Sentence Input */}
-              <div>
-                <label htmlFor="sheet-text" className="sr-only">
-                  Your sentence
-                </label>
-                <textarea
-                  ref={textareaRef}
-                  id="sheet-text"
-                  rows={2}
-                  value={sheet.text}
-                  onChange={(e) => updateText(e.target.value)}
-                  placeholder="Say it, roll the dice, or type here!"
-                  autoCorrect="off"
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  className="kid-input w-full resize-y rounded-2xl p-3 text-xl leading-snug sm:text-2xl"
-                />
-                {isIpad && (
-                  <p className="kid-font mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                    Tip: tap the box, then tap the <strong>microphone key</strong> on the iPad keyboard.
-                  </p>
-                )}
-              </div>
-
-              {/* STEP 2: Hear it (Read to Me + Tap-a-Word Chips with speaker icons) */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="step-badge" aria-hidden="true">2</span>
-                  <SpeakerIcon size={17} style={{ color: 'var(--accent)' }} />
-                  <span className="kid-font text-sm font-bold" style={{ color: 'var(--text-muted)' }}>
-                    Hear it
-                  </span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {ttsSupported && (
-                    <button
-                      type="button"
-                      data-action="read"
-                      onClick={handleReadAll}
-                      disabled={!hasText}
-                      className={`kid-btn flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-base font-bold disabled:opacity-40 ${
-                        isSpeakingAll ? 'kid-btn-recording' : 'kid-btn-read'
-                      }`}
+              {/* STEP 2: Hear it (Tap-a-Word Chips + optional Hold to Peek) */}
+              <div
+                className="flex flex-col gap-1.5 pt-2"
+                style={{ borderTop: '2px dashed var(--border)' }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="step-badge" aria-hidden="true">2</span>
+                    <SpeakerIcon size={20} style={{ color: 'var(--accent)' }} />
+                    <span
+                      data-step-label="2"
+                      className="kid-font text-lg font-bold"
+                      style={{ color: 'var(--text)' }}
                     >
-                      {isSpeakingAll ? <StopCircleIcon size={20} /> : <SpeakerIcon size={20} />}
-                      <span>{isSpeakingAll ? 'Stop Reading' : 'Read to Me'}</span>
-                    </button>
-                  )}
+                      Hear it
+                    </span>
+                  </div>
 
                   {hasBoxesOnlyRow && (
                     <button
@@ -805,7 +770,7 @@ export function App() {
                       }}
                       onKeyUp={() => setPeekActive(false)}
                       onContextMenu={(e) => e.preventDefault()}
-                      className={`kid-btn flex min-h-12 items-center gap-2 rounded-2xl px-3.5 text-sm font-bold select-none ${
+                      className={`kid-btn flex min-h-11 items-center gap-1.5 rounded-2xl px-3 text-xs font-bold select-none ${
                         peekActive ? 'kid-btn-read' : 'kid-btn-soft'
                       }`}
                       style={{
@@ -813,16 +778,16 @@ export function App() {
                         WebkitUserSelect: 'none',
                       }}
                     >
-                      <EyeIcon size={18} />
+                      <EyeIcon size={16} />
                       <span>Hold to Peek</span>
                     </button>
                   )}
                 </div>
 
                 {/* Staggered Tap-a-Word Chips (speaker icon on every chip) */}
-                {ttsSupported && speakableEntries.length > 0 && (
+                {ttsSupported && speakableEntries.length > 0 ? (
                   <div
-                    className="flex flex-wrap items-center gap-1.5 pt-1"
+                    className="flex flex-wrap items-center gap-1.5 pt-0.5"
                     aria-label="Tap any word to hear it"
                   >
                     {speakableEntries.map((entry, chipOrder) => {
@@ -835,7 +800,7 @@ export function App() {
                           data-active={active}
                           onClick={() => handleSpeakWord(entry.text, entry.tokenIdx)}
                           style={{ animationDelay: `${Math.min(chipOrder * 80, 960)}ms` }}
-                          className="kid-word-chip kid-chip-enter inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-2xl px-3 py-1 text-lg font-bold"
+                          className="kid-word-chip kid-chip-enter inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-2xl px-3 py-1 text-base font-bold sm:text-lg"
                         >
                           <SpeakerIcon size={14} className="shrink-0 opacity-75" />
                           <span>{entry.text}</span>
@@ -843,107 +808,91 @@ export function App() {
                       );
                     })}
                   </div>
+                ) : (
+                  <p className="kid-font text-sm" style={{ color: 'var(--text-muted)' }}>
+                    Tap any word chip or <strong>Read to Me</strong> below to hear it.
+                  </p>
                 )}
               </div>
 
-              {/* STEP 3: Print it + Fixed-slot bottom row (slots NEVER rearrange) */}
+              {/* STEP 3: Print it (enlarged step label, points to sticky Print My Boxes bar) */}
               <div
-                className="flex flex-col gap-2 pt-2"
+                className="flex items-center justify-between gap-2 pt-2"
                 style={{ borderTop: '2px dashed var(--border)' }}
               >
                 <div className="flex items-center gap-2">
                   <span className="step-badge" aria-hidden="true">3</span>
-                  <PrinterIcon size={17} style={{ color: 'var(--accent)' }} />
-                  <span className="kid-font text-sm font-bold" style={{ color: 'var(--text-muted)' }}>
+                  <PrinterIcon size={20} style={{ color: 'var(--accent)' }} />
+                  <span
+                    data-step-label="3"
+                    className="kid-font text-lg font-bold"
+                    style={{ color: 'var(--text)' }}
+                  >
                     Print it
                   </span>
                 </div>
-
-                {/* Primary Print Button (fixed Green) */}
-                <button
-                  type="button"
-                  data-action="print"
-                  onClick={() => triggerPrint('sheet')}
-                  disabled={!hasText}
-                  className="kid-btn kid-btn-print flex min-h-14 w-full items-center justify-center gap-2.5 rounded-2xl px-5 text-xl font-bold disabled:opacity-40"
-                >
-                  <PrinterIcon size={22} />
-                  <span>Print!</span>
-                </button>
-
-                {/* Fixed-slot secondary row: New Sentence, Undo, Clear — always rendered in same order */}
-                <div
-                  className="grid grid-cols-3 gap-2"
-                  data-bottom-row="fixed"
-                >
-                  <button
-                    type="button"
-                    data-action="new-sentence"
-                    onClick={handleNewSentence}
-                    disabled={!hasText || isListening}
-                    className="kid-btn kid-btn-new flex min-h-12 min-w-11 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-xs font-bold disabled:opacity-40 sm:text-sm"
-                  >
-                    <SparklePlusIcon size={16} />
-                    <span>New Sentence</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-action="undo"
-                    onClick={handleUndo}
-                    disabled={undoSnapshot === null}
-                    className="kid-btn kid-btn-soft flex min-h-12 min-w-11 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-xs font-bold disabled:opacity-40 sm:text-sm"
-                  >
-                    <UndoIcon size={16} />
-                    <span>Undo</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-action="clear"
-                    onClick={handleClear}
-                    disabled={!sheet.text || isListening}
-                    className="kid-btn kid-btn-neutral flex min-h-12 min-w-11 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-xs font-bold disabled:opacity-40 sm:text-sm"
-                  >
-                    <TrashIcon size={16} />
-                    <span>Clear</span>
-                  </button>
-                </div>
+                <span className="kid-font text-xs font-bold" style={{ color: 'var(--text-muted)' }}>
+                  {hasText ? 'Ready! Tap Print My Boxes ↓' : 'Speak or roll a sentence first'}
+                </span>
               </div>
             </section>
 
-            {/* RIGHT COLUMN: Above-the-Fold Decorated Letter Boxes + Sticker Collection Strip */}
-            <div className="flex flex-col gap-3.5">
+            {/* RIGHT COLUMN: Above-the-Fold Decorated Letter Boxes + Collectible Sticker Strip */}
+            <div className="flex flex-col gap-2.5">
               <WorldBoxesPreview
                 world={world}
                 page={layout.pages[0]}
                 settings={layoutSettings}
                 peekActive={peekActive}
                 hasText={hasText}
+                scrollResetKey={scrollResetKey}
+                totalPages={layout.pages.length}
               />
 
-              {/* Sticker Collection Strip (6 stickers for active world, persisted) */}
-              <section
-                aria-label="World sticker collection"
+              {/* Collectible Sticker Strip: labeled with printer icon, tappable to point mascot at Print */}
+              <button
+                type="button"
+                aria-label="Print to earn stickers"
                 data-sticker-strip={world}
-                className="kid-card flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-4 py-2.5"
+                onClick={handleStickerStripTap}
+                className="kid-card sticker-strip-btn flex min-h-14 w-full flex-wrap items-center justify-between gap-2.5 rounded-2xl px-3.5 py-2 text-left"
               >
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      color: 'var(--accent-soft-text)',
+                    }}
+                  >
+                    <PrinterIcon size={18} />
+                  </span>
+                  <span
+                    data-sticker-label="true"
+                    className="kid-font text-sm font-bold sm:text-base"
+                    style={{ color: 'var(--text)' }}
+                  >
+                    Print to earn stickers!
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
                   {currentWorldStickers.map((st) => {
                     const earned = stickers.earnedIds.includes(st.id);
                     return (
                       <div
                         key={st.id}
-                        title={earned ? st.label : 'Print a sentence to earn a sticker!'}
+                        title={earned ? st.label : 'Print to earn this sticker!'}
                         data-sticker-id={st.id}
                         data-earned={earned}
                         className="flex flex-col items-center"
                       >
-                        <StickerIcon stickerId={st.id} earned={earned} size={38} />
+                        <StickerIcon stickerId={st.id} earned={earned} size={40} />
                       </div>
                     );
                   })}
                 </div>
+
                 {justEarnedSticker && (
                   <span
                     role="status"
@@ -956,7 +905,7 @@ export function App() {
                     Sticker earned: {justEarnedSticker.label}!
                   </span>
                 )}
-              </section>
+              </button>
             </div>
           </div>
 
@@ -983,9 +932,13 @@ export function App() {
             </div>
           )}
 
-          {/* Full Print Sheet Preview (below the fold; exact paper preview for parents) */}
-          {(showCalibrationPreview || hasText) && (
-            <section className="flex flex-col gap-6 pt-2" aria-label="Full printable sheet preview">
+          {/* Optional Parent-Only Full Paper Sheet / Calibration Preview (OFF by default on kid screen) */}
+          {(showCalibrationPreview || (showPaperPreview && hasText)) && (
+            <section
+              className="flex flex-col gap-6 pt-2"
+              aria-label="Full printable sheet preview"
+              data-paper-preview="true"
+            >
               {showCalibrationPreview ? (
                 <div className="flex flex-col items-center gap-3">
                   <div className="flex flex-wrap items-center justify-center gap-2">
@@ -1047,10 +1000,115 @@ export function App() {
           )}
         </main>
 
+        {/* Sticky Bottom Action Bar: ALWAYS visible, fixed button colors, never prints */}
+        <nav
+          aria-label="Main actions"
+          data-sticky-action-bar="true"
+          className="sticky-action-bar fixed inset-x-0 bottom-0 z-40 safe-bottom"
+        >
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 py-2 safe-x lg:gap-2">
+            {/* 1. Speak (fixed Orange #f97316, or Red when listening) */}
+            {isListening ? (
+              <div className="flex flex-[1.35] items-center gap-1.5">
+                <button
+                  type="button"
+                  data-action="stop-listening"
+                  onClick={stopDictation}
+                  className="kid-btn kid-btn-recording flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl px-2.5 text-sm font-bold lg:px-4 lg:text-lg"
+                >
+                  <span className="sound-wave" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <span>Listening… Stop!</span>
+                  <StopCircleIcon size={20} />
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelDictation}
+                  className="kid-btn kid-btn-new min-h-[52px] min-w-11 rounded-2xl px-3 text-sm font-bold"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                data-action="speak"
+                onClick={() => startDictation(hasText ? 'append' : 'replace')}
+                className="kid-btn kid-btn-speak flex min-h-[52px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-sm font-bold whitespace-nowrap lg:flex-[1.15] lg:gap-2 lg:px-4 lg:text-lg"
+              >
+                <MicIcon size={20} className="shrink-0" />
+                <span>{hasText ? 'Add Words' : 'Tap to Speak!'}</span>
+              </button>
+            )}
+
+            {/* 2. Read to Me (fixed Blue #2563eb) */}
+            <button
+              type="button"
+              data-action="read"
+              onClick={handleReadAll}
+              disabled={!hasText || !ttsSupported}
+              className={`kid-btn flex min-h-[52px] flex-1 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-sm font-bold whitespace-nowrap disabled:opacity-40 lg:gap-2 lg:px-4 lg:text-lg ${
+                isSpeakingAll ? 'kid-btn-recording' : 'kid-btn-read'
+              }`}
+            >
+              {isSpeakingAll ? (
+                <StopCircleIcon size={20} className="shrink-0" />
+              ) : (
+                <SpeakerIcon size={20} className="shrink-0" />
+              )}
+              <span>{isSpeakingAll ? 'Stop' : 'Read to Me'}</span>
+            </button>
+
+            {/* 3. Print My Boxes (fixed Green #16a34a) */}
+            <button
+              type="button"
+              data-action="print"
+              onClick={() => triggerPrint('sheet')}
+              disabled={!hasText}
+              className={`kid-btn kid-btn-print flex min-h-[52px] flex-[1.15] items-center justify-center gap-1.5 rounded-2xl px-2.5 text-sm font-bold whitespace-nowrap disabled:opacity-40 lg:flex-[1.25] lg:gap-2 lg:px-4 lg:text-lg ${
+                printNudge ? 'print-nudge-ring' : ''
+              }`}
+            >
+              <PrinterIcon size={20} className="shrink-0" />
+              <span>Print My Boxes</span>
+            </button>
+
+            {/* 4. New Sentence (fixed Pale #f1f5f9) — single clear path */}
+            <button
+              type="button"
+              data-action="new-sentence"
+              onClick={handleNewSentence}
+              disabled={!hasText || isListening}
+              className="kid-btn kid-btn-new flex min-h-[52px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-sm font-bold whitespace-nowrap disabled:opacity-40 lg:px-4 lg:text-base"
+            >
+              <SparklePlusIcon size={17} className="shrink-0" />
+              <span>New Sentence</span>
+            </button>
+
+            {/* 5. Undo (fixed Pale #f1f5f9) */}
+            <button
+              type="button"
+              data-action="undo"
+              onClick={handleUndo}
+              disabled={undoSnapshot === null}
+              className="kid-btn kid-btn-new flex min-h-[52px] shrink-0 items-center justify-center gap-1.5 rounded-2xl px-2.5 text-sm font-bold whitespace-nowrap disabled:opacity-40 lg:px-4 lg:text-base"
+            >
+              <UndoIcon size={17} className="shrink-0" />
+              <span>Undo</span>
+            </button>
+          </div>
+        </nav>
+
         <SettingsDrawer
           open={settingsOpen}
           settings={sheet.settings}
           minMarginIn={isIpad ? IOS_PRINT_MARGIN_IN : undefined}
+          showPaperPreview={showPaperPreview}
+          onTogglePaperPreview={setShowPaperPreview}
           showCalibrationPreview={showCalibrationPreview}
           onToggleCalibrationPreview={() => setShowCalibrationPreview((v) => !v)}
           onPrintCalibration={() => triggerPrint('calibration')}

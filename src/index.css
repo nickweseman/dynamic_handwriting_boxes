@@ -481,20 +481,21 @@ input[type='range']:focus-visible {
   background-color: var(--recording-hover);
 }
 
-/* Numbered step badge (1, 2, 3) */
+/* Numbered step badge (1, 2, 3) — enlarged for kids */
 .step-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 999px;
   font-family: var(--font-kid);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   background-color: var(--accent);
   color: var(--accent-text);
   flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(15, 23, 42, 0.14);
 }
 
 /* Word chips with staggered pop-in and karaoke highlight */
@@ -534,27 +535,124 @@ input[type='range']:focus-visible {
   animation: chip-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.world-picker-btn {
-  border: 2px solid var(--border);
+.world-card-btn {
+  position: relative;
+  min-height: 66px;
+  border: 2.5px solid var(--border);
   background-color: var(--surface);
   color: var(--text);
+  opacity: 0.86;
   transition:
-    transform 130ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease,
+    opacity 140ms ease;
+}
+
+.world-card-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.world-card-btn[data-active='true'] {
+  opacity: 1;
+  border-width: 3px;
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent-soft-text);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 0 0 4px var(--accent-ring), 0 6px 14px -4px rgba(15, 23, 42, 0.16);
+}
+
+.world-card-mascot-wave {
+  display: inline-flex;
+  transform-origin: center bottom;
+  animation: mascot-wave 1.1s ease-in-out 2;
+}
+
+.sticky-action-bar {
+  background-color: var(--surface-glass);
+  border-top: 2px solid var(--border-strong);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -6px 24px -6px rgba(15, 23, 42, 0.14);
+}
+
+.print-nudge-ring {
+  animation: print-nudge 0.7s ease-in-out 3;
+}
+
+.sticker-strip-btn {
+  transition:
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 140ms ease,
     background-color 140ms ease,
     box-shadow 140ms ease;
 }
 
-.world-picker-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--border-strong);
+.sticker-strip-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
-.world-picker-btn[data-active='true'] {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-  color: var(--accent-soft-text);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+.sticker-strip-btn:active {
+  transform: scale(0.99);
+}
+
+.sticker-earned {
+  filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.14));
+}
+
+/* Responsive auto-fit height budget for decorated boxes preview (screen only) */
+.preview-viewport-fit,
+.preview-viewport-scroll {
+  --preview-fit-max-h: clamp(190px, calc(100dvh - 795px), 255px);
+}
+
+@media (min-width: 1024px) {
+  .preview-viewport-fit,
+  .preview-viewport-scroll {
+    --preview-fit-max-h: clamp(240px, calc(100dvh - 455px), 470px);
+  }
+}
+
+.preview-viewport-scroll {
+  max-height: var(--preview-fit-max-h);
+}
+
+.preview-svg-fit {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--preview-fit-max-h);
+  margin: 0 auto;
+  background: #ffffff;
+  color-scheme: light only;
+  forced-color-adjust: none;
+  filter: none !important;
+}
+
+/* Kid-styled scrollbar for long multi-line paragraphs */
+.kid-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--accent-soft);
+}
+
+.kid-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.kid-scroll::-webkit-scrollbar-track {
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
+
+.kid-scroll::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 999px;
+  border: 2px solid var(--accent-soft);
 }
 
 .world-boxes-frame {
@@ -640,6 +738,21 @@ input[type='range']:focus-visible {
 
 .mascot-talk {
   animation: mascot-talk-bob 0.5s ease-in-out infinite;
+}
+
+.mascot-point-print {
+  animation: mascot-hop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+@keyframes print-nudge {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+    transform: scale(1.03);
+  }
 }
 
 .mascot-mouth-talk {
@@ -942,6 +1055,9 @@ input[type='range'].ui-range::-moz-range-thumb {
   .mascot-spin,
   .mascot-talk,
   .mascot-mouth-talk,
+  .mascot-point-print,
+  .world-card-mascot-wave,
+  .print-nudge-ring,
   .dice-shaking,
   .leaf-burst,
   .celebration-rocket,

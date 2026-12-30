@@ -29,6 +29,8 @@ export interface SettingsDrawerProps {
   /** iPad only: layout margin floor for true-size AirPrint (see src/lib/printArea.ts). */
   minMarginIn?: number;
   /** Parent utility actions tucked inside the drawer to keep the main screen kid-focused. */
+  showPaperPreview: boolean;
+  onTogglePaperPreview: (next: boolean) => void;
   showCalibrationPreview: boolean;
   onToggleCalibrationPreview: () => void;
   onPrintCalibration: () => void;
@@ -114,6 +116,8 @@ export function SettingsDrawer({
   onChange,
   onClose,
   minMarginIn,
+  showPaperPreview,
+  onTogglePaperPreview,
   showCalibrationPreview,
   onToggleCalibrationPreview,
   onPrintCalibration,
@@ -250,6 +254,15 @@ export function SettingsDrawer({
                 <DotsGridIcon size={15} />
                 <span>Start-Dot Chart</span>
               </a>
+            </div>
+
+            <div className="pt-1" style={{ borderTop: '1px solid var(--border)' }}>
+              <ToggleRow
+                label="Show paper preview"
+                hint="Show full US Letter paper pages below the boxes"
+                checked={showPaperPreview}
+                onChange={onTogglePaperPreview}
+              />
             </div>
           </section>
 

@@ -518,6 +518,30 @@ status, decisions, and gotchas in `AGENTS.md` in the same commit as the work.
     drawer only. Parents drawer adds a **Sound effects** toggle (`dhb:v1:sound`, respected by all
     synthesized Web Audio chimes) and **Reset stickers**. All animations respect
     `prefers-reduced-motion: reduce`.
+- **World redesign delta polish (Nick, Dec 30, 2026 — approved polish pass on live build `c201074`):**
+  - **Sticky bottom action bar:** Always-visible bottom bar holding the 5 fixed-color actions
+    (`Speak` orange `#f97316`, `Read to Me` blue `#2563eb`, `Print My Boxes` green `#16a34a`,
+    `New Sentence` pale `#f1f5f9`, `Undo` pale `#f1f5f9`) so Print and every action stay above the
+    fold with zero page scroll at `1024×768`, `1366×768`, `1920×879`, and `768×1024` portrait for
+    typical 5–8 word sentences.
+  - **One preview only:** Removed the plain `Paper Sheet Preview` from the kid screen and moved it
+    behind Parents as a `"Show paper preview"` toggle (default off); print output is unchanged.
+  - **Auto-fit screen preview (`computePreviewCrop`):** Screen-only decorated box preview crops
+    tightly to laid-out blocks and auto-fits 1–2 line sentences with zero inner scrollbar or
+    clipped rows; longer paragraphs scroll with a kid-styled scrollbar; preview scroll resets to
+    top on every sentence change, dice roll, world switch, and Undo; `"My Boxes"` heading sits in a
+    non-scrolling top rail.
+  - **Bigger world picture cards & dice:** World selector uses picture cards `>= 64px` tall with
+    `>= 40px` mascot portraits and obvious selected ring + star badge + mascot wave; Dice button is
+    `>= 56px` tall with prominent icon and `"Silly sentence"` label.
+  - **Collectible sticker strip:** Labeled `"Print to earn stickers!"` with a printer icon;
+    unearned slots show a soft silhouette with a sparkle/`?` mystery badge and earned slots show
+    full color; tapping the strip makes the mascot point at Print (`point-print`) and nudges the
+    Print My Boxes button.
+  - **Single clear path & de-formed left card:** Removed the `Clear` button (`New Sentence` +
+    `Undo` is the sole clear path; typing/paste stays functional), removed the textarea resize
+    handle (`resize-none`), enlarged `1 Say it` / `2 Hear it` / `3 Print it` step labels, and
+    replaced the `"Handwriting Boxes"` header title with the active world's name and mascot.
 
 ## Open questions
 

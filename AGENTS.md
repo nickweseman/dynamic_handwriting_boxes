@@ -17,7 +17,51 @@ deploying.
 
 ## Status (as of 2026-12-30)
 
-- **2026-12-30 World redesign for Letter Boxes — APPROVED & LIVE (Nick, 2026-12-30; commit `a7d9f21`; supersedes old 4-theme spec):**
+- **2026-12-30 World redesign delta polish — COMPLETE & PUSHED (Nick, 2026-12-30; polish pass on `c201074`):**
+  - Applied the 7 audit polish fixes without touching frozen print geometry (`src/engine/*`,
+    `SheetSvg.tsx`, `CalibrationSvg.tsx`, `TraceGlyph.tsx`, `ModelLetters.tsx`, `printArea.ts`,
+    `traceGlyphs.ts`, `speech.ts`, and `@media print` untouched):
+    1. **Sticky bottom action bar** (`src/App.tsx`, `src/index.css`): always-visible bottom bar
+       with all 5 fixed-color actions (`Tap to Speak!`/`Add Words` `#f97316`, `Read to Me`
+       `#2563eb`, `Print My Boxes` `#16a34a`, `New Sentence` `#f1f5f9`, `Undo` `#f1f5f9`) plus
+       tightened responsive height budgets so a 7-word sentence fits with **zero page scroll** at
+       `1024×768`, `1366×768`, `1920×879`, and `768×1024` portrait.
+    2. **One preview only** (`src/App.tsx`, `src/components/SettingsDrawer.tsx`): removed the plain
+       `Paper Sheet Preview` from the kid screen; moved behind Parents → `"Show paper preview"`
+       toggle (default off).
+    3. **Auto-fit decorated boxes & scroll reset** (`src/components/WorldArt.tsx`, `src/index.css`):
+       added `computePreviewCrop()` (screen-only `cropIn` on `SheetSvg`) so 1–2 line sentences
+       auto-fit with zero inner scrollbar and zero clipped rows; longer paragraphs scroll with
+       `.kid-scroll`; non-scrolling `"My Boxes"` header rail; `scrollTop = 0` reset on every
+       sentence change, dice roll, world switch, and Undo.
+    4. **Bigger world picture cards & dice** (`src/App.tsx`, `src/index.css`): world cards `66–68px`
+       tall with `44–50px` mascot portraits, selected ring + star badge + mascot wave; `"Silly
+       sentence"` dice button `58–81px` tall with `28px` icon.
+    5. **Collectible sticker strip** (`src/App.tsx`, `src/components/WorldArt.tsx`): labeled
+       `"Print to earn stickers!"` with printer icon; unearned stickers show soft silhouettes with
+       a sparkle/`?` mystery badge while earned stickers render full color; tapping the strip sets
+       mascot state to `point-print` with a callout and pulses `Print My Boxes`.
+    6. **Single clear path** (`src/App.tsx`): removed the `Clear` button (`New Sentence` + `Undo`
+       only; typing/paste untouched).
+    7. **De-formed left card & world header** (`src/App.tsx`, `src/index.css`): removed textarea
+       resize handle (`resize-none`), enlarged `1 Say it` / `2 Hear it` / `3 Print it` step badges
+       (`32px`) and labels (`18px`), and replaced `"Handwriting Boxes"` in the header with the
+       current world's name and mascot portrait.
+  - **Files touched:** `src/App.tsx`, `src/components/WorldArt.tsx`,
+    `src/components/SettingsDrawer.tsx`, `src/index.css`, `tests/previewCrop.test.ts` (new),
+    `SPEC.md`, `AGENTS.md`.
+  - **Print invariance verified (headless Chromium):** before (`c201074`) vs after headless
+    print-to-PDF for `"Many people help me write."` with default settings matched identically at
+    **21,234 bytes** (1 page, MediaBox `0 0 612 792`, `.print-only` SVG `8.5in × 11in`,
+    `viewBox="0 0 816 1056"`, zero world art/stickers/action bar in `.print-only`).
+  - **Verified:** `npm test` **92/92** (15 test files), `npm run typecheck`, `npm run build`, and
+    headless Chromium screenshots + DOM assertions at `1024×768`, `1366×768`, `1920×879`, and
+    `768×1024` portrait (`needsPageScroll: false`, `hasHorizontalOverflow: false`,
+    `previewHasInnerScroll: false` on all 4), `New Sentence` → `Undo`, sticker strip tap, and
+    Parents hold-to-open `"Show paper preview"` toggle. Not yet verified in Nick's real Edge or
+    real iPad Safari/AirPrint.
+
+- **2026-12-30 World redesign for Letter Boxes — APPROVED & LIVE (Nick, 2026-12-30; commits `a7d9f21`, `c201074`; supersedes old 4-theme spec):**
   - Replaced the 4 palette-only themes (`Ocean`/`Space`/`Dino`/`Sunshine`) with **4 original
     interactive Worlds** (inline SVG/CSS only, zero external assets, zero new dependencies, no IP):
     - **Dino Dig (`dino`, default):** jungle/volcano scene strip, baby triceratops mascot, speckled
