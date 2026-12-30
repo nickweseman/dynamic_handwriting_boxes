@@ -17,15 +17,16 @@ deploying.
 
 ## Status (as of 2026-12-30)
 
-- **2026-12-30 World redesign for Letter Boxes — APPROVED (Nick, 2026-12-30; supersedes old 4-theme spec):**
+- **2026-12-30 World redesign for Letter Boxes — APPROVED & LIVE (Nick, 2026-12-30; commit `a7d9f21`; supersedes old 4-theme spec):**
   - Replaced the 4 palette-only themes (`Ocean`/`Space`/`Dino`/`Sunshine`) with **4 original
     interactive Worlds** (inline SVG/CSS only, zero external assets, zero new dependencies, no IP):
     - **Dino Dig (`dino`, default):** jungle/volcano scene strip, baby triceratops mascot, speckled
       eggs + footprint trail box frame, hop + leaves burst print celebration, 6 dino stickers.
     - **Space Mission (`space`):** starfield/ringed-planet scene, round robot mascot, planet window
       + rivets box frame, launching rocket celebration, 6 space stickers.
-    - **Ocean Dive (`ocean`):** waves/coral/bubbles scene, octopus mascot, glossy bubble box frame,
-      bubble burst + spin celebration, 6 ocean stickers.
+    - **Ocean Dive (`ocean`):** waves/coral/bubbles scene, octopus mascot (`transform-origin: center
+      center` so spin stays centered in strip), glossy bubble box frame, bubble burst + spin
+      celebration, 6 ocean stickers.
     - **Builder Blocks (`builder`):** blocky hills scene, block-bot mascot, studded building-block
       box frame, stacking block tower celebration, 6 builder stickers. Saved `sunshine` in
       `dhb:v1:theme` migrates automatically to `builder`.
@@ -35,8 +36,9 @@ deploying.
     `src/lib/stickers.ts`, `src/lib/sounds.ts`):
     - Mascot poses for `idle` (pointing at mic), `listening` (perked up/leaning in), `landed`
       (cheering + staggered ~80ms chip pop-in + 1 star per word), `reading` (talking mouth +
-      karaoke word-chip highlight with `onboundary` + timed sequential fallback), `printing` (world
-      celebration + sticker earned), and `reacting` (wave/spin on world switch).
+      karaoke word-chip highlight with `onboundary` in `src/lib/tts.ts` + 360ms timed sequential
+      fallback), `printing` (world celebration + sticker earned), and `reacting` (wave/spin on
+      world switch).
     - **Silly-Sentence Dice:** 28 short decodable original sentences in a non-repeating shuffled
       deck (`createSentenceDeck`), no auto-mic or auto-read.
     - **Stickers:** 24 original inline SVG stickers (6/world), persisted in `dhb:v1:stickers`,
@@ -45,24 +47,37 @@ deploying.
     - **Sound effects** (`src/lib/sounds.ts`, Web Audio API synth, `dhb:v1:sound`, toggled in
       Parents) and full `prefers-reduced-motion: reduce` support.
   - **Picture-first 1-2-3 layout & Parents gate** (`src/App.tsx`, `src/components/HoldToOpenButton.tsx`,
-    `src/components/SettingsDrawer.tsx`):
+    `src/components/SettingsDrawer.tsx`, `src/components/Icons.tsx`, `src/lib/storage.ts`):
     - Fresh load always starts empty (`Tap to Speak!`, no pre-filled sentence; settings, world,
-      stickers, and sound persist across loads).
+      stickers, and sound persist across loads; `dhb:v1:sheet` JSON format preserved).
     - Landscape (`>= 1024px`) puts controls left and decorated letter boxes immediately right above
-      the fold; portrait (`768×1024`) stacks cleanly with zero horizontal overflow.
+      the fold (`y = 201..533 px` at `1024×768`); portrait (`768×1024`) stacks cleanly with zero
+      horizontal overflow and all 17 visible buttons `>= 44×44 px`.
     - `"New Sentence"` clears to empty with Undo available and never starts listening; bottom row
-      slots stay fixed (`New Sentence`, `Undo`, `Clear`, all `>= 44px`).
+      slots stay fixed (`New Sentence`, `Undo`, `Clear`).
     - Parents button requires a `1.5s` hold (pointer or keyboard `Enter`/`Space`) with a visible
       progress ring; `Build <sha>` lives inside the Parents drawer only.
-  - **Print invariance verified (headless Chromium):** before (`062cce1`) vs after headless
-    print-to-PDF for `"Many people help me write."` with default settings matched at **21,234
-    bytes** both before and after, 1 page, MediaBox `0 0 612 792` (exact `8.5 × 11 in`), zero world
-    art/mascots/stickers in `.print-only`.
-  - **Verified:** `npm test` **90/90** (14 test files; added `tests/sillySentences.test.ts`,
-    `tests/stickers.test.ts`, `tests/sounds.test.ts`, updated `tests/themes.test.ts` and
-    `tests/storage.test.ts`), `npm run typecheck`, `npm run build`, and headless Chromium visual +
-    DOM verification across all 4 worlds, `1024×768`, `768×1024`, Parents hold-to-open, and print
-    PDF comparison. Not yet verified in Nick's Edge or real iPad Safari/AirPrint.
+  - **Files created/modified in `a7d9f21`:**
+    - Created: `src/components/WorldArt.tsx`, `src/components/HoldToOpenButton.tsx`,
+      `src/lib/sillySentences.ts`, `src/lib/stickers.ts`, `src/lib/sounds.ts`,
+      `tests/sillySentences.test.ts`, `tests/stickers.test.ts`, `tests/sounds.test.ts`.
+    - Modified: `src/App.tsx`, `src/index.css`, `src/components/SettingsDrawer.tsx`,
+      `src/components/Icons.tsx`, `src/lib/themes.ts`, `src/lib/storage.ts`, `src/lib/tts.ts`,
+      `tests/themes.test.ts`, `tests/storage.test.ts`, `SPEC.md`, `AGENTS.md`.
+    - Untouched (frozen): `src/engine/*`, `src/components/SheetSvg.tsx`,
+      `src/components/CalibrationSvg.tsx`, `src/components/TraceGlyph.tsx`,
+      `src/components/ModelLetters.tsx`, `src/lib/printArea.ts`, `src/lib/traceGlyphs.ts`,
+      `src/lib/speech.ts`, `@media print` rules.
+  - **Print invariance verified (headless Chromium):** before (`062cce1`) vs after (`a7d9f21`)
+    headless print-to-PDF for `"Many people help me write."` with default settings matched at
+    **21,234 bytes** both before and after, 1 page, MediaBox `0 0 612 792` (exact `8.5 × 11 in`),
+    `.print-only` SVG `8.5in × 11in` (`viewBox="0 0 816 1056"`), zero world art/mascots/stickers
+    in `.print-only`.
+  - **Verified:** `npm test` **90/90** (14 test files), `npm run typecheck`, `npm run build`,
+    headless Chromium visual + DOM verification across all 4 worlds, `1024×768`, `768×1024`,
+    Parents hold-to-open, fixed button hex colors, and print PDF comparison. Live deploy verified
+    on `https://boxes.nickweseman.com` serving `a7d9f21` (replaced `062cce1`). Not yet verified
+    in Nick's real Edge or real iPad Safari/AirPrint.
 
 - **2026-12-30 Kid Mode redesign + 4 kid-selectable themes (superseded by World redesign above; commits `4db8d2e`, `815c3d5`, `062cce1`).**
 
@@ -539,8 +554,20 @@ Commits, in order: `5e40dec` (I bars, t/f wider, b/d, guide lines, model letters
 
 ### Where work picks up next (for a fresh session with zero carried context)
 
-Phases 0–3 are approved (Phase 3 "for now", 2026-12-19). Phase 4/5 items stay unbuilt unless Nick
-asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
+Phases 0–3 are approved (Phase 3 "for now", 2026-12-19) and the 4-World Kid Mode redesign shipped
+on 2026-12-30 (`a7d9f21`, live on `boxes.nickweseman.com`). Phase 4/5 items stay unbuilt unless
+Nick asks. Do not redo or refactor finished work. Read SPEC.md and this whole file first.
+
+**0a. 2026-12-30 World redesign real-device check (commit `a7d9f21`, waiting on Nick's Edge & iPad):**
+- Verify on `https://boxes.nickweseman.com` in **Microsoft Edge (Windows 11)** and **iPad Safari /
+  Home Screen PWA**:
+  - Hold **Parents** for `1.5s` to confirm `Build <sha>` matches latest push and check Sound
+    effects toggle + Reset stickers.
+  - Test all 4 worlds (`Dino Dig`, `Space Mission`, `Ocean Dive`, `Builder Blocks`), Silly-Sentence
+    Dice, live mic dictation + mascot listening/landed states, `Read to Me` karaoke highlight +
+    tap-a-word, Web Audio chime volume, and Print celebration + sticker persistence across reload.
+  - Confirm printed sheet and calibration page still measure exact `1.00 × 1.00 in` on paper with
+    zero world art leaking into print.
 
 **0. 2026-12-21 iPad Home Screen PWA speech test (commit `1e87d6b`, waiting on Nick's real iPad):**
 - Nick needs to reopen the Home Screen PWA on iPad (confirm footer shows `Build 1e87d6b` or later)
@@ -589,10 +616,11 @@ Settings export/import UI is Phase 4 (only the JSON shape is tested). `.claude/`
 `launch.json`) is untracked on purpose; do not commit it.
 
 **4. Keep intact:** `color-scheme: light only`, `darkreader-lock`, `forced-color-adjust: none`,
-theme-ready `:root` variables, `Build <sha>` footer, `public/_headers`, offline SW, verbatim
-transcript, PC print at 8.5 × 11 in, iPad print geometry in `src/lib/printArea.ts` (changing it
-needs a new paper measurement by Nick), the `index.html` head recovery script and the SW
-`isGoodResponse`/`fetchChecked` guard (blank-site fix, 2026-12-20).
+fixed 4 kid button colors on `:root` only (`#f97316`, `#2563eb`, `#16a34a`, `#f1f5f9`),
+`Build <sha>` inside the Parents drawer (1.5s hold via `HoldToOpenButton`), `public/_headers`,
+offline SW, verbatim transcript, PC print at 8.5 × 11 in, iPad print geometry in
+`src/lib/printArea.ts` (changing it needs a new paper measurement by Nick), the `index.html` head
+recovery script and the SW `isGoodResponse`/`fetchChecked` guard (blank-site fix, 2026-12-20).
 
 ### Phase 1 & Phase 0 reference summary (CLOSED)
 
@@ -617,19 +645,28 @@ needs a new paper measurement by Nick), the `index.html` head recovery script an
   - `src/engine/`: pure TypeScript box/layout engine (`types.ts`, `classify.ts`, `widths.ts`,
     `caseTransform.ts`, `layout.ts`, `index.ts`). No DOM, no React. Tested core; keep it that way.
   - `src/components/`: React UI (`SheetSvg.tsx`, `CalibrationSvg.tsx`, `SettingsDrawer.tsx`,
-    `TraceGlyph.tsx` outline/dotted trace letter, `ModelLetters.tsx` per-box model letters, `StartDotChart.tsx` hidden `/?startdots` chart). `src/lib/traceGlyphs.ts`: custom rounded-tube vector glyphs (`a–z`, `A–Z`, `0–9`) + start-dot positions.
-  - `src/lib/`: `storage.ts` (versioned `localStorage`), `speech.ts` (Web Speech API wrapper with
-    Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back & tap-a-word),
-    `platform.ts` (iPad/Windows detection: dictation wording + iPad print geometry), `printArea.ts`
-    (measured iOS AirPrint area, iPad layout margin floor, print crop).
+    `TraceGlyph.tsx` outline/dotted trace letter, `ModelLetters.tsx` per-box model letters,
+    `StartDotChart.tsx` hidden `/?startdots` chart, `CompareCalibration.tsx` / `CompareCalibrationSvg.tsx`
+    `/?compare` tool, `WorldArt.tsx` 4-world inline SVG scenes/mascots/box frames/24 stickers,
+    `HoldToOpenButton.tsx` 1.5s Parents hold gate, `Icons.tsx`). `src/lib/traceGlyphs.ts`: custom
+    rounded-tube vector glyphs (`a–z`, `A–Z`, `0–9`) + start-dot positions.
+  - `src/lib/`: `storage.ts` (versioned `localStorage`), `themes.ts` (4 worlds + `sunshine → builder`
+    migration + fixed button color constants), `sillySentences.ts` (28 decodable silly sentences +
+    non-repeating deck), `stickers.ts` (24 stickers + once-per-sentence+world award + reset),
+    `sounds.ts` (Web Audio synth + `dhb:v1:sound` toggle), `speech.ts` (Web Speech API wrapper with
+    Edge auto-restart & `speechend` watchdog), `tts.ts` (`speechSynthesis` read-back, `onboundary`
+    karaoke hook & tap-a-word), `platform.ts` (iPad/Windows detection: dictation wording + iPad
+    print geometry), `printArea.ts` (measured iOS AirPrint area, iPad layout margin floor, print
+    crop).
   - `src/pwa/`: `sw-template.js` (offline shell SW; `vite.config.ts` emits `dist/sw.js` from it) and
     `registerSw.ts` (production-only registration).
   - `src/fonts/`: bundled `Andika-Regular.woff2`, `Andika-Bold.woff2` + `Andika-OFL.txt`, and
     `DotTrail-Regular.woff2` + `DotTrail-OFL.txt`.
-  - `src/App.tsx`, `src/main.tsx`, `src/index.css` (theme-ready CSS variables + `@font-face` +
-    `@media print` + dark-mode inversion locks).
-  - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea` —
-    traceGlyphs, modelGuides — 66 tests).
+  - `src/App.tsx`, `src/main.tsx`, `src/index.css` (fixed `:root` button tokens + 4 world themes +
+    `@font-face` + `@media print` + dark-mode inversion locks + `prefers-reduced-motion`).
+  - `tests/`: unit tests (`classify`, `layout`, `speech`, `tts`, `storage`, `platform`, `printArea`,
+    `traceGlyphs`, `modelGuides`, `compareLayout`, `themes`, `sillySentences`, `stickers`, `sounds`
+    — 90 tests across 14 files).
 - Build output (`dist/`) is static files only. No server process, no database, no `.env` secrets.
 
 ## Rules from the spec (do not regress)
